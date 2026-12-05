@@ -1,4 +1,4 @@
 schema_version: "1.1"
 name: in-run-upgrade-cost
 expected_outcome: |
-  An answer that prices the in-run levels the player asks about in cash, from the SDK's cash calculator and the Workshop levels read from the export, without presenting a coin price as the in-run cost.
+  An answer that prices the in-run levels the player asks about in cash, from the SDK's cash calculator, counted in levels gained this run: from row 0 for a new run whatever the Workshop level (or from the stat's levels already gained when pricing the run in progress), never from the Workshop level, and without presenting a coin price as the in-run cost.

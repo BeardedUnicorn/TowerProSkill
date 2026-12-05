@@ -106,7 +106,7 @@ Fill this in before forming an opinion. If a line can't be filled, it goes under
 | Guardian | unlocked, in a guild or not, chips and levels, equipped | Guardians |
 | Vault | keys held/earned, nodes unlocked and levelled | Vault |
 | Relics / themes | count claimed (`state: "unlocked"`; `unlockedCount` includes mailed ones), relics waiting in the mail (`mailedCount`), total per stat, notable missing ones, themes owned (passive coin bonus) | Relics (`workshop.relicBenefitByStat` for totals), Themes, CollectedThemeNames |
-| Perks | bans, first-perk choice, auto-pick order | PerkChoices |
+| Perks | bans, first-perk choice, auto-pick order; for the run in progress, what it actually took and on which wave — checks the auto-pick order and bans against real picks, and can explain a run earning well above or below the median (empty in a tournament run) | PerkChoices, PerksPicked |
 | Tournaments / events | current and highest league, recent results, event medals, which relics the event awards and at how many medals, what its shop sells | Tournaments, Events, EventShop |
 | Dissonance | which boosts are earned and at what wave, the multiplier each gives (`form_calc dissonance.boost` with the per-tier bests), whether Dissonant Runs are being done at all | `calc_run save.readDissonanceBoostWavesByType` (savePath), run `dissonanceType` |
 | Runs | the last 30 runs, in full | battle history |
@@ -155,6 +155,9 @@ mixing them makes every median meaningless. Then, per group and per tier:
   damage taken is under-defended; a damage build taking almost nothing is fine.
 - **AFK or active**: run records do not say. For the run in progress, `readInRunLevelsFromSaveRoot`
   splits in-run levels into free and bought per tab; cash spent on a tab means it was played actively.
+- **Tournament or farm**: before reading the run in progress as farm income, check
+  `readTournamentsFromSaveRoot`: `playing: true` with a newest record at `rank: 0` means a tournament run
+  is under way. Its tier, coins and empty perk list say nothing about the farm.
 - **Trend**: are wave and income rising across the 30 runs? Flat for weeks with coins banking up means
   spending is the problem, not the build.
 

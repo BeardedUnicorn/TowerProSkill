@@ -1,6 +1,6 @@
 # Meta: Economy (coins, cells, gems, perks, Dissonance, farming builds)
 
-Verified against game version: v29.2.3 — 2026-11-20, updated 2026-11-25
+Verified against game version: v29.2.3 — 2026-11-20, updated 2026-12-04
 
 Main sources
 - SDK knowledge base (`TheTowerSDK/src/knowledge/compartments`: economy, perks, dissonance, daily-missions, meta-game, labs, themes; `src/data` tables; official patch-note archive to 2026-11-19). Source of every `[mechanic]`.
@@ -38,6 +38,7 @@ Decision rule: treat coin income as (kills that happen inside your coin windows)
 
 - `[mechanic]` All coin factors multiply. A zero factor zeroes the payout. Coin bonuses never raise cash; cash and coins share exactly one term (Golden Tower).
 - `[mechanic]` Coins come from kills by enemy type, so kill volume matters: spawn ladder, spawn caps, Wave Accelerator, Enemy Balance card (about 1.8x enemies; its own multiplier is cash only, coins rise only through more kills).
+- `[mechanic]` The share of Fast, Tank and Ranged enemies rises with the wave, not the tier: the in-game Wave Info panel shows Basic 95% / Fast 5% at wave 1 and Basic 45 / Fast 18 / Tank 18 / Ranged 15 / Protector 4 from wave 2,500, read on tiers 1–12 (SDK 3.1.2, 2026-11). `calc_run mechanics.waveInfoSpawnChances {tier, wave}` returns it. The SDK's coin simulation does not use this mix yet; it measures coins per kill from the account's runs instead.
 - `[mechanic]` Displayed Coins/Kill = (Workshop x CPK lab + module effect) x (1 + coin enhancement) x (1 + 0.15 x coin-perk count) x (trade-off 1.8 x (1 + trade-off lab)). Tier bonus, theme/skin bonus, Golden Bot and Golden Tower multiply kill coins but do not show in that displayed number.
 - `[mechanic]` Golden Tower, Black Hole, Death Wave and Spotlight each contribute a separate coin factor and their windows compound. Most apply only to enemies killed inside the window/area, which is why sync and kill placement matter more than raw stat levels.
 - `[consensus]` Worked illustration (towerstats, Nov 2026): a tank killed inside BH+GT+DW is about x680; add a maxed Golden Bot and Spotlight and it is four orders of magnitude over an untagged kill. Use it as intuition for why untagged kills are nearly worthless late, not as a number to quote.
@@ -145,10 +146,11 @@ Rule: for farming, pick perks that shorten the time to more perks and raise coin
 
 Mechanics `[mechanic]`
 - Unlock Perks lab at T2 W150. Pool draw: 65% standard, 20% UW, 15% trade-off. Quantity caps: 5 for most standard, 3 for Bounce Shot and Perk Wave Requirement, 2 for Orbs, 1 for UW and trade-off perks.
-- Waves between perks = trunc((base - Waves Required lab) x (1 - PWR)); base 200, rising to 250/300/350 after 20/30/40 perks. PWR is -20% each (the wiki table's -25% is contradicted by its own example).
-- Standard Perk Bonus lab (25 lv) scales standard perks; Improve Trade-off lab (10 lv) raises trade-off benefits only, never the penalty. Bounce Shot, Orbs and every UW perk ignore both labs.
+- Waves between perks = trunc((base - Waves Required lab) x (1 - PWR)); base 200, rising to 250/300/350 after 20/30/40 perks. PWR is -20% each (the wiki table's -25% is contradicted by its own example). Read on screen at v29.2.3 (SDK 3.9.0, 2026-12-04): with Waves Required lab 8 the first perk came at wave 192, three PWR picks at a 9% Standard Perks Bonus showed -65.40% (20 x 3 x 1.09), and the 250 base applied after the 20th perk.
+- A PWR pick reaches back: perk k falls due at k x the current interval, so a pick that shortens the interval brings due every threshold the run has already passed, all on one wave (12 perks at wave 1350 in that run). The tool export lists such a wave once per perk (`readPerksPickedFromSaveRoot`).
+- Standard Perk Bonus lab (25 lv) scales standard perks; Improve Trade-off lab (10 lv) raises trade-off benefits only, never the penalty. Bounce Shot, Orbs and every UW perk ignore both labs. The bonus multiplies the whole stacked result: five All Coin Bonuses at 9% are (1 + 0.15 x 5) x 1.09 = x1.9075, which the Perks panel shows rounded to two decimals as x1.91 (checked on screen, SDK 3.9.0).
 - Perk labs: First Perk Choice (T2 W250), Improve Trade-off (T2 W400), Auto Pick (T4 W50), Perk Option Quantity (T4 W80, 2 lv), Ban Perks (T5 W40, 8 lv), Auto Pick Ranking (T6 W10).
-- Perks are disabled in tournaments `[consensus source, towerstats]`; v29.2 stops offering Defense % once 98% is reached.
+- Perks are disabled in tournaments `[consensus source, towerstats]`. One build-1301 export of a Gold tournament run at wave 755 held no perk picks (`readPerksPickedFromSaveRoot` `count: 0`, 2026-12-05), which agrees. v29.2 stops offering Defense % once 98% is reached.
 
 Farming picks `[consensus]`
 1. Perk Wave Requirement every time (set First Perk Choice to it).

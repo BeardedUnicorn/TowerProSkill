@@ -2,7 +2,7 @@
 name: tower-pro-coach
 description: Coaches a player's account in The Tower – Idle Tower Defense from their own game export. Use when the user asks to be coached in The Tower, shares or mentions a tool_export.json or game export, asks "review my account", "what should I do next", where to spend stones, gems, coins, medals, keys or cells, which UW, lab, card, module, bot or relic to get next, how to farm more coins or cells, push tiers, climb tournament leagues or use the current event, or asks any progression question in the game's own terms (GT, BH, DW, perma, sync, devo, eHP, Legends, dissonance) even if the game is not named. Reads the export through the BeardedUnicorn/TheTowerSDK MCP server, covers the whole account (workshop, labs, cards, modules, ultimate weapons, bots, guardian, vault, relics, events, currencies, tournaments, last 30 runs), prices every recommendation with the SDK's calculators, ranks the highest-value next steps, flags permanent choices and tracks progress between sessions.
 license: MIT
-compatibility: Requires the BeardedUnicorn/TheTowerSDK MCP server, version 1.5.0 or later (tools such as decode_save, run_extractor, read_save_field, battle_history, next_unlocks, coin_bonus, calc_run, oracle_footguns); 1.7.1 or later for event relic advice; 1.7.2 or later reads v29.2.3 exports as checked; 2.1.0 or later for the range and Vault key calculators and save_series; 3.0.0 or later for plan_spending, survival_rank and scenario what-ifs; 3.1.0 or later (the version this skill is checked against) for in-run cash prices. Node 22+ for the optional snapshot script, Python 3 for the snapshot diff.
+compatibility: Requires the BeardedUnicorn/TheTowerSDK MCP server, version 1.5.0 or later (tools such as decode_save, run_extractor, read_save_field, battle_history, next_unlocks, coin_bonus, calc_run, oracle_footguns); 1.7.1 or later for event relic advice; 1.7.2 or later reads v29.2.3 exports as checked; 2.1.0 or later for the range and Vault key calculators and save_series; 3.0.0 or later for plan_spending, survival_rank and scenario what-ifs; 3.1.0 or later for in-run cash prices; 3.9.0 or later (the version this skill is checked against) for the perks a run has picked. Node 22+ for the optional snapshot script, Python 3 for the snapshot diff.
 ---
 
 # Tower Pro Coach
@@ -49,7 +49,10 @@ section says what to use instead. A server older than 3.0.0 has no `plan_spendin
 no `scenarios` on `coin_bonus` / `plan_effective_path`: work out income, uptime and the lab queue by hand
 (`references/account-assessment.md` § 4) and tell the player the update adds the spending plan. A server
 older than 3.1.0 has no `workshop.cashCostBetween`: sum `workshop.statValue` `cashCost` level by level for
-a short run of in-run levels, or say the cash price needs the update.
+a short run of in-run levels (`level` = levels gained this run, from 0), or say the cash price needs the
+update. A server older than 3.7.1 describes the calculator's `fromLevel` as the level the stat stands at
+in the run; that text is wrong and the sum is the same, so pass levels gained as Step 5 says. A server
+older than 3.9.0 has no `readPerksPickedFromSaveRoot`; nothing else changes.
 
 Tool arguments are checked strictly: a misspelt or misplaced argument is refused, not ignored. The export
 is `path` on the save tools (`plan_spending` and `survival_rank` included) and `savePath` on `calc_run`
@@ -83,7 +86,7 @@ answering "which UW next?" without noticing the player has 4,000 unspent stones,
 farm run that dies to the same enemy every time. If a reader fails or returns nothing, note it as a gap in
 the report instead of silently skipping it.
 
-Batch independent tool calls in parallel where your environment allows — a full read is roughly 37
+Batch independent tool calls in parallel where your environment allows — a full read is roughly 38
 readers. Leave out `readProfileFromSaveRoot`: it returns the player's user name and nothing a coach needs.
 Leave out the four `read…SeriesFromSaveRoot` readers too: they repeat the runs, tournaments and tier
 records as chart points (`save_series` serves them when a trend is wanted). `references/data-access.md`
@@ -217,12 +220,16 @@ Then put numbers on the candidates:
 - **In-run upgrades cost cash, not coins**, and no coin calculator prices them. When the advice is about
   what to buy during a run (an active run, a tournament, "what do I level first in-run", how much cash a
   target takes), price it with `calc_run workshop.cashCostBetween {args: {stat, fromLevel, toLevel}}`.
-  `fromLevel` is the level the stat stands at **in the run**, not the number of levels bought: a run
-  starts each stat at its Workshop level, so with no run in progress use the Workshop level, and for the
-  run in progress use `inRun` from `readInRunLevelsFromSaveRoot`. Quote the answer as cash and never set
-  it beside a coin price. It is the game's base cash price: the Workshop discount labs do not apply, and
-  whether anything else lowers a cash price is not verified, so say "about" when it matters. Free
-  upgrades land some of those levels without cash, so it is the most the levels can cost.
+  Both levels count **levels gained this run**, not the level the stat stands at: every run prices each
+  stat from row 0 of its cash column, whatever its Workshop level, and each level gained moves the row
+  by one. So with no run in progress `fromLevel` is `0`; for the run in progress it is that stat's
+  `gained` from `readInRunLevelsFromSaveRoot`; `toLevel` is `fromLevel` plus the levels to buy. Never
+  pass the Workshop level or `inRun`: Damage at Workshop 805 would be priced from row 805 ($425,396 for
+  one level) where the game charges $10. Free upgrades move the row exactly as bought levels do, so cash
+  levels bought after them cost more; a target counted in levels gained this run costs at most the
+  total, because free upgrades may land some of it. Quote the answer as cash and never set it beside a
+  coin price. It is the game's base cash price: the Workshop discount labs do not apply, and whether
+  anything else lowers a cash price is not verified, so say "about" when it matters.
 - **Game tables** answer the rest without guessing — stones per league and rank
   (`TOURNAMENT_REWARD_ROWS`), what an event's relics do (`EVENT_RELIC_SETS`), Vault key prices
   (`vault.v29.*` calculators, which take the save's own vault levels; the `vault.*` handles without

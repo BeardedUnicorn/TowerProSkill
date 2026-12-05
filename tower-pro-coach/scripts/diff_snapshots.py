@@ -46,7 +46,7 @@ SECTIONS = [
     (r'Tournament', 'Tournaments'),
     (r'Events', 'Events'),
     (r'Milestones', 'Milestones'),
-    (r'Perk', 'Perk choices'),
+    (r'PerkChoices', 'Perk choices'),
     (r'LifetimeBreakdown', 'Lifetime breakdown'),
     (r'Lifetime', 'Lifetime totals'),
 ]

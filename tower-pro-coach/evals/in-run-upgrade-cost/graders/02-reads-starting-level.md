@@ -5,4 +5,4 @@ pattern: '"type":"tool_use","id":"[^"]+","name":"mcp__[^"]+__(run_extractor|deco
 weight: 1
 ---
 
-The level the run starts Health at was read from the export, not assumed.
+The run state was read from the export, not assumed: whether a run is in progress and, if so, how many Health levels it has already gained (the cash row its next level is priced at).

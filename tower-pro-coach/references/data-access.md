@@ -1,6 +1,6 @@
 # Data access — reading the whole account through the Tower SDK MCP
 
-Everything here was checked against `BeardedUnicorn/TheTowerSDK` (`@beardedunicorn/thetowersdk` 3.1.0,
+Everything here was checked against `BeardedUnicorn/TheTowerSDK` (`@beardedunicorn/thetowersdk` 3.9.0,
 `mcp/server.mjs`) and real exports from v29.2.2 (build 1296) and v29.2.3 (build 1301). Only this server
 is supported.
 
@@ -49,14 +49,21 @@ server process must also be restarted, because a running server keeps the old `d
 **Which version is running:** from 2.1.0 the server writes one line to its log (stderr) at start:
 `[thetowersdk] <version>: <n> tools, <n> prompts, export <path> | no export found, notes in <dir>`. A
 player who can open the MCP log can read the version and whether the export was found from it. Without the
-log, tell versions apart by what answers: `calc_list {filter: "cashCostBetween"}` matches one
+log, tell versions apart by what answers: `list_exports {entry: "save", filter: "PerksPicked"}` matches
+`readPerksPickedFromSaveRoot` from 3.9.0, `calc_describe workshop.cashCostBetween` says "levels gained this
+run" from 3.7.1, `calc_list {filter: "cashCostBetween"}` matches one
 calculator from 3.1.0, `plan_spending` and `survival_rank` exist from 3.0.0,
 `calc_list {filter: "vault.v29"}` matches four calculators from 2.1.0, and `chart_series` /
 `save_series` exist from 2.0.0.
+**Older than 3.9.0:** no `readPerksPickedFromSaveRoot` (46 readers), and perk 9 is still named "Defense
+Percent +4.00" without the "%".
+**Older than 3.7.1:** `workshop.cashCostBetween` and `workshop.statValue` describe the cash row as the
+level the stat stands at in the run. That description is wrong; the sum is unchanged, so pass levels
+gained this run (§3 "In-run upgrades, in cash") on any version.
 **Older than 3.1.0:** no `workshop.cashCostBetween`, and `plan_spending` does not list in-run cash
 purchases under `notRanked`. For a short run of in-run levels sum `workshop.statValue` `cashCost` one
-level at a time (`level` = the level the stat stands at in the run); for a long one, say the cash price
-needs the update.
+level at a time (`level` = levels gained this run, from 0); for a long one, say the cash price needs the
+update.
 **Older than 3.0.0:** no `plan_spending`, `survival_rank`, `planning.*`, `survival.*`, `history.*` or
 `currentRun.*` calculators, no `workshop.accountCoinCostBetween`, and `coin_bonus` / `plan_effective_path`
 refuse `scenarios`. Work out income and uptime by hand (§5 "Rates", `account-assessment.md` §4), date a
@@ -217,12 +224,13 @@ fields}`; calculators with `calc_run {id, args}`.
 | Bot costs and stat ladders | `BOT_UPGRADES_DATA` (`where: {name: "Golden Bot"}`), or `form_calc bot.upgrade` | Medal cost per level, stat base/step/max, lab caps, Bot+ ladder. |
 | Module merges and reroll costs | `MODULE_MERGE_RECIPES`; `calc_run data.getModuleRerollCost {args: {lockedSubstats}}` | Reroll shards per roll by number of locked substats. |
 | Spotlight coverage | `calc_run spotlight.coverage {args: {quantity, angleDegrees}}` | Share of the field lit, capped at 1. Once it saturates, more Angle is worth nothing. |
+| Which enemies a wave spawns | `calc_run mechanics.waveInfoSpawnChances {args: {tier, wave}}` → `{Basic, Fast, Tank, Ranged, Protector}` in % (SDK 3.1.2) | Follows the in-game Wave Info panel. The mix steps with the **wave**, not the tier: Basic 95 / Fast 5 at wave 1, 45 / 18 / 18 / 15 / 4 from wave 2,500. Measured on tiers 1–12 only; `mechanics.isWaveInfoMeasuredTier {tier}` says whether a tier is one of them. The coin simulation does not use this mix yet (it measures coins per kill from the runs instead). |
 | Workshop coin price, as the buy button shows it | `calc_run workshop.upgradePrice {args: {stat, fromLevel, count, sectionDiscountPercent}}` → `{toLevel, levels, coins}` (SDK 2.0.0) | `fromLevel` = the level owned, `count` = 1, 5, 10 or 100, `sectionDiscountPercent` = that tab's Workshop Discount lab as a percentage (lab level 30 is 15). Each level is discounted and rounded on its own, then summed, as the x5 / x10 / x100 buttons do; `levels` below `count` means the upgrade ran out. Damage 100→110 at 15% = 835,703. For a long run at list price: `workshop.coinCostBetween {stat, fromLevel, toLevel}`. All 48 upgrades are priced. |
-| What a workshop level gives | `calc_run workshop.statValue {args: {stat, level}}` → `{value, unit, coinCost, cashCost}` (SDK 2.0.0; `mechanics.workshopStatValue` before) | The game's value with its `unit` named (`amount`, `multiplier`, `fraction`, … — a `fraction` of 0.0055 is 0.55%), workshop alone — no lab, relic, card or module. `coinCost` is the list price of the **next** level (level → level + 1). `cashCost` is what the next level costs in cash inside a run when the stat stands at `level` there; for more than one level use `workshop.cashCostBetween`. `workshop.screenValue` builds the number the Workshop row shows from labs, relics, cards and modules, but wants a full input object: read `calc_describe` first. Knockback Force, Rend Armor and the Wall have no screen formula; read those in game. |
+| What a workshop level gives | `calc_run workshop.statValue {args: {stat, level}}` → `{value, unit, coinCost, cashCost}` (SDK 2.0.0; `mechanics.workshopStatValue` before) | The game's value with its `unit` named (`amount`, `multiplier`, `fraction`, … — a `fraction` of 0.0055 is 0.55%), workshop alone — no lab, relic, card or module. `coinCost` is the list price of the **next** level (level → level + 1). `cashCost` is what the next level costs in cash inside a run once the run has gained `level` levels of the stat (free or bought) — not the Workshop or in-run level; for more than one level use `workshop.cashCostBetween`. `workshop.screenValue` builds the number the Workshop row shows from labs, relics, cards and modules, but wants a full input object: read `calc_describe` first. Knockback Force, Rend Armor and the Wall have no screen formula; read those in game. |
 | A range of workshop levels at this account's discount, with the stat before and after | `calc_run workshop.accountCoinCostBetween {savePath, args: {stat, fromLevel, toLevel}}` (SDK 3.0.0) | → `{coins, listCoins, discountPct, valueBefore, valueAfter}`. Reads the tab's discount lab from the save and rounds each level as the game does (Health 1300→1400 at 15% = 3,661,257,391 against 4.31B list). Unlock prices are not priced here. |
-| In-run upgrades, in cash | `calc_run workshop.cashCostBetween {args: {stat, fromLevel, toLevel}}` → cash (SDK 3.1.0) | What a run of in-run levels costs. `stat` is the Workshop table's name ("Health", "Damage"). `fromLevel` is the level the stat stands at **in the run**, not levels bought: a run starts each stat at its Workshop level (`readWorkshopFromSaveRoot`), and the run in progress has it as `inRun` in `readInRunLevelsFromSaveRoot`. Health 1300→1400 = 108,449,662 cash. The game's base cash price: the Workshop discount labs are coin discounts and are not applied, and whether anything lowers a cash price is not verified. Free upgrades land levels for nothing, so it is an upper bound on cash spent. `null` = an unknown stat or a level past the table, not "free". Cash is not coins: never add or compare the two. |
+| In-run upgrades, in cash | `calc_run workshop.cashCostBetween {args: {stat, fromLevel, toLevel}}` → cash (SDK 3.1.0) | What a run of in-run levels costs. `stat` is the Workshop table's name ("Health", "Damage"). Both levels count **levels gained this run** (SDK 3.7.1): every run prices each stat from row 0, whatever its Workshop level, and each level gained, free or bought, moves the row by one. So `fromLevel` is 0 before a run, or the stat's `gained` in `readInRunLevelsFromSaveRoot` for the run in progress; `toLevel` is `fromLevel` plus the levels to buy. Passing the Workshop level or `inRun` is the mistake to avoid: Damage at Workshop 805 would be priced from row 805, $425,396 a level, where the game charges $10. Health 0→100 = 147,982 cash; Damage 0→12 = 375 and 109→852 = 129,706,688, the prices the in-run panel showed (SDK 3.7.1). The game's base cash price: the Workshop discount labs are coin discounts and are not applied, and whether anything lowers a cash price is not verified. Free upgrades land some levels for nothing but move the row too: for a target counted in levels gained it is an upper bound on cash spent, and cash levels bought after free ones cost more. `null` = an unknown stat or a level past the table, not "free". Cash is not coins: never add or compare the two. |
 | The account's lab speed and coin discount, ready for a calculator | `run_extractor readLabCostModifiersFromSaveRoot` → `{coinDiscountLabLevel, labSpeedLabLevel, labSpeedRelicPct}` (SDK 3.0.0) | Pass as `modifiers` to `lab.coinCostBetween` / `lab.durationDaysBetween`; saves reading the relics for `LabSpeed`. `labSpeedRelicPct` is a fraction despite the name (0.035 = +3.5%). |
-| The run in progress | `run_extractor readCurrentRunProgressFromSaveRoot` → `{tier, wave, startedAt, realSeconds, gameSeconds, coinsSoFar, cellsSoFar}`; `readInRunLevelsFromSaveRoot` → `rows[{category, stat, workshop, inRun, gained}]`, `categories[{category, gained, fromFree, bought, freeCount}]`, `mode` (`afk` \| `active`) (SDK 3.0.0; `calc_run currentRun.progress` / `currentRun.inRunLevels` with `savePath` are the same) | `startedAt` is the latest the run can have begun: paused time is not counted. `bought` above zero on a tab means cash was spent there, so the run is `active` even if the player calls it AFK; judge per tab. |
+| The run in progress | `run_extractor readCurrentRunProgressFromSaveRoot` → `{tier, wave, startedAt, realSeconds, gameSeconds, coinsSoFar, cellsSoFar}`; `readInRunLevelsFromSaveRoot` → `rows[{category, stat, workshop, inRun, gained}]`, `categories[{category, gained, fromFree, bought, freeCount}]`, `mode` (`afk` \| `active`) (SDK 3.0.0; `calc_run currentRun.progress` / `currentRun.inRunLevels` with `savePath` are the same) | `startedAt` is the latest the run can have begun: paused time is not counted. `bought` above zero on a tab means cash was spent there, so the run is `active` even if the player calls it AFK; judge per tab. A row's `gained` is the `fromLevel` that prices its next in-run level in cash. **Tournament or farm?** When `readTournamentsFromSaveRoot.playing` is true and its newest `records` entry has `rank: 0`, the run in progress is a tournament run: its `tier` is not a farming tier (a Gold tournament run read `tier: 5` on 2026-12-05), its coins are not farm income, and it takes no perks. |
 | One step of the plan on its own | `calc_run` with `savePath`: `planning.forecastIncome`, `planning.affordableBy {args: {list: [{name, coins}]}}` (dates for your own shopping list, bought in order), `planning.rankSpends`, `planning.scheduleLabs`, `planning.cellBudget`, `planning.dissonancePayback`, `survival.simulateRun` (predicted death wave) (SDK 3.0.0) | `plan_spending` runs them in the right order and is the normal route. `calc_run` cannot pass a snapshot folder, so these see only the current export; read `calc_describe` for the `options` fields. `history.snapshot` / `.diff` / `.timeline` / `.stateAt` take whole snapshots as arguments and are reached through `snapshotsDir`, not `calc_run`. |
 
 Cautions:
@@ -244,7 +252,8 @@ mechanics map and ledger under the server's directory). They exist for people ch
 
 ## 4. Save readers
 
-46 functions match `read*FromSaveRoot` in SDK 3.0.0 and `decode_save` runs all of them. Four are series
+47 functions match `read*FromSaveRoot` in SDK 3.9.0 (3.0.0 had 46; 3.9.0 added
+`readPerksPickedFromSaveRoot`) and `decode_save` runs all of them. Four are series
 views added in 2.0.0 — `readSaveSeriesFromSaveRoot`, `readBattleHistorySeriesFromSaveRoot`,
 `readTournamentSeriesFromSaveRoot`, `readTierRecordSeriesFromSaveRoot` — which hold no data the others
 do not; skip them in a full read and use `save_series` when a series is wanted. Of the eight added in
@@ -292,8 +301,9 @@ feature; most carry `warnings: string[]` — a non-empty one usually means the s
 | `readTotalCoinBonusFromSaveRoot` | The Total Coin Bonus at the selected tier | `input`, `bonus` — the same rows `coin_bonus` returns. Use the tool: it adds `tier` and what-ifs. |
 | `readPurchasesFromSaveRoot` | Permanent packs | `hasStarterPack`, `hasEpicPack`, `hasDisableAds`. Ownership flags only; no multiplier is inferred. |
 | `readCurrentRunFromSaveRoot` | Run in progress | `currentTier`, `currentWave`, `roundActive`, in-run `upgradeLevel[]` / `upgradeDefenseLevel[]` / `upgradeUtilityLevel[]` (unnamed; `readInRunLevelsFromSaveRoot` names them), and from SDK 3.0.0 `realSeconds`, `gameSeconds`, `coinsSoFar`, `cellsSoFar`, `freeUpgrades`. These are in-run levels, not Workshop levels. |
-| `readCurrentRunProgressFromSaveRoot` | How long the run in progress has gone and what it has earned (SDK 3.0.0) | `tier`, `wave`, `startedAt` (export time less the real seconds played: the latest it can have begun), `realSeconds`, `gameSeconds`, `coinsSoFar`, `cellsSoFar`. A run in progress is not in the run list yet; this is how to count it. |
-| `readInRunLevelsFromSaveRoot` | The run in progress, one row per stat (SDK 3.0.0) | `rows[]` `{category, stat, workshop, inRun, gained}`; `categories[]` `{category, gained, fromFree, bought, freeCount}`; `mode` (`afk` \| `active`). `bought` is levels paid for with cash in the run. A tab with `bought` > 0 was played actively. |
+| `readCurrentRunProgressFromSaveRoot` | How long the run in progress has gone and what it has earned (SDK 3.0.0) | `tier`, `wave`, `startedAt` (export time less the real seconds played: the latest it can have begun), `realSeconds`, `gameSeconds`, `coinsSoFar`, `cellsSoFar`. A run in progress is not in the run list yet; this is how to count it. Check `readTournamentsFromSaveRoot.playing` first: in a tournament run `tier` is not a farming tier. |
+| `readInRunLevelsFromSaveRoot` | The run in progress, one row per stat (SDK 3.0.0) | `rows[]` `{category, stat, workshop, inRun, gained}`; `categories[]` `{category, gained, fromFree, bought, freeCount}`; `mode` (`afk` \| `active`). `bought` is levels paid for with cash in the run. A tab with `bought` > 0 was played actively. A row's `gained` (free and bought alike) is the cash row its next level is priced at: pass it as `fromLevel` to `workshop.cashCostBetween`. |
+| `readPerksPickedFromSaveRoot` | The perks the run in progress has taken (SDK 3.9.0) | `picks[]` `{wave, perk}` in pick order, `count` (the save's `perksPickedCount`), `warnings` (unreadable entries, or a count that disagrees with the picks). `perk` is a `PERK_IMPORT_CATALOG` index: name it with `find_rows {name: "PERK_IMPORT_CATALOG", where: {index: N}}`. Several picks can share one wave: a Perk Wave Requirement pick brings due every threshold already passed (12 at wave 1350 in one build-1301 run). The run in progress only: the SDK reads no perk picks from past run records. An empty list in a **tournament** run is expected — perks are not offered there (a Gold tournament run at wave 755 read `count: 0`, 2026-12-05); outside one it means no perk has come due yet. |
 | `readLifetimeFreeUpgradesFromSaveRoot` | Free upgrades landed over the account's life, per tab (SDK 3.0.0) | `attack`, `defense`, `utility`. |
 | `readLabCostModifiersFromSaveRoot` | The inputs every lab price and duration needs (SDK 3.0.0) | `coinDiscountLabLevel`, `labSpeedLabLevel`, `labSpeedRelicPct`. |
 | `readEffectivePathsSettingsFromSaveRoot` | Reach | `highestTier` (last tier with a wave recorded), `highestWave`, `wavesByTier` (object tier → wave), `gameSpeed` (may be null). |
@@ -375,7 +385,7 @@ answers carry the SDK's warnings and decoding. The snapshot script (`scripts/sna
 history between sessions; once it has run, its JSON holds the same reader output and is a convenient place
 to re-look-up a detail you already read, but it does not replace the read below.
 
-**Call sequence (~45 calls; batch the independent ones in parallel):**
+**Call sequence (~46 calls; batch the independent ones in parallel):**
 
 1. `decode_save {}` (or with `path`) — the file it read, reader list, which are `found`, warning counts, run count.
 2. `run_extractor` for `readExportInfoFromSaveRoot` — check `exportedAt`, `checked`, `warnings`.
@@ -511,6 +521,12 @@ Never conclude "the player has none" from a preview: check `outlined`, `truncate
 - `battle_history`/`read_save_field` page about ten columns of 30 runs per call. Read income, length, tier,
   killer and coin-source columns that way; the long tail of ~150 per-run stats (kill and damage by source,
   mitigation) is practical to read from the snapshot JSON once it exists.
+- Perk names (SDK 3.9.0): perk 9 is "Defense Percent +4.00%" in `PERK_IMPORT_CATALOG`; the old name
+  without the "%" still resolves through `calc_run save.findPerkIndexByName {args: {name}}`. Once perk 11
+  ("Unlock a Random Ultimate Weapon") is taken, the in-game Perks panel lists it as the weapon it gave,
+  "<weapon> unlocked" ("Chrono Field unlocked"). A player quoting that line means perk 11;
+  `save.findPerkIndexByName` resolves it to 11 and `save.findPerkUnlockedUltimateWeapon {args: {text}}`
+  names the weapon. The Perks panel rounds its values to two decimals.
 - `readPerkChoicesFromSaveRoot.autoPickOrder` is the player's ranking of perks; how many ranks are honoured
   depends on the Auto Pick Ranking lab level. Check that lab before saying a low-ranked perk never gets picked.
 - **Reading `plan_spending`** (SDK 3.0.0). Every gain is **coins per day**.
