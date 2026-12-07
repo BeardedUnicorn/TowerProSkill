@@ -98,7 +98,10 @@ General reason behind most "don't": a workshop coin spent on a stat the farm bui
 - Health, Damage, Health Regen: 6000 levels each. Attack Speed 99 levels to 5.95. Critical Chance 79 levels to 80% (100% with other sources). Critical Factor 150 levels to x16.2. Super Crit Mult 120 levels to x13.2. Lifesteal 80 levels to 4.46%.
 - Defense %: 49.5% from workshop; hard cap 98% across all sources. Thorns 99% (49.5% vs bosses). Death Defy 30%. Knockback Chance 80%. Shockwave Frequency 14s from workshop (hard floor 7s). Wall Health 20% to 200% of tower health over 1800 levels; Wall Rebuild hard floor 150s.
 - Coins/Kill Bonus and Cash Bonus x2.49 (149 levels). Interest 5.94% (99 levels). Coins/Wave 150. Orbs 4 from workshop of 14 total (11 clockwise + 3 extra).
-- Formulas that explain priorities: eHP = (Health + Defense Absolute) / (1 - Defense %); damage taken = damage x (1 - Def%) - Def Abs; each enemy hit that lands multiplies that enemy's damage by x1.04 (heat-up). Near the 98% cap, each Defense % point is worth far more than the previous one; flat defense matters only while hits are small.
+- Formulas that explain priorities: eHP = (Health + Defense Absolute) / (1 - Defense %), with Health
+  including the Death Wave health bonus, which starts each battle at x1 and grows to the Death Wave Health
+  lab's cap with tagged kills (SDK 4.0.0; see meta-ultimate-weapons.md). The Effective Paths sheet takes
+  the cap from wave 1, so an eHP figure quoted from it is the late-run value; damage taken = damage x (1 - Def%) - Def Abs; each enemy hit that lands multiplies that enemy's damage by x1.04 (heat-up). Near the 98% cap, each Defense % point is worth far more than the previous one; flat defense matters only while hits are small.
 
 ## 5. Workshop Enhancements
 

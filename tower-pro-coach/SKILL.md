@@ -2,7 +2,7 @@
 name: tower-pro-coach
 description: Coaches a player's account in The Tower – Idle Tower Defense from their own game export. Use when the user asks to be coached in The Tower, shares or mentions a tool_export.json or game export, asks "review my account", "what should I do next", where to spend stones, gems, coins, medals, keys or cells, which UW, lab, card, module, bot or relic to get next, how to farm more coins or cells, push tiers, climb tournament leagues or use the current event, or asks any progression question in the game's own terms (GT, BH, DW, perma, sync, devo, eHP, Legends, dissonance) even if the game is not named. Reads the export through the BeardedUnicorn/TheTowerSDK MCP server, covers the whole account (workshop, labs, cards, modules, ultimate weapons, bots, guardian, vault, relics, events, currencies, tournaments, last 30 runs), prices every recommendation with the SDK's calculators, ranks the highest-value next steps, flags permanent choices and tracks progress between sessions.
 license: MIT
-compatibility: Requires the BeardedUnicorn/TheTowerSDK MCP server, version 1.5.0 or later (tools such as decode_save, run_extractor, read_save_field, battle_history, next_unlocks, coin_bonus, calc_run, oracle_footguns); 1.7.1 or later for event relic advice; 1.7.2 or later reads v29.2.3 exports as checked; 2.1.0 or later for the range and Vault key calculators and save_series; 3.0.0 or later for plan_spending, survival_rank and scenario what-ifs; 3.1.0 or later for in-run cash prices; 3.9.0 or later (the version this skill is checked against) for the perks a run has picked. Node 22+ for the optional snapshot script, Python 3 for the snapshot diff.
+compatibility: Requires the BeardedUnicorn/TheTowerSDK MCP server, version 1.5.0 or later (tools such as decode_save, run_extractor, read_save_field, battle_history, next_unlocks, coin_bonus, calc_run, oracle_footguns); 1.7.1 or later for event relic advice; 1.7.2 or later reads v29.2.3 exports as checked; 2.1.0 or later for the range and Vault key calculators and save_series; 3.0.0 or later for plan_spending, survival_rank and scenario what-ifs; 3.1.0 or later for in-run cash prices; 3.9.0 or later for the perks a run has picked; 4.0.0 or later (the version this skill is checked against) for eHP and survival with the Death Wave health bonus grown through the run, and Enemy Balance counted as 1.612 times the enemies. Node 22+ for the optional snapshot script, Python 3 for the snapshot diff.
 ---
 
 # Tower Pro Coach
@@ -52,7 +52,10 @@ older than 3.1.0 has no `workshop.cashCostBetween`: sum `workshop.statValue` `ca
 a short run of in-run levels (`level` = levels gained this run, from 0), or say the cash price needs the
 update. A server older than 3.7.1 describes the calculator's `fromLevel` as the level the stat stands at
 in the run; that text is wrong and the sum is the same, so pass levels gained as Step 5 says. A server
-older than 3.9.0 has no `readPerksPickedFromSaveRoot`; nothing else changes.
+older than 3.9.0 has no `readPerksPickedFromSaveRoot`. A server older than 4.0.0 puts the Death Wave health
+bonus at the lab's cap from wave 1 (eHP up to x12.5 too high early in a run, and the Death Wave Health lab
+listed in health paths where it does nothing yet), and counts Enemy Balance's 1.9 cash value as enemies
+(15–25% too many kills): say any eHP or kill-count figure from it is too high, and that the update fixes it.
 
 Tool arguments are checked strictly: a misspelt or misplaced argument is refused, not ignored. The export
 is `path` on the save tools (`plan_spending` and `survival_rank` included) and `savePath` on `calc_run`
@@ -202,7 +205,10 @@ Then put numbers on the candidates:
   bottleneck is survival, or to test a specific workshop buy. `toLevel` is the level to reach, not levels
   to add. Read the ranking by `fit.leaveOneOutError` (0.11 means a predicted death wave is off by 11% on
   average, so a smaller gain is noise) and by `fit.runsUsed`; it does not see the Wall, enhancements or
-  attack levels.
+  attack levels. From SDK 4.0.0 it grows the Death Wave health bonus through the run on Tier 7, the only farming
+  tier whose rate per tagged kill was measured, when the account has the Death Wave Health lab and runs
+  that record tagged kills; anywhere else its `warnings` say the bonus was left out, which understates
+  survival for an account that leans on it.
 - **Costs and durations** come from the calculators, not memory: `form_calc` for the common cases (lab
   research, module cost, UW stones — small answers), or `calc_list` to find a handle, `calc_describe` for
   its parameters when unclear (its answers are long), `calc_run` for the value (`lab.coinCost`, `lab.durationDays`,
@@ -216,7 +222,7 @@ Then put numbers on the candidates:
   after by `workshop.accountCoinCostBetween` (`savePath`). A recommendation
   the player can't afford for three months is a savings goal, and you can only tell which it is by
   pricing it against their income: the `buyList` dates, or price ÷ `forecast.coinsPerDay.median`, not
-  `mechanics.coinFarmDays` (it assumes 23 hours of runs a day).
+  `epaths.coinFarmDays` (it assumes 23 hours of runs a day).
 - **In-run upgrades cost cash, not coins**, and no coin calculator prices them. When the advice is about
   what to buy during a run (an active run, a tournament, "what do I level first in-run", how much cash a
   target takes), price it with `calc_run workshop.cashCostBetween {args: {stat, fromLevel, toLevel}}`.

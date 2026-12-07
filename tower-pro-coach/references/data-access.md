@@ -1,6 +1,6 @@
 # Data access — reading the whole account through the Tower SDK MCP
 
-Everything here was checked against `BeardedUnicorn/TheTowerSDK` (`@beardedunicorn/thetowersdk` 3.9.0,
+Everything here was checked against `BeardedUnicorn/TheTowerSDK` (`@beardedunicorn/thetowersdk` 4.0.0,
 `mcp/server.mjs`) and real exports from v29.2.2 (build 1296) and v29.2.3 (build 1301). Only this server
 is supported.
 
@@ -49,12 +49,21 @@ server process must also be restarted, because a running server keeps the old `d
 **Which version is running:** from 2.1.0 the server writes one line to its log (stderr) at start:
 `[thetowersdk] <version>: <n> tools, <n> prompts, export <path> | no export found, notes in <dir>`. A
 player who can open the MCP log can read the version and whether the export was found from it. Without the
-log, tell versions apart by what answers: `list_exports {entry: "save", filter: "PerksPicked"}` matches
+log, tell versions apart by what answers: `calc_list {filter: "deathWaveHealth"}` matches three calculators
+from 4.0.0, `calc_run mechanics.enemyBalanceSpawnMultiplier {args: {gameLevel: 7}}` gives 1.612 from 4.0.0
+(1.9 before), `list_exports {entry: "save", filter: "PerksPicked"}` matches
 `readPerksPickedFromSaveRoot` from 3.9.0, `calc_describe workshop.cashCostBetween` says "levels gained this
 run" from 3.7.1, `calc_list {filter: "cashCostBetween"}` matches one
 calculator from 3.1.0, `plan_spending` and `survival_rank` exist from 3.0.0,
 `calc_list {filter: "vault.v29"}` matches four calculators from 2.1.0, and `chart_series` /
 `save_series` exist from 2.0.0.
+**Older than 4.0.0:** eHP (`epaths.effectiveHealth`, `mechanics.effectiveHealth`, `plan_effective_path`
+`health`) takes the Death Wave health bonus at the lab's cap, x(5 + 0.25 × level), from the first wave, and
+the health paths offer the Death Wave Health lab; `survival_rank` leaves the bonus out everywhere; Enemy
+Balance multiplies enemies by its cash value (x1.9 at level 7), 15–25% above the STATS tab. Older than
+3.11.0, enemies per wave do not follow the Wave Info panel's spawn rate, and `plan_effective_path
+{family: "economy", savePath}` leaves every card unequipped and the free-upgrade and Package Chance
+values at defaults. Treat eHP and kill counts from these builds as too high.
 **Older than 3.9.0:** no `readPerksPickedFromSaveRoot` (46 readers), and perk 9 is still named "Defense
 Percent +4.00" without the "%".
 **Older than 3.7.1:** `workshop.cashCostBetween` and `workshop.statValue` describe the cash row as the
@@ -188,7 +197,7 @@ either way. Expect fields the schema does not name, and `null` where a number wa
 | `chart_rows` | `chart`, `args` (string[]), `offset`, `limit` (default 40, max 100) | Published table rows as formatted text; omit `chart` to list the 72 charts. Handy ids: `vault:v29:harmony` / `:power` / `:enemy` (the two `vault:upgrades-and-cost:*` charts are pre-v29), `tournaments:rewards:<league>`, `ultimate-weapons:unlocks:stone-ladder`, `ultimate-weapons:stone-costs:<weapon>`, `bots:upgrades-and-costs:<bot>`, `guardians:upgrades-and-costs:<chip>`, `modules:costs:upgrade-costs-by-level`, `labs:gems:rush-gems-by-time-left`, `tiers:coins:coin-bonus-by-tier`, `currencies:cells:elite-cells-by-tier`. Before SDK 2.0.0 the Golden, Thunder and Amplify bot charts all returned Flame Bot's rows. |
 | `chart_series` | `series`, `family` (`lab`, `workshop`, `card`, `ultimate-weapon`, `bot`, `guardian`, `module`, `enhancement`, `vault-v29`, `vault`, `unlock-ladder`), `entity`, `offset`, `limit` (default 40, max 100) | One cost or value curve as plain `{x, y}` numbers by id, e.g. `lab:damage:cost` (SDK 2.0.0). Omit `series` to list ids, narrowed by `family` / `entity`. `vault-v29` is the current vault; `vault` is the pre-v29 trees. For a price to quote, a `…Between` calculator is one call; this is for showing the player a whole curve. |
 | `form_calc` | `id`, `input` (object) | The site's form calculators. Omit `id` to list; an `id` alone returns its fields and defaults. Ids differ from `calc_list` handles. The 15 ids: `lab.research`, `uw.stones` (one stat from `currentLevel` to `targetLevel`, per-level and total — use it instead of summing `uw.stoneCost`), `uw.inner-land-mines`, `assist.stones`, `module.cost`, `bot.upgrade` (medals), `guardian.upgrade` (bits), `workshop.upgrade` (enhancements only), `dissonance.boost` (the multiplier from per-tier bests), `uptime.ratio` (UW duration ÷ cooldown), `damage.reduction`, `thorns.damage`, `economy.coins-per-kill`, `enemy.wave`, `drops.enemy`. |
-| `plan_effective_path` | `family*` (`damage` \| `economy` \| `health` \| `regen`), `variant*` (damage: `lab-time`, `lab-coins`, `farm-time`, `stone`, `coin`, `keys`; economy: `time`, `coin`, `stone`; health: `lab-time`, `lab-coins`, `stone`, `coin`; regen: `lab-time`, `lab-coins`), `steps` (default 10, max 200), `savePath` (**economy only**), `levels` (object merged over all-zero), `scenarios` (SDK 3.0.0: `[{name, levels}]`, each merged over the starting levels) | Returns `steps[{step,name,level,cost,roi}]` and `excluded[{sheetName,reason}]`; with `scenarios`, also `scenarios[{name, steps[], excluded}]` (`excluded` is a count there) to compare rankings. From a save it also passes the account's enhancement levels and lab speed (SDK 3.0.0), and a maxed candidate is excluded as "at its maximum level". See §7 on zero-start. |
+| `plan_effective_path` | `family*` (`damage` \| `economy` \| `health` \| `regen`), `variant*` (damage: `lab-time`, `lab-coins`, `farm-time`, `stone`, `coin`, `keys`; economy: `time`, `coin`, `stone`; health: `lab-time`, `lab-coins`, `stone`, `coin`; regen: `lab-time`, `lab-coins`), `steps` (default 10, max 200), `savePath` (**economy only**), `levels` (object merged over all-zero), `scenarios` (SDK 3.0.0: `[{name, levels}]`, each merged over the starting levels) | Returns `steps[{step,name,level,cost,roi}]` and `excluded[{sheetName,reason}]`; with `scenarios`, also `scenarios[{name, steps[], excluded}]` (`excluded` is a count there) to compare rankings. From a save it also passes the account's enhancement levels and lab speed (SDK 3.0.0), and a maxed candidate is excluded as "at its maximum level". From SDK 4.0.0 the `health` paths leave the Death Wave Health lab out, with a reason in `excluded`, while the bonus is below its cap: a lab level raises only the cap. See §7 on zero-start. |
 | `patch_notes` | **one** of `query`, `introduced`, `version`, `from`+`to`, `recent` per call (given two, it answers one and says which; a `from` later than `to` is refused); plus `limit` (default 5, max 25), `full` (boolean; bodies are cut at 600 chars without it) | With no argument: archive range and latest versions. Use to check whether advice predates a patch. |
 | `wiki_search` | `query*`, `limit` (default 10) | Real page titles. Network. |
 | `wiki_page` | `title*`, `section`, `offset`, `refresh`, `sourceId` (`fandom` \| `gamevault`) | 12,000 characters per call; `next` → `offset`. Wiki text is CC-BY-SA. Network. |
@@ -225,6 +234,8 @@ fields}`; calculators with `calc_run {id, args}`.
 | Module merges and reroll costs | `MODULE_MERGE_RECIPES`; `calc_run data.getModuleRerollCost {args: {lockedSubstats}}` | Reroll shards per roll by number of locked substats. |
 | Spotlight coverage | `calc_run spotlight.coverage {args: {quantity, angleDegrees}}` | Share of the field lit, capped at 1. Once it saturates, more Angle is worth nothing. |
 | Which enemies a wave spawns | `calc_run mechanics.waveInfoSpawnChances {args: {tier, wave}}` → `{Basic, Fast, Tank, Ranged, Protector}` in % (SDK 3.1.2) | Follows the in-game Wave Info panel. The mix steps with the **wave**, not the tier: Basic 95 / Fast 5 at wave 1, 45 / 18 / 18 / 15 / 4 from wave 2,500. Measured on tiers 1–12 only; `mechanics.isWaveInfoMeasuredTier {tier}` says whether a tier is one of them. The coin simulation does not use this mix yet (it measures coins per kill from the runs instead). |
+| How many enemies a wave brings | `calc_run mechanics.expectedOrdinaryEnemiesPerWave {args: {input: {tier, wave, enemyBalanceMult, waveAcceleratorMastery, tournament, league}}}` → ordinary enemies (SDK 3.11.0) | The Wave Info panel's spawn rate × 2.65 (2.37 in a Gold tournament), fitted to the STATS tab's counts, not derived. `enemyBalanceMult` is `mechanics.enemyBalanceSpawnMultiplier {gameLevel}` with the card equipped (1.612 at any level from 4.0.0; measured at level 7 only), 1 without it. Tier 7 wave 1000 with the card: about 158. Counts are kills, so late in a run the tower falls behind and the real count is lower. |
+| The Death Wave health bonus at a point in a battle | `calc_run mechanics.deathWaveHealthMultiplier {args: {input: {labLevel, taggedKills, bonusPerTaggedKill}}}` → `{multiplier, cap, atCap, taggedKillsToCap}` (SDK 4.0.0); the rate from `mechanics.deathWaveHealthBonusPerTaggedKill {tierOrLeague}`, the cap alone from `mechanics.deathWaveHealthCap {labLevel}` | 1 + rate × tagged kills, up to x(5 + 0.25 × lab level); it is the Health pop-up's "Bonus from Death Wave". Tagged kills are a run record's `taggedByDeathwave`, or STATS "Killed With Effect Active / Death Wave". The rate is 0.000626 on Tier 7 and 0.005 in Gold tournaments, and `null` everywhere else: do not carry one over, say the bonus is not modelled there. Lab 18, 7,130 Tier 7 kills: x5.46 of a x9.5 cap, 13,578 kills to reach it. |
 | Workshop coin price, as the buy button shows it | `calc_run workshop.upgradePrice {args: {stat, fromLevel, count, sectionDiscountPercent}}` → `{toLevel, levels, coins}` (SDK 2.0.0) | `fromLevel` = the level owned, `count` = 1, 5, 10 or 100, `sectionDiscountPercent` = that tab's Workshop Discount lab as a percentage (lab level 30 is 15). Each level is discounted and rounded on its own, then summed, as the x5 / x10 / x100 buttons do; `levels` below `count` means the upgrade ran out. Damage 100→110 at 15% = 835,703. For a long run at list price: `workshop.coinCostBetween {stat, fromLevel, toLevel}`. All 48 upgrades are priced. |
 | What a workshop level gives | `calc_run workshop.statValue {args: {stat, level}}` → `{value, unit, coinCost, cashCost}` (SDK 2.0.0; `mechanics.workshopStatValue` before) | The game's value with its `unit` named (`amount`, `multiplier`, `fraction`, … — a `fraction` of 0.0055 is 0.55%), workshop alone — no lab, relic, card or module. `coinCost` is the list price of the **next** level (level → level + 1). `cashCost` is what the next level costs in cash inside a run once the run has gained `level` levels of the stat (free or bought) — not the Workshop or in-run level; for more than one level use `workshop.cashCostBetween`. `workshop.screenValue` builds the number the Workshop row shows from labs, relics, cards and modules, but wants a full input object: read `calc_describe` first. Knockback Force, Rend Armor and the Wall have no screen formula; read those in game. |
 | A range of workshop levels at this account's discount, with the stat before and after | `calc_run workshop.accountCoinCostBetween {savePath, args: {stat, fromLevel, toLevel}}` (SDK 3.0.0) | → `{coins, listCoins, discountPct, valueBefore, valueAfter}`. Reads the tab's discount lab from the save and rounds each level as the game does (Health 1300→1400 at 15% = 3,661,257,391 against 4.31B list). Unlock prices are not priced here. |
@@ -237,7 +248,7 @@ Cautions:
 - Calculators marked `tier: "generated"` in `calc_list` (all 273 `save.*` handles and most `data.*` /
   `mechanics.*` ones) have a signature but no written purpose or checked invariants. Read
   `calc_describe` first; skip any that wants an internal config object.
-- `mechanics.coinFarmDays` divides by coins/hour × **23 hours a day** (a planning-sheet default), not by
+- `epaths.coinFarmDays` divides by coins/hour × **23 hours a day** (a planning-sheet default), not by
   the account's real hours in runs. Do not use it for "how long to save for X": use `plan_spending`'s
   `buyList` dates or `planning.affordableBy`, or divide the price by `forecast.coinsPerDay.median`.
 - `calc_describe` on the health, economy and coin-bonus models lists which inputs each includes and
@@ -366,8 +377,8 @@ in-game UI order (Boss is 3, Ranged 4).
 **`dissonanceType`**: 0 = normal run; 3 = Utility (confirmed against a real export). 1 Attack, 2 Defense,
 4 Ultimate Weapon follow the save's own ordering but are unconfirmed — say so if you rely on them.
 
-**Rates.** `realTime` is wall-clock seconds; `gameTime` is in-game seconds (larger, by roughly the game
-speed). The game's "per hour" figures use real time:
+**Rates.** `realTime` is wall-clock seconds; `gameTime` is in-game seconds (larger, by the game's real
+speed, below the displayed one). The game's "per hour" figures use real time:
 
 ```
 coinsPerHour = coinsEarned / (realTime / 3600)
@@ -376,7 +387,11 @@ cellsPerHour = cellsEarned / (realTime / 3600)
 
 For sustained farming, use the **median** over the player's farming runs on their farming tier
 (`isTournament` false, `dissonanceType` 0), not the peak and not a mean that tournament or aborted runs
-drag around. Compare game-time rates only when asking "what would a different game speed do".
+drag around. Compare game-time rates only when asking "what would a different game speed do". The
+displayed x5 runs about 3.9 game seconds a real second (SDK 4.0.0 knowledge base: the export's clocks
+gave 3.895 through one Tier 5 battle at v29.2.3, and its waves timed on screen x3.99), so convert with
+the run's own `gameTime` / `realTime`, never with the displayed speed. A
+few Gold tournament readings gave 3.45–3.52; whether tournaments run slower is not settled. `[unverified]`
 
 ## 6. Read-everything call sequence
 
@@ -449,8 +464,10 @@ Never conclude "the player has none" from a preview: check `outlined`, `truncate
   `values`) use it. Prefer numeric fields for arithmetic; convert with `sdk_sandbox_run {mode: "format"}`.
 - **`plan_effective_path` starts from zero levels unless told otherwise.** Without `savePath` (or
   `levels`) its steps are shaped, not real (`startedFrom: "zero"`). `savePath` works for `economy` only;
-  the answer then lists `unmapped` candidates and `unfilledConfig` inputs (cards, perks, module
-  sub-effects) left at defaults, and it prices time with the **peak** coins/hour.
+  the answer then lists `unmapped` candidates and `unfilledConfig` inputs (perks, module sub-effects,
+  relic and vault bonuses) left at defaults, and it prices time with the **peak** coins/hour. From SDK
+  3.11.0 it reads the equipped cards with their masteries and the free-upgrade and Package Chance
+  workshop values from the save; older builds left every card unequipped.
 - **Ultimate weapon slots are unnamed and positional** — use the order in §4.
 - **Positional lists.** Bot `statLevels`, guardian chip `statLevels` and perk indices mean nothing
   without the catalog order. Look names up (`find_rows`, `oracle_get`); do not guess.

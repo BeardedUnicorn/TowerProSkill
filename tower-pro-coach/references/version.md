@@ -1,11 +1,11 @@
 # Version pin and freshness protocol
 
 Verified against game version: **v29.2.3** (build 1301; patch note dated 2026-11-24)
-Reference files written: 2026-11-20, updated 2026-12-04
-Verified against SDK: `@beardedunicorn/thetowersdk` **3.9.0** (the patch-note archive still ends at v29.2.3, 2026-11-24)
+Reference files written: 2026-11-20, updated 2026-12-07
+Verified against SDK: `@beardedunicorn/thetowersdk` **4.0.0** (the patch-note archive still ends at v29.2.3, 2026-11-24)
 
 Main sources
-- SDK knowledge base (`TheTowerSDK`): `facts/v29.0.0`, `facts/v29.2.0`, `facts/v29.2.1`, `facts/v29.2.2` (286 on-screen readings of the live game, 2026-11-24, and the Milestones screen for tiers 1–15), compartments, and the patch-note archive (261 notes, 2021-07-15 to 2026-11-24, ingested from the official announcement channel). SDK 1.7.2 checked a build-1301 export (2026-11-25) field by field and re-read the vault, card, daily-mission and bot tables from that build; SDK 2.0.0 added `facts/v29.2.3`: 60 Workshop prices read on screen on build 1301 at x1, x5, x10 and x100, and a second Workshop preset's displayed values. Later builds of the SDK read more of build 1301 on screen: the Wave Info panel on tiers 1–12 (3.1.2–3.8.2, 2026-11-27 to 12-03), the in-run Attack Upgrades panel's cash prices (3.7.1, 2026-12-02) and the Perks panel (3.9.0, 2026-12-04). Every other screen was last read on v29.2.2.
+- SDK knowledge base (`TheTowerSDK`): `facts/v29.0.0`, `facts/v29.2.0`, `facts/v29.2.1`, `facts/v29.2.2` (286 on-screen readings of the live game, 2026-11-24, and the Milestones screen for tiers 1–15), compartments, and the patch-note archive (261 notes, 2021-07-15 to 2026-11-24, ingested from the official announcement channel). SDK 1.7.2 checked a build-1301 export (2026-11-25) field by field and re-read the vault, card, daily-mission and bot tables from that build; SDK 2.0.0 added `facts/v29.2.3`: 60 Workshop prices read on screen on build 1301 at x1, x5, x10 and x100, and a second Workshop preset's displayed values. Later builds of the SDK read more of build 1301 on screen: the Wave Info panel on tiers 1–12 (3.1.2–3.8.2, 2026-11-27 to 12-03), the in-run Attack Upgrades panel's cash prices (3.7.1, 2026-12-02) and the Perks panel (3.9.0, 2026-12-04); a Tier 5 battle's and a Gold tournament's Wave Info panel, Tiers 13 and 14, and the STATS tab's enemy counts on Tiers 1, 5, 7, 10, 13 and 14 (3.10.0–4.0.0, 2026-12-05 to 12-06); and the Health pop-up's Death Wave bonus beside the STATS tagged-kill count (4.0.0). Every other screen was last read on v29.2.2.
 - techtreegames.com blog: v29.2 preview (Nov 13), v29.2.1 notes (Nov 19), Tower Tea Oct 26, Nov 9 and Nov 23, 2026, 2026 Black Friday sale post (Nov 23).
 - Store listings read 2026-11-25: Google Play (version 29.2.3, updated Nov 23) and the App Store version history (29.2.3, Nov 24).
 - Community strategy re-read 2026-11-24: towerstats.org guides (pages updated 18–19 Nov 2026), tower-hub.com (pages verified Jul–Nov 2026), and one Legend player's notes (hiro29 on note.com, Aug–Sep 2026; single author). Re-checked 2026-11-25: no new towerstats posts after Nov 21, and tower-hub's relic tier list had not yet rated the Howling Wolf event.
@@ -83,7 +83,7 @@ Community strategy lags the game. At the pin, almost no published guide covers v
 - Fixed new players (and players returning after a very long absence) being shown the login screen instead of starting their first game. The note says it should not affect existing players. No balance change. `[mechanic]`
 - A build-1301 export has the same 456 fields at data version 35 as build 1296, and every save reader returns as before (SDK 1.7.2).
 
-### Corrections from reading the live game (SDK 1.3.0–3.9.0, 2026-11-24 to 2026-12-04)
+### Corrections from reading the live game (SDK 1.3.0–4.0.0, 2026-11-24 to 2026-12-06)
 These are not game changes. They are things earlier SDK data, the wiki or guides had wrong, now checked on screen. `[mechanic]`
 - The Battle tab's **Total Coin Bonus** includes the selected tier's coin bonus and every row multiplies. Read it with `coin_bonus`.
 - Songs and profile banners pay a coin bonus (+0.6% each), like themes.
@@ -109,6 +109,11 @@ These are not game changes. They are things earlier SDK data, the wiki or guides
 - **In-run cash is priced from row 0 every run** (SDK 3.7.1, read on the in-run panel 2026-12-02). The cash row is the levels the stat has gained this run, free or bought, not its Workshop level: Damage at Workshop 805 sold 12 levels for $375 at wave 1, and 743 levels for $129.70M at wave 691 after 109 free levels. SDK 3.1.0–3.7.0 described `workshop.cashCostBetween`'s `fromLevel` as the level in the run, and this skill's 3.1.0 update repeated that; prices built that way were too high by orders of magnitude.
 - The Perks panel (SDK 3.9.0, 2026-12-04, build 1301): the Standard Perks Bonus multiplies each perk's whole stacked value and the panel rounds to two decimals; PWR is -20% a pick (three showed -65.40% at a 9% bonus); the first perk comes at 200 waves less the Waves Required lab, the 250 base after the 20th perk; a PWR pick brings due every threshold already passed (12 perks on one wave). Once taken, perk 11 is listed as "<weapon> unlocked".
 - The Wave Info panel's enemy mix (SDK 3.1.2, read on tiers 1–12, 2026-11-27 to 11-29): Fast, Tank and Ranged shares step with the wave (Basic 95 / Fast 5 at wave 1, 45 / 18 / 18 / 15 / 4 from wave 2,500), not with the tier. SDK 3.8.2 also has each elite row of that panel show a third of the elite chance.
+- **The Death Wave health bonus grows through a battle** (SDK 4.0.0, 2026-12-05, build 1301). It starts at x1 and rises with each enemy killed while Death Wave's effect is active, up to the Death Wave Health lab's x(5 + 0.25 × level), which is a cap, not the value. At lab 18 (cap x9.5) the Health pop-up showed x1.16 to x2.12 through two Gold tournaments and x1.98 at wave 61, x5.23 at wave 1,142 and x9.42 at wave 2,103 on Tier 7. The share per kill is 0.5% in Gold tournaments and about 0.0626% on Tier 7, not the lab text's 0.05%, and is unknown elsewhere. The Effective Paths sheet, and the SDK's eHP before 4.0.0, took the cap from wave 1.
+- **Enemy Balance brings about 1.6 times the ordinary enemies** (SDK 4.0.0): a fitted 1.612 at card level 7 from three Tier 7 battles, one Tier 10 battle and a Tier 1 pair (1.60–1.66). The card's x1.3–x1.9 is cash per kill; the SDK multiplied enemies by it before 4.0.0, 15–25% too many. The wiki's 80% double spawn (1.8) is not what the STATS tab shows, and why is not known.
+- **Enemies per wave follow the Wave Info panel's spawn rate** (SDK 3.11.0): 2.65 ordinary enemies a point of spawn rate (2.37 in a Gold tournament), fitted to the STATS tab's per-type kill counts. The panel's speed, chances, spawn rate and mass now match on Tiers 13 and 14 and in Gold tournaments too (3.10.0–3.11.0).
+- **x5 game speed runs about x3.9** (SDK 4.0.0 knowledge base): 3.895 game seconds a real second by the export's own clocks through one Tier 5 battle, x3.99 by wave length on screen. Gold tournaments read 3.45–3.52 over a few intervals with capture pauses, so a slower tournament clock is not settled. `[unverified]` for tournaments.
+- Perk Wave Requirement multiplies the wave gap; it does not subtract a step. One Tier 5 battle's perk spacing (150, then 83 after the 20th perk and 101 after the 30th) fits (base − 8) × (1 − picks × 20% × 1.09) and no fixed step, and the wiki's Waves Required section now agrees (SDK 4.0.0 retired the contradiction).
 - Still unexplained by the SDK (do not compute these, read them in game): Chain Lightning Quantity, Spotlight Bonus, and the Workshop's displayed Knockback Force, Rend Armor and Wall rows.
 
 ## 3. Things older guides get wrong after v29
@@ -128,6 +133,8 @@ These are not game changes. They are things earlier SDK data, the wiki or guides
 | "Guardian keeps working if you leave the guild" | Chips are inactive outside a guild since 29.1. `[mechanic]` |
 | "31 cards / 31 masteries" | 32 with Cells. `[mechanic]` |
 | "Assist multiplier efficiency caps at 100%" | 130% including labs since v28.3. `[mechanic]` |
+| "Death Wave Health lab gives x(5 + 0.25 × level) health" (the Effective Paths sheet) | That is the bonus's cap. It starts each battle at x1 and grows with kills made while Death Wave's effect is active (SDK 4.0.0, read on screen). `[mechanic]` |
+| "Enemy Balance doubles 80% of spawns" / "x1.9 enemies" | About x1.6 ordinary enemies at level 7 by the STATS tab; the x1.9 is cash per kill (SDK 4.0.0). `[mechanic]` |
 
 ## 4. Known upcoming changes (not live at the pin)
 

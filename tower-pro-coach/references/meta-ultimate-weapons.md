@@ -169,6 +169,14 @@ Common sync shapes (BH : GT : DW), total stones from untouched cooldowns `[mecha
 - `[unverified]` How long a Death Wave tag lasts and whether its coin bonus needs the kill inside the GT
   window is not in the SDK oracle. Do not quote a coin gain for a GT/DW match; say the direction is right
   and the size is unknown.
+- `[mechanic]` The Death Wave health bonus raises max health by a share for every enemy killed while
+  Death Wave's effect is active, starting at x1 each battle; the Death Wave Health lab sets only its cap,
+  x(5 + 0.25 × level), x9.5 at level 18 and x12.5 at 30 (SDK 4.0.0, read on the Health pop-up at
+  v29.2.3: x1.98 at wave 61 and x9.42 at wave 2,103 of one Tier 7 battle at lab 18). So the lab pays
+  only on runs long enough to reach the cap, and more DW quantity or uptime early in a run fills the bonus
+  sooner. The share per kill was measured on Tier 7 (0.0626%) and Gold tournaments (0.5%), not the lab
+  text's 0.05%; on other tiers it is unknown, and why it differs (an enemy hit by several waves counting
+  more than once?) is `[unverified]`. Price it with `mechanics.deathWaveHealthMultiplier`.
 - Stone income for "how many weeks until the next unlock" comes from the reward table in
   `meta-tournaments.md` § 3 (complete, from `TOURNAMENT_REWARD_ROWS`) and the weekly mission track
   (`DAILY_MISSION_WEEKLY_REWARDS`), plus the account's own league history (`readTournamentsFromSaveRoot`) —

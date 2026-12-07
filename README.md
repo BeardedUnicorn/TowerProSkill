@@ -54,7 +54,10 @@ distinction in its advice.
 ### 1. Install the TheTowerSDK MCP server
 
 Version 1.5.0 or later is needed for unlock pricing and the coin-bonus breakdown. The skill is checked
-against 3.9.0, which reads the perks a run has picked. That builds on 3.7.1's corrected in-run cash
+against 4.0.0, which grows the Death Wave health bonus through a battle in eHP and survival ranking
+(it no longer starts at the lab's cap) and counts Enemy Balance as about 1.6 times the enemies, not its
+1.9 cash value. That builds on 3.11.0's enemies per wave from the Wave Info panel and cards read into
+economy paths, 3.9.0's perks a run has picked, 3.7.1's corrected in-run cash
 prices (every run prices each upgrade from its first level, whatever its Workshop level), 3.1.0's in-run
 cash calculator, 3.0.0's spending plan (income the account sustains, what the next coins should buy and
 when, a lab schedule, a boost budget) and survival ranking fitted to your own runs, and 2.1.0's range
