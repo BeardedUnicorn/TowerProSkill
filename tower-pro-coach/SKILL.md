@@ -210,7 +210,15 @@ Then put numbers on the candidates:
   bottleneck is survival, or to test a specific workshop buy. `toLevel` is the level to reach, not levels
   to add. Read the ranking by `fit.leaveOneOutError` (0.11 means a predicted death wave is off by 11% on
   average, so a smaller gain is noise) and by `fit.runsUsed`; it does not see the Wall, enhancements or
-  attack levels. On SDK 4.0.0 its fit counts runs the player ended (`killedBy` 99) as deaths, which
+  attack levels. A fit is only as good as the readings that bracket each run: a player who buys workshop
+  levels between runs needs a reading just before and just after each one, which the snapshot folder
+  alone rarely has (one account: 2 of 6 deaths fitted, 11.5% miss). When TowerCollect is present, pass
+  its export copies too: from SDK 4.2.0 `snapshotsDir` takes a list, so give
+  `[<player folder>, ...exportDirs]` from `towercollect_runs.py --export-dirs`, with `fitRuns: 12` (the
+  same account: 6 of 6 deaths, 7.6-8.8% miss, no bias). Do the same for `plan_spending`, whose workshop
+  rows come from the same fit. Older servers take one folder only: say how many runs the fit used and
+  that it may be few. A run the player ended (TowerCollect saw no killer) showing up in `fit.perRun` or
+  `fit.skipped` means the server predates 4.0.1: say so and that the SDK MCP server needs updating. On SDK 4.0.0 its fit counts runs the player ended (`killedBy` 99) as deaths, which
   badly misfits it (47% leave-one-out error on one account, 5.6% without them): there, if the runs
   include player-ended ones, say its wave gains are unreliable. 4.0.1 leaves those runs out
   (`references/sdk-accuracy.md`). Where the player has recorded death waves, quote those as how far

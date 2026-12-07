@@ -127,7 +127,10 @@ The SDK does the arithmetic; give it the measured inputs instead of its defaults
 - **Coin what-ifs**: `coin_bonus` still answers them; check its current total against the measured
   `coinBonus.total` first, and say which one you quote if they differ.
 - **Spending and lab plans**: `plan_spending` and `survival_rank` read only the export's runs; they do not
-  read TowerCollect. Set the plan's `forecast.coinsPerHour.median` beside `--summary`'s farm
+  read TowerCollect's records. They do read its export copies as readings of the account: on SDK 4.2.0 or
+  later pass `snapshotsDir: [<player folder>, ...exportDirs]` (`towercollect_runs.py --export-dirs`) and
+  `fitRuns: 12` to `survival_rank`, and the same `snapshotsDir` to `plan_spending`, so each run is fitted
+  with the workshop it was played with instead of being skipped. Set the plan's `forecast.coinsPerHour.median` beside `--summary`'s farm
   `coinsPerHour.median` for the same tier. Within 10%, quote the plan. Further apart, quote both, say
   which runs each covers (the plan: full farm runs since `regimeBreaks`; the summary: recorded battles,
   possibly older), and date purchases with the figure from the more recent runs:
@@ -142,5 +145,7 @@ The SDK does the arithmetic; give it the measured inputs instead of its defaults
   with many `warnings` is weak evidence.
 - One account. A measurement holds for this account's build, cards and labs; do not generalise it to the
   game.
+- A run TowerCollect's `--mend` corrected is read from its `*.mended.jsonl` files (the script does this
+  itself); `corrections.jsonl` beside them lists every figure changed or flagged.
 - Runs made before 2026-12-05 lack some fields (the survival rows every wave, Utility every wave); the
   script reports what is missing rather than failing.
