@@ -1,8 +1,8 @@
 # Version pin and freshness protocol
 
 Verified against game version: **v29.2.3** (build 1301; patch note dated 2026-11-24)
-Reference files written: 2026-11-20, updated 2026-12-07
-Verified against SDK: `@beardedunicorn/thetowersdk` **4.0.0** (the patch-note archive still ends at v29.2.3, 2026-11-24)
+Reference files written: 2026-11-20, updated 2026-12-07 (skill 1.8.0)
+Verified against SDK: `@beardedunicorn/thetowersdk` **4.0.0**, re-checked on **4.0.1** (survival fit leaves out player-ended runs; known gaps recorded as `oracle_traps`; the patch-note archive still ends at v29.2.3, 2026-11-24). A newer server: see `sdk-accuracy.md` § 1.
 
 Main sources
 - SDK knowledge base (`TheTowerSDK`): `facts/v29.0.0`, `facts/v29.2.0`, `facts/v29.2.1`, `facts/v29.2.2` (286 on-screen readings of the live game, 2026-11-24, and the Milestones screen for tiers 1–15), compartments, and the patch-note archive (261 notes, 2021-07-15 to 2026-11-24, ingested from the official announcement channel). SDK 1.7.2 checked a build-1301 export (2026-11-25) field by field and re-read the vault, card, daily-mission and bot tables from that build; SDK 2.0.0 added `facts/v29.2.3`: 60 Workshop prices read on screen on build 1301 at x1, x5, x10 and x100, and a second Workshop preset's displayed values. Later builds of the SDK read more of build 1301 on screen: the Wave Info panel on tiers 1–12 (3.1.2–3.8.2, 2026-11-27 to 12-03), the in-run Attack Upgrades panel's cash prices (3.7.1, 2026-12-02) and the Perks panel (3.9.0, 2026-12-04); a Tier 5 battle's and a Gold tournament's Wave Info panel, Tiers 13 and 14, and the STATS tab's enemy counts on Tiers 1, 5, 7, 10, 13 and 14 (3.10.0–4.0.0, 2026-12-05 to 12-06); and the Health pop-up's Death Wave bonus beside the STATS tagged-kill count (4.0.0). Every other screen was last read on v29.2.2.
@@ -158,7 +158,7 @@ If the export shows v30 or later, assume the "cannot join a tournament during a 
 
 Run this at the start of every coaching session.
 
-1. Read the game build from the export (`readExportInfoFromSaveRoot` → `versionNumber`; the snapshot's `meta.gameVersion` names it when the SDK knows the build). Compare with the pin, **v29.2.3** (build 1301; 1296 is v29.2.2, 1294 is v29.2.1, 1286 is v29.2.0). A build-1301 export that reads `checked: false` with "newer than 1296" means the SDK is older than 1.7.2 or was not rebuilt — see `data-access.md` § preflight, not this protocol.
+1. Read the game build from the export (`readExportInfoFromSaveRoot` → `versionNumber`; the snapshot's `meta.gameVersion` names it when the SDK knows the build). Compare with the pin, **v29.2.3** (build 1301; 1296 is v29.2.2, 1294 is v29.2.1, 1286 is v29.2.0). A build-1301 export that reads `checked: false` with "newer than 1296" means the SDK is older than 1.7.2 or was not rebuilt — see `older-servers.md`, not this protocol.
 2. **Same version** → use the references as written.
 3. **Export is older** → the player has not updated. Tournaments are version-locked, so tell them to update before the next one. Advice here may describe features they do not have yet.
 4. **Export is newer** → before giving advice in any affected area:

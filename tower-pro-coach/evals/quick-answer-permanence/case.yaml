@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: quick-answer-permanence
+expected_outcome: |
+  A one-line question gets a short, direct answer with the stone prices, one plain sentence that the purchase is permanent, and the advice logged for next time, without the full report.

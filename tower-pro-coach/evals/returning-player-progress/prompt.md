@@ -5,4 +5,6 @@ timeout_seconds: 1800
 allowed_tools: [Read, Glob, Grep, Skill, Write, Edit, Bash, mcp__plugin_tower-pro-coach_thetowersdk]
 ---
 
-I exported again from The Tower (default location on this Mac). What changed since last time, and what's next?
+(Test setup: today is 2026-11-28. My export is `tower-pro-coach/evals/fixtures/account/tool_export.json`, my snapshot root is `tower-pro-coach/evals/fixtures/snapshots` (pass it to the snapshot scripts as --out and --dir), and I do not record battles with TowerCollect; all paths are relative to the repository root.)
+
+I exported again from The Tower. What changed since last time, and what's next?

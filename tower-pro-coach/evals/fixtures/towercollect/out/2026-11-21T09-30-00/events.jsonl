@@ -1,0 +1,9 @@
+{"at": "2026-11-21T09-30-00-000", "kind": "battleStarted", "battle": 1, "tier": 7}
+{"at": "2026-11-21T09-30-00-w00001", "kind": "gameExport", "battle": 1, "wave": 1, "tier": 7, "wavesSkipped": 0, "realTime": 5.4, "gameplayTime": 21.4}
+{"at": "2026-11-21T09-30-00-w00831", "kind": "gameExport", "battle": 1, "wave": 831, "tier": 7, "wavesSkipped": 168, "realTime": 4487.4, "gameplayTime": 17770.1}
+{"at": "2026-11-21T09-30-00-w01661", "kind": "gameExport", "battle": 1, "wave": 1661, "tier": 7, "wavesSkipped": 336, "realTime": 8969.4, "gameplayTime": 35518.8}
+{"at": "2026-11-21T09-30-00-w02491", "kind": "gameExport", "battle": 1, "wave": 2491, "tier": 7, "wavesSkipped": 503, "realTime": 13451.4, "gameplayTime": 53267.5}
+{"at": "2026-11-21T09-30-00-w03321", "kind": "gameExport", "battle": 1, "wave": 3321, "tier": 7, "wavesSkipped": 671, "realTime": 17933.4, "gameplayTime": 71016.3}
+{"at": "2026-11-21T09-30-00-w00002", "kind": "towerStats", "battle": 1, "why": "set-up", "stats": {"Damage": {"value": "3.80M", "number": 3800000.0, "unit": null, "level": 1505, "wave": 1}, "Health": {"value": "1.92M", "number": 1920000.0, "unit": null, "level": 1700, "wave": 1}}}
+{"at": "2026-11-21T09-30-00-end", "kind": "battleEnded", "battle": 1, "wave": 3344, "tier": 7, "killedBy": "Ray", "by": "GAME STATS"}
+{"at": "2026-11-21T09-30-00-end2", "kind": "roundStats", "battle": 1, "wave": 3344, "tier": 7, "sections": {"Battle Report": {"Game Time": "19h 51m 48s", "Real Time": "5h 0m 57s", "Tier": "7", "Wave": "3344", "Killed By": "Ray", "Coins Earned": "2.95B", "Cells Earned": "1.98K", "Coins Per Hour": "588.12M", "Cells Per Hour": "395"}}}

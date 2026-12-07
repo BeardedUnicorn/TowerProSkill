@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: tournament-real-time
+expected_outcome: |
+  For a tournament question, the coach converts game time to real time with the tournament battle's own clocks (about 3.5 game seconds per real second), not the displayed x5 or the farm figure of about 4, and labels the figure as measured.

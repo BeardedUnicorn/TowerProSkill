@@ -34,13 +34,17 @@ direct, numbers-backed answer.
 3. Saves a local snapshot so progress can be tracked between sessions.
    If you record battles with [TowerCollect](https://github.com/BeardedUnicorn/TowerCollect), it also reads
    those runs and uses what the game showed (death waves, in-battle stats, real game speed, the Death Wave
-   health bonus) where it is more reliable than the SDK's models.
+   health bonus) where it is more reliable than the SDK's models. Whether or not you do, it tells you when
+   it quotes an SDK figure known to be off (in-battle damage, the survival simulation, Wave Skip,
+   tournament game speed), and checks the SDK's own list of known gaps when your SDK is newer than the
+   one the skill was checked against.
 4. Diagnoses the account's stage and bottleneck (economy, survival, damage or lab time).
 5. Ranks candidate moves using bundled strategy references, with costs and durations computed by the SDK's
    calculators rather than quoted from memory.
 6. Flags every irreversible decision (UW picks, UW stat levels, lab research, bot cooldown labs).
 7. Checks your game version against the version the strategy references were verified on, and looks up
    patch notes if yours is newer.
+8. Logs its advice beside your snapshots, so the next session can check what you did with it.
 
 Strategy claims are labelled as game mechanics, community consensus or unverified, and the coach keeps that
 distinction in its advice.
@@ -49,22 +53,18 @@ distinction in its advice.
 
 - Claude with skills and MCP support (Claude Code, the Claude desktop app, or the Agent SDK)
 - The **BeardedUnicorn/TheTowerSDK** MCP server — this skill does not work with other Tower servers
-- Node.js 22+ (for the SDK and the optional snapshot script); Python 3 for the snapshot diff
+- Node.js 22+ (for the SDK and the optional snapshot script); Python 3 for the snapshot diff, the advice
+  log and the TowerCollect run summary
 - The Tower with External Tools Export available
 
 ## Setup
 
 ### 1. Install the TheTowerSDK MCP server
 
-Version 1.5.0 or later is needed for unlock pricing and the coin-bonus breakdown. The skill is checked
-against 4.0.0, which grows the Death Wave health bonus through a battle in eHP and survival ranking
-(it no longer starts at the lab's cap) and counts Enemy Balance as about 1.6 times the enemies, not its
-1.9 cash value. That builds on 3.11.0's enemies per wave from the Wave Info panel and cards read into
-economy paths, 3.9.0's perks a run has picked, 3.7.1's corrected in-run cash
-prices (every run prices each upgrade from its first level, whatever its Workshop level), 3.1.0's in-run
-cash calculator, 3.0.0's spending plan (income the account sustains, what the next coins should buy and
-when, a lab schedule, a boost budget) and survival ranking fitted to your own runs, and 2.1.0's range
-pricing, current Vault key prices and history series; older servers still work with less.
+Use 4.0.0 or later. The skill is checked against 4.0.0 and 4.0.1: 4.0.0 grows the Death Wave health
+bonus through a battle in eHP and survival ranking and counts Enemy Balance as about 1.6 times the
+enemies; 4.0.1 leaves runs you ended yourself out of the survival fit. Older servers still work with
+less, and the coach says which of their figures are off.
 
 **Claude desktop app:** download `thetowersdk.mcpb` from the SDK's
 [latest release](https://github.com/BeardedUnicorn/TheTowerSDK/releases/latest) and open it. Nothing to build.
@@ -186,9 +186,11 @@ tower-pro-coach/
   SKILL.md                 the coaching workflow
   references/              data access, account assessment, strategy by system, footguns, glossary, version
   scripts/snapshot.mjs     save a dated snapshot of the decoded export
-  scripts/diff_snapshots.py  compare two snapshots
-  scripts/towercollect_runs.py  summarise TowerCollect's recorded battles, as measured
+  scripts/diff_snapshots.py  compare two snapshots (and show the last session's advice)
+  scripts/advice_log.py    log each session's advice beside the snapshots
+  scripts/towercollect_runs.py  summarise TowerCollect's recorded battles, as measured (--summary)
   evals/                   test prompts for the skill
+  evals/fixtures/          a made-up account, its snapshots and recorded battles that the evals run on
 ```
 
 ## Releasing
@@ -204,10 +206,12 @@ claude plugin update tower-pro-coach@tower-pro-skill
 
 ## Running the evals
 
-The cases in `tower-pro-coach/evals/` run with `claude plugin eval`. The runner works in an isolated home
-folder with no MCP servers of its own, so give the skill folder a server for the run: create
-`tower-pro-coach/.mcp.json` (ignored by git) with the same `thetowersdk` entry as above, plus the export's
-location, because the isolated home hides the game's folder:
+The cases in `tower-pro-coach/evals/` run with `claude plugin eval` on a made-up account in
+`tower-pro-coach/evals/fixtures/` (its README says what it holds), never on your own export: every
+prompt names the fixture's export, snapshot folder and, where the case needs them, recorded battles, and
+gives "today" so the results do not drift. The runner works in an isolated home folder with no MCP servers
+of its own, so give the skill folder a server for the run: create `tower-pro-coach/.mcp.json` (ignored by
+git) with the same `thetowersdk` entry as above, pointing the export at the fixture:
 
 ```json
 {
@@ -216,7 +220,7 @@ location, because the isolated home hides the game's folder:
       "type": "stdio",
       "command": "node",
       "args": ["/absolute/path/to/TheTowerSDK/mcp/server.mjs"],
-      "env": { "TOWER_TOOL_EXPORT": "/absolute/path/to/tool_export.json" }
+      "env": { "TOWER_TOOL_EXPORT": "/absolute/path/to/TowerProSkill/tower-pro-coach/evals/fixtures/account/tool_export.json" }
     }
   }
 }
@@ -230,8 +234,9 @@ claude plugin eval ./tower-pro-coach --case full-account-review --mocks off --ab
 
 `--mocks off` starts the real server as you, outside the sandbox. Run `refuses-without-sdk-server` with
 the `.mcp.json` removed and without `--mocks off`: that case checks what the coach does when the server
-is missing. Results and reports contain account data; they are written under `evals/results/`, which is
-ignored by git.
+is missing. Results are written under `evals/results/`, which is ignored by git. A case may add a snapshot
+or an advice entry under `evals/fixtures/snapshots/`: discard those changes (`git checkout --
+tower-pro-coach/evals/fixtures`) before the next run.
 
 ## Game version
 

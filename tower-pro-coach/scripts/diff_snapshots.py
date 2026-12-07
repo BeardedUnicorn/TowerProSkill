@@ -530,6 +530,18 @@ def render(report, cap, notes, old_path, new_path):
     return '\n'.join(lines) + '\n'
 
 
+def last_advice(folder):
+    """The newest section of the player's advice-log.md (written by advice_log.py), or None."""
+    path = os.path.join(folder, 'advice-log.md')
+    try:
+        with open(path, encoding='utf-8') as handle:
+            text = handle.read()
+    except OSError:
+        return None
+    sections = re.split(r'^## ', text, flags=re.M)[1:]
+    return ('## ' + sections[-1]).strip() if sections else None
+
+
 def main():
     parser = argparse.ArgumentParser(description='Diff two tower-coach snapshots.')
     parser.add_argument('old', nargs='?', help='older snapshot JSON')
@@ -557,12 +569,15 @@ def main():
         notes.append('The first snapshot is the NEWER export; arrows read old-argument -> new-argument regardless.')
 
     report = build(old, new)
+    advice = last_advice(os.path.dirname(os.path.abspath(new_path)))
     if args.json:
-        json.dump({'oldFile': os.path.basename(old_path), 'newFile': os.path.basename(new_path), 'notes': notes, **report},
-                  sys.stdout, indent=1, default=str)
+        json.dump({'oldFile': os.path.basename(old_path), 'newFile': os.path.basename(new_path), 'notes': notes,
+                   **report, 'lastAdvice': advice}, sys.stdout, indent=1, default=str)
         sys.stdout.write('\n')
     else:
         sys.stdout.write(render(report, max(1, args.cap), notes, old_path, new_path))
+        sys.stdout.write('\n## Last advice (advice-log.md)\n')
+        sys.stdout.write((advice or 'None logged for this player yet: nothing to check earlier advice against.') + '\n')
 
 
 if __name__ == '__main__':

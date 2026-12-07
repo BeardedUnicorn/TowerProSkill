@@ -11,6 +11,9 @@ reads those files and prints, per battle, the figures the game itself showed: no
     python3 towercollect_runs.py ~/code/TowerCollect/out
     python3 towercollect_runs.py out/2026-12-05T12-13-20 --latest 3
     python3 towercollect_runs.py --tier 7 --json      # machine-readable
+    python3 towercollect_runs.py --summary            # medians per tier, farm and tournament apart
+    python3 towercollect_runs.py --summary --snapshot ~/.tower-coach/snapshots/<playerKey>
+                                                      # and mark battles the export's run list holds
 
 Values that were not read are null and say why under "warnings", never guessed. Every number
 is parsed from the game's text (K, M, B, T, q, Q, s, S, O, N, D) and the text is kept beside it.
@@ -27,6 +30,11 @@ import sys
 SUFFIXES = {'K': 1e3, 'M': 1e6, 'B': 1e9, 'T': 1e12, 'q': 1e15, 'Q': 1e18, 's': 1e21, 'S': 1e24,
             'O': 1e27, 'N': 1e30, 'D': 1e33}
 CANDIDATE_ROOTS = ['out', '~/code/TowerCollect/out', '~/TowerCollect/out', '~/Developer/TowerCollect/out']
+# What the end box says when no enemy killed the tower: the player ended the battle. The SDK reads
+# the same as Apathy (killedBy -1, 99 or 255 in the export).
+PLAYER_ENDED_KILLERS = {'', 'apathy', 'none', 'unknown', 'player', 'quit', 'ended'}
+LOOKALIKES = str.maketrans({'฿': 'B', 'Ⲙ': 'M', 'К': 'K', 'В': 'B', 'М': 'M', 'Т': 'T'})
+SNAPSHOT_NAME = re.compile(r'^\d{4}-\d{2}-\d{2}T\d{4}\.json$')
 
 
 def amount(text):
@@ -39,6 +47,8 @@ def amount(text):
     # "x5,47" is the recogniser's x5.47; "1,234,567" is a thousands separator.
     figure = figure.replace(',', '.') if re.fullmatch(r'\D*\d+,\d{1,2}\D*', figure) else figure.replace(',', '')
     figure = figure.lstrip('$x×').strip()
+    # The recogniser's lookalikes for a suffix letter: "2.19฿" is 2.19B.
+    figure = figure.translate(LOOKALIKES)
     match = re.fullmatch(r'(-?\d+(?:\.\d+)?)\s*([KMBTqQsSOND]?)%?', figure)
     if not match:
         return None
@@ -126,6 +136,9 @@ def summarise_battle(run, battle, rows, events, sweeps):
     end = next((e for e in reversed(ended) if e.get('wave') is not None), ended[-1] if ended else None)
     if end:
         out['end'] = {k: end.get(k) for k in ('wave', 'tier', 'killedBy', 'by', 'league', 'rank', 'coinsEarned') if end.get(k) is not None}
+        out['end']['playerEnded'] = str(end.get('killedBy') or '').strip().lower() in PLAYER_ENDED_KILLERS
+        if out['end']['playerEnded']:
+            warnings.append('the player ended this battle (no killer on the end box): its wave is not a death wave')
     else:
         out['end'] = None
         warnings.append('no battleEnded event: the battle was still running or the capture stopped first')
@@ -163,6 +176,16 @@ def summarise_battle(run, battle, rows, events, sweeps):
                                 'from': 'Battle Report (includes pauses)'}
     else:
         out['realGameSpeed'] = None
+
+    # Wave Skip as the game counted it: the export's WavesSkipped over its wave, at the last export read.
+    counted = [e for e in events if e.get('kind') == 'gameExport'
+               and isinstance(e.get('wavesSkipped'), (int, float)) and isinstance(e.get('wave'), (int, float)) and e['wave'] > 0]
+    if counted:
+        last = counted[-1]
+        out['waveSkip'] = {'skipped': last['wavesSkipped'], 'wave': last['wave'],
+                           'share': round(last['wavesSkipped'] / last['wave'], 4), 'from': 'game export'}
+    else:
+        out['waveSkip'] = None
 
     # Coin bonus as the battle screen showed it.
     bonuses = [e for e in events if e.get('kind') == 'coinBonuses']
@@ -318,11 +341,137 @@ def text_line(b):
         f"{b['run']} #{b['battle']}",
         ('Tournament ' if b['tournament'] else '') + f"T{b['tier']}",
         f"waves {b['firstWave']}-{end.get('wave') or b['lastWaveRead']}" + (f" over {len(b['runs'])} runs" if b.get('runs') else ''),
-        f"killed by {end['killedBy']}" if end.get('killedBy') else 'end not seen',
+        ('ended by the player' if end.get('playerEnded') else f"killed by {end.get('killedBy')}") if end else 'end not seen',
+        'in export' if b.get('inExport') else None,
         f"coins {report['text'].get('Coins Earned') or '?'} ({report['text'].get('Coins Per Hour') or '?'}/h, {report['source']})" if report else 'no report',
         f"real speed x{speed}" if speed else None,
         f"enemies/wave {epw:.0f}" if epw else None,
         f"DW health {dw[-1]['text']} at W{dw[-1]['wave']}" if dw else None,
+        f"wave skip {b['waveSkip']['share']:.1%}" if b.get('waveSkip') else None,
+    ]
+    return ' | '.join(p for p in parts if p)
+
+
+def snapshot_runs(path):
+    """The run list of the newest snapshot.mjs file at path (a snapshot file or a player folder)."""
+    path = os.path.expanduser(path)
+    if os.path.isdir(path):
+        files = sorted(name for name in os.listdir(path) if SNAPSHOT_NAME.match(name))
+        if not files:
+            return None, f'no snapshot in {path}'
+        path = os.path.join(path, files[-1])
+    try:
+        with open(path, encoding='utf-8') as handle:
+            data = json.load(handle)
+    except (OSError, ValueError) as error:
+        return None, f'cannot read snapshot {path}: {error}'
+    runs = data.get('runs') if isinstance(data, dict) else None
+    if not isinstance(runs, list):
+        return None, f'{path} has no run list'
+    return runs, path
+
+
+def mark_in_export(battles, runs):
+    """Marks each ended battle that the export's run list also holds: same tier, kind and end wave.
+
+    A battle and an export run that agree on all three are the same battle; the export keeps the
+    last 30, so older battles are TowerCollect's alone. Counting both would count a battle twice.
+    """
+    keys = {}
+    for run in runs:
+        if not isinstance(run, dict) or not isinstance(run.get('wave'), (int, float)):
+            continue
+        key = (run.get('tier'), bool(run.get('isTournament')), int(run['wave']))
+        keys[key] = keys.get(key, 0) + 1
+    for b in battles:
+        end = b.get('end') or {}
+        key = (b.get('tier'), bool(b.get('tournament')), end.get('wave'))
+        b['inExport'] = bool(end.get('wave') is not None and keys.get(key))
+
+
+def spread(values):
+    """Median, 25th and 75th percentile, range and count of the numbers given; None if there are none."""
+    values = sorted(v for v in values if isinstance(v, (int, float)))
+    if not values:
+        return None
+    if len(values) >= 2:
+        q = statistics.quantiles(values, n=4, method='inclusive')
+        p25, p75 = q[0], q[2]
+    else:
+        p25 = p75 = values[0]
+    return {'median': statistics.median(values), 'p25': p25, 'p75': p75,
+            'min': values[0], 'max': values[-1], 'n': len(values)}
+
+
+def summary(battles):
+    """Per tier and kind (farm or tournament): what the recorded battles show, as medians.
+
+    Death waves count only battles an enemy ended; battles the player ended and battles whose end
+    was not seen are counted apart and never used as a death wave. Income counts only battles with
+    the game's ROUND STATS, because a STATS sweep is not the end.
+    """
+    groups = {}
+    for b in battles:
+        groups.setdefault((b.get('tier'), bool(b.get('tournament'))), []).append(b)
+    out = []
+    for (tier, tournament), rows in sorted(groups.items(), key=lambda item: (item[0][0] is None, item[0][0] or 0, item[0][1])):
+        died = [b for b in rows if b.get('end') and not b['end'].get('playerEnded') and b['end'].get('wave') is not None]
+        ended = [b for b in rows if b.get('end') and b['end'].get('playerEnded')]
+        reports = [b['report'] for b in rows if b.get('report') and b['report'].get('source') == 'roundStats']
+        speeds = [(b.get('realGameSpeed') or {}).get('value') for b in rows
+                  if (b.get('realGameSpeed') or {}).get('from') == 'export clocks']
+        group = {
+            'tier': tier,
+            'kind': 'tournament' if tournament else 'farm',
+            'battles': len(rows),
+            'killedByEnemy': len(died),
+            'endedByPlayer': len(ended),
+            'endNotSeen': len(rows) - len(died) - len(ended),
+            'deathWave': spread([b['end']['wave'] for b in died]),
+            'killers': dict(sorted(((k, sum(1 for b in died if b['end'].get('killedBy') == k))
+                                    for k in {b['end'].get('killedBy') for b in died}), key=lambda kv: -kv[1])),
+            'coinsPerHour': spread([r.get('coinsPerHour') for r in reports]),
+            'cellsPerHour': spread([r.get('cellsPerHour') for r in reports]),
+            'realHours': spread([r['realSeconds'] / 3600 for r in reports if r.get('realSeconds')]),
+            'realGameSpeed': spread(speeds),
+            'waveSkipShare': spread([(b.get('waveSkip') or {}).get('share') for b in rows]),
+            'enemiesPerWave': spread([(b.get('enemiesPerWave') or {}).get('median') for b in rows]),
+            'firstBattle': rows[0]['run'], 'lastBattle': rows[-1]['run'],
+        }
+        if any('inExport' in b for b in rows):
+            group['alsoInExport'] = sum(1 for b in rows if b.get('inExport'))
+        out.append(group)
+    return out
+
+
+def fmt(value):
+    if value is None:
+        return '?'
+    if abs(value) < 1e6 and float(value).is_integer():
+        return f'{int(value):,}'
+    for div, suffix in ((1e15, 'q'), (1e12, 'T'), (1e9, 'B'), (1e6, 'M'), (1e3, 'K')):
+        if abs(value) >= div:
+            return f'{value / div:.2f}{suffix}'
+    return f'{value:.3g}' if isinstance(value, float) else str(value)
+
+
+def summary_line(g):
+    def band(key, pct=False):
+        s = g.get(key)
+        if not s:
+            return None
+        if pct:
+            return f"{s['median']:.1%} ({s['p25']:.1%}-{s['p75']:.1%})"
+        return f"{fmt(s['median'])} ({fmt(s['p25'])}-{fmt(s['p75'])}, n={s['n']})"
+    parts = [
+        f"T{g['tier']} {g['kind']}: {g['battles']} battles",
+        f"{g['killedByEnemy']} killed, {g['endedByPlayer']} ended by player, {g['endNotSeen']} end not seen",
+        f"death wave {band('deathWave')}" if g.get('deathWave') else 'no death wave seen',
+        f"coins/h {band('coinsPerHour')}" if g.get('coinsPerHour') else None,
+        f"cells/h {band('cellsPerHour')}" if g.get('cellsPerHour') else None,
+        f"real speed x{g['realGameSpeed']['median']:.2f}" if g.get('realGameSpeed') else None,
+        f"wave skip {band('waveSkipShare', pct=True)}" if g.get('waveSkipShare') else None,
+        f"{g['alsoInExport']} also in the export" if 'alsoInExport' in g else None,
     ]
     return ' | '.join(p for p in parts if p)
 
@@ -334,6 +483,9 @@ def main(argv):
     parser.add_argument('--farm', action='store_true', help='leave tournaments out')
     parser.add_argument('--latest', type=int, help='only the N most recent battles')
     parser.add_argument('--json', action='store_true', help='print JSON (default: one line a battle)')
+    parser.add_argument('--summary', action='store_true',
+                        help='medians per tier and kind instead of one line a battle (death waves, income, real speed, wave skip)')
+    parser.add_argument('--snapshot', help="a snapshot.mjs file or player folder: mark battles the export's run list also holds")
     args = parser.parse_args(argv)
     paths = args.paths
     if not paths and os.environ.get('TOWERCOLLECT_OUT'):
@@ -352,9 +504,29 @@ def main(argv):
         battles = [b for b in battles if not b['tournament']]
     if args.latest:
         battles = battles[-args.latest:]
+    notes = []
+    if args.snapshot:
+        export_runs, said = snapshot_runs(args.snapshot)
+        if export_runs is None:
+            notes.append(said)
+        else:
+            mark_in_export(battles, export_runs)
+            notes.append(f'matched against {len(export_runs)} export runs in {said}')
+    if args.summary:
+        groups = summary(battles)
+        if args.json:
+            print(json.dumps({'runs': len(runs), 'battles': len(battles), 'notes': notes, 'groups': groups}, indent=1, ensure_ascii=False))
+        else:
+            for note in notes:
+                print(f'# {note}')
+            for g in groups:
+                print(summary_line(g))
+        return 0
     if args.json:
-        print(json.dumps({'runs': len(runs), 'battles': battles}, indent=1, ensure_ascii=False))
+        print(json.dumps({'runs': len(runs), 'notes': notes, 'battles': battles}, indent=1, ensure_ascii=False))
     else:
+        for note in notes:
+            print(f'# {note}')
         for b in battles:
             print(text_line(b))
     return 0

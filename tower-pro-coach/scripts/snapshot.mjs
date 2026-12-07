@@ -460,7 +460,8 @@ async function main() {
   ].filter(Boolean)
   process.stdout.write(
     `snapshot ok: player ${playerKey}, exported ${snapshot.meta.exportedAt ?? '?'}, ${gameVersion ?? 'unknown build'}, `
-    + `${readerNames.length - failed.length}/${readerNames.length} readers, ${runs.length} runs`
+    + `${readerNames.length - failed.length}/${readerNames.length} readers, ${runs.length} runs, `
+    + `SDK ${sdk.version ?? 'version unknown'}`
     + `${problems.length > 0 ? `; ${problems.join('; ')}` : ''}\n`,
   )
   if (previous && previous.file !== outFile && previous.meta.exportedAt && previous.meta.exportedAt === snapshot.meta.exportedAt) {

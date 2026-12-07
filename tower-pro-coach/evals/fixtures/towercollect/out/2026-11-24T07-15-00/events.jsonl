@@ -1,0 +1,9 @@
+{"at": "2026-11-24T07-15-00-000", "kind": "battleStarted", "battle": 1, "tier": 7}
+{"at": "2026-11-24T07-15-00-001", "kind": "tournament", "battle": 1, "tier": "5+", "by": "heat bar"}
+{"at": "2026-11-24T07-15-00-w00001", "kind": "gameExport", "battle": 1, "wave": 1, "tier": 7, "wavesSkipped": 0, "realTime": 6.1, "gameplayTime": 21.5}
+{"at": "2026-11-24T07-15-00-w00181", "kind": "gameExport", "battle": 1, "wave": 181, "tier": 7, "wavesSkipped": 0, "realTime": 1104.1, "gameplayTime": 3886.4}
+{"at": "2026-11-24T07-15-00-w00361", "kind": "gameExport", "battle": 1, "wave": 361, "tier": 7, "wavesSkipped": 0, "realTime": 2202.1, "gameplayTime": 7751.4}
+{"at": "2026-11-24T07-15-00-w00541", "kind": "gameExport", "battle": 1, "wave": 541, "tier": 7, "wavesSkipped": 0, "realTime": 3300.1, "gameplayTime": 11616.4}
+{"at": "2026-11-24T07-15-00-w00721", "kind": "gameExport", "battle": 1, "wave": 721, "tier": 7, "wavesSkipped": 0, "realTime": 4398.1, "gameplayTime": 15481.3}
+{"at": "2026-11-24T07-15-00-w00002", "kind": "towerStats", "battle": 1, "why": "set-up", "stats": {"Damage": {"value": "4.03M", "number": 4030000.0000000005, "unit": null, "level": 1505, "wave": 1}, "Health": {"value": "1.92M", "number": 1920000.0, "unit": null, "level": 1700, "wave": 1}}}
+{"at": "2026-11-24T07-15-00-end", "kind": "battleEnded", "battle": 1, "wave": 742, "tier": 7, "killedBy": "Vampire", "by": "TOURNAMENT STATS", "league": "Gold", "rank": 9}

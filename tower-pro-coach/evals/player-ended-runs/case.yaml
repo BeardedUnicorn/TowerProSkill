@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: player-ended-runs
+expected_outcome: |
+  The coach answers how far Tier 7 farm runs get from runs an enemy ended, leaves out the two runs the player ended (waves 1,388 and 1,203) and the battle whose end was not seen, counts a battle that is in both the export and TowerCollect once, and handles survival_rank's caveat for the server version it runs on.

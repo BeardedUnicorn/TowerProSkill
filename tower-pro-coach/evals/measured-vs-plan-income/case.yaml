@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: measured-vs-plan-income
+expected_outcome: |
+  The coach sets plan_spending's income forecast beside the income TowerCollect recorded, says which runs each covers and which it uses to date a purchase.
