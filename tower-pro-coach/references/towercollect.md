@@ -6,7 +6,7 @@ game shows. Its runs are measurements of this account in this build of the game.
 game. Where the two disagree on what *happened*, the measurement wins; the SDK still does every price,
 plan and what-if.
 
-Checked against TowerCollect at 2026-12-07 (`main` bfda87c, with the `sdk-handoff` branch 24cdeba) and
+Checked against TowerCollect at 2026-12-07 (`main` cbe736d) and
 TheTowerSDK 4.0.0. Accuracy notes in § 4 come from comparing 17 of one account's runs with the SDK on
 2026-12-07.
 
@@ -78,9 +78,9 @@ Utility counts, the health trace, cash), read the run's files directly: `README.
 | Coins/hour, cells/hour, run length, death wave, killer for runs in the export's 30 | Either; prefer `battle_history` for the list and TowerCollect for wave-level detail | ROUND STATS and the export's run records agreed on every battle checked. |
 | The same, for runs older than the export's last 30 | TowerCollect | The export keeps only 30. |
 | How far a run gets, or would get, on a tier | The player's own recorded death waves (export + TowerCollect) | The SDK's survival simulation is far short on Tier 7, and `survival_rank` misfits player-ended runs (§ 4). |
-| A stat's value in battle (Damage, Health, Attack Speed, …) | `towerStats` | What the game showed; the SDK's in-run values are unchecked and may leave out card and module effects (§ 4). |
+| A stat's value in battle (Damage, Health, Attack Speed, …) | `towerStats` | The SDK's in-run values matched the cards in only a quarter of readings: they leave out card and module effects (§ 4). |
 | Death Wave health bonus at a point in a run | `deathWaveHealth` readings | Measured. On Tier 7 the SDK reproduces them; elsewhere the SDK has no rate. |
-| Total Coin Bonus | `coin_bonus` (SDK) beside `coinBonus` (measured) | Not yet compared systematically. If they differ, quote the measured one and check whether the export is older than the battle. |
+| Total Coin Bonus | `coin_bonus` (SDK) or `coinBonus` (measured) | They matched in 187 of 187 reads. A mismatch means the export is older than the battle. |
 | Real game speed, real-time rates | `realGameSpeed`, or the Battle Report's Real Time | The displayed speed overstates it. |
 | Enemies per wave, Wave Skip share | `enemiesPerWave`, the run's skip counts | The SDK runs 5–22% high past wave 2,000 and skips 17% against a measured 20% at card level 6 (§ 4). |
 | Which perks a run took and when | `perks` and `readPerksPickedFromSaveRoot` | The export holds only the run in progress; TowerCollect keeps every battle's. |
@@ -96,6 +96,7 @@ From a comparison of 17 recorded runs with SDK 4.0.0 on 2026-12-07: one account,
 noted. It holds for that account; re-check it when a newer SDK lands.
 
 **Off — quote the measurement, and say the model is off:**
+- **In-run stat values** (below): the SDK misses in-run card and module effects.
 - **Survival simulation** (`calc_run survival.simulateRun`): uncalibrated it predicted wave 1,376 against
   real Tier 7 deaths at 2,527 to 3,621. `survival_rank`'s fit counts runs the player ended (`killedBy`
   99) as deaths: its `fit.leaveOneOutError` was 47% with them and 5.6% without, and its predictions
@@ -120,10 +121,15 @@ noted. It holds for that account; re-check it when a newer SDK lands.
 health and attack once trade-off perks are applied), perk due waves (238 of 238) and in-run cash prices
 (every miss was display rounding or a misread).
 
-**Not covered by that comparison** `[unverified]`: the whole eDamage and eHP models, upgrade-card values
-and coin bonuses. One earlier check found the SDK's in-run stat values about 4 times below the Damage card
-(in-run card and module effects left out) and the Total Coin Bonus rows exact; neither is confirmed. For
-"what is my damage or health in battle", use `towerStats` and say the SDK's figure is not checked.
+**Upgrade cards and coin bonuses** (TowerCollect `sdk-check`, 8abb4fb, all 16 of the account's runs):
+- **In-run stat values are off**: the SDK's Workshop values matched the upgrade cards the game showed in
+  1,609 of 6,553 readings. They leave out in-run card and module effects (Damage about 4 times below the
+  card). For "what is my damage or health in battle", use `towerStats`. The SDK's workshop values still
+  rank Workshop buys, since a buy moves the base the effects multiply.
+- **Coin bonuses are exact**: the Total Coin Bonus rows matched 187 of 187 reads.
+- The Death Wave health bonus on Tier 7 matched 44 of 44 reads there.
+
+The whole eDamage and eHP models have not been compared with a run. `[unverified]`
 
 When you quote an SDK figure in an "off" area, add one line saying it is a model known to be off here and
 what the measurement says.
