@@ -43,14 +43,18 @@ python3 <skill>/scripts/towercollect_runs.py [<out or run folder> ...] [--tier N
 ```
 
 One line per battle by default; `--json` gives every field. A run can hold several battles (`battle`
-1, 2, … under `--auto-restart`). Per battle:
+1, 2, … under `--auto-restart`), and one battle can span several runs when a capture was started again:
+the script joins a run's first battle to the one before when it is the same tier and kind, was met part
+way, and starts at or after the wave the last one stopped at (as TowerCollect's own `sdk-fixtures` does);
+`runs` then lists the pieces. On the author's 17 runs it found 14 battles, five of them joined from 2 to 6
+runs. Per battle:
 
 | Field | From | Meaning |
 |---|---|---|
 | `tier`, `tournament`, `firstWave`, `lastWaveRead`, `wavesRead` | `readings.jsonl` | Where the battle was played and which waves were read. |
 | `end` `{wave, killedBy, by, league, rank}` | `battleEnded` event | The end box. `null` while a battle is running or when the capture stopped first. |
 | `report` `{gameTime, realTime, coinsEarned, coinsPerHour, cellsEarned, cellsPerHour, text}` | `roundStats` (ROUND STATS at the end), else the last STATS sweep | The game's own Battle Report. `source` says which; a sweep is not the end. |
-| `realGameSpeed` | `gameExport` (the export's `gameplayTime` / `realTime` across rewrites) | Game seconds per real second. About 3.9 at a displayed x5. |
+| `realGameSpeed` | `gameExport` (the export's `gameplayTime` / `realTime` across rewrites) | Game seconds per real second: 3.91 to 3.97 at a displayed x5 across the author's battles (one capture piece read 3.65 over pauses). |
 | `displayedGameSpeed` | the speed control | What the game showed, not how fast it ran. |
 | `coinBonus` `{multiplier, total, rows}` | `coinBonuses` | The battle screen's coin multiplier and the All Coins Bonuses pop-up. |
 | `deathWaveHealth[]` `{wave, multiplier, taggedKills}` | `upgradeInfo` "Bonus from Death Wave" with STATS "Killed With Effect Active / Death Wave" within a wave | The Death Wave health bonus as the Health pop-up showed it, and the tagged kills at that moment. |

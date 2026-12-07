@@ -132,7 +132,8 @@ def summarise_battle(run, battle, rows, events, sweeps):
 
     # ROUND STATS: the game's own Battle Report and totals.
     report = next((e for e in reversed(events) if e.get('kind') == 'roundStats' and e.get('sections')), None)
-    sweep = sweeps[-1] if sweeps else None
+    # The sweep of the highest wave: a sweep made as the next battle began reads zeros.
+    sweep = max(sweeps, key=lambda x: x.get('sweepWave') or title_wave(x.get('title')) or 0) if sweeps else None
     last_sections = (report or {}).get('sections') or (sweep or {}).get('sections') or {}
     source = 'roundStats' if report else ('last STATS sweep' if sweep else None)
     if last_sections:
@@ -226,19 +227,84 @@ def summarise_battle(run, battle, rows, events, sweeps):
     return out
 
 
-def summarise_run(run):
+def run_parts(run):
+    """Each battle of one run, with its rows, events and sweeps.
+
+    TowerCollect before 9c73688 wrote battle 1 on every event of a battle it did not start, so when
+    the events do not name every battle the rows have, events and sweeps are put in battles by time:
+    each battle from its first row.
+    """
     rows = [r for r in read_jsonl(os.path.join(run, 'readings.jsonl')) if r.get('kind') != 'lateStats']
     events = read_jsonl(os.path.join(run, 'events.jsonl'))
-    sweeps = read_jsonl(os.path.join(run, 'stats-sections.jsonl'))
-    battles = sorted({r.get('battle', 1) for r in rows} | {e.get('battle', 1) for e in events if e.get('kind') in ('battleEnded', 'roundStats')})
-    out = []
-    for battle in battles:
+    sweeps = [s for s in read_jsonl(os.path.join(run, 'stats-sections.jsonl')) if s.get('sections')]
+    battles = sorted({r.get('battle', 1) for r in rows})
+    warnings = []
+    named = {e.get('battle', 1) for e in events}
+    if len(battles) > 1 and not set(battles) <= named:
+        starts = sorted((min(str(r.get('capturedAt', '')) for r in rows if r.get('battle', 1) == b), b) for b in battles)
+        def by_time(item):
+            at = str(item.get('at', ''))
+            owner = starts[0][1]
+            for start, battle in starts:
+                if at >= start:
+                    owner = battle
+            return owner
+        for item in events + sweeps:
+            item['battle'] = by_time(item)
+        warnings.append('events put in battles by time (a run made before TowerCollect 9c73688)')
+    parts = []
+    for i, battle in enumerate(battles):
         b_rows = [r for r in rows if r.get('battle', 1) == battle]
-        if not b_rows:
-            continue
         b_events = [e for e in events if e.get('battle', 1) == battle]
-        b_sweeps = [s for s in sweeps if s.get('battle', 1) == battle and s.get('sections')]
-        out.append(summarise_battle(run, battle, b_rows, b_events, b_sweeps))
+        waves = [r['panelWave'] for r in b_rows if isinstance(r.get('panelWave'), int)]
+        tiers = [r.get('tier') for r in b_rows if r.get('tier') is not None]
+        started = any(e.get('kind') == 'battleStarted' for e in b_events)
+        continues_file = os.path.join(run, 'continues')
+        continues = open(continues_file).read().strip() if i == 0 and os.path.exists(continues_file) else None
+        parts.append({
+            'run': run, 'battle': battle, 'rows': b_rows, 'events': b_events,
+            'sweeps': [x for x in sweeps if x.get('battle', 1) == battle],
+            'tier': statistics.mode(tiers) if tiers else None,
+            'tournament': any(r.get('tournament') for r in b_rows) or any(e.get('kind') == 'tournament' for e in b_events),
+            'first': min(waves) if waves else None, 'last': max(waves) if waves else None,
+            'metPartWay': i == 0 and bool(continues or (waves and min(waves) > 1 and not started)),
+            'ended': any(e.get('kind') == 'battleEnded' for e in b_events),
+            'warnings': list(warnings),
+        })
+    return parts
+
+
+def join_battles(parts):
+    """Joins a run's first battle to the battle before when it carried it on.
+
+    As TowerCollect's sdk-fixtures does: same tier and kind, met part way (a later wave than 1 with
+    no start seen, or a `continues` file), and its first wave not below the last one read before.
+    """
+    battles = []
+    for part in parts:
+        before = battles[-1][-1] if battles else None
+        if (before and part['metPartWay'] and not before['ended'] and part['tier'] == before['tier']
+                and part['tournament'] == before['tournament'] and part['first'] is not None
+                and before['last'] is not None and part['first'] >= before['last']):
+            battles[-1].append(part)
+        else:
+            battles.append([part])
+    return battles
+
+
+def summarise(battle_parts):
+    first = battle_parts[0]
+    rows = [r for p in battle_parts for r in p['rows']]
+    events = [e for p in battle_parts for e in p['events']]
+    sweeps = [x for p in battle_parts for x in p['sweeps']]
+    out = summarise_battle(first['run'], first['battle'], rows, events, sweeps)
+    if len(battle_parts) > 1:
+        out['runs'] = [f"{os.path.basename(p['run'].rstrip('/'))} #{p['battle']}" for p in battle_parts]
+    if first['metPartWay']:
+        out['warnings'].append(f"recording began at wave {first['first']}: earlier waves were not seen")
+    for p in battle_parts:
+        out['warnings'] = p['warnings'] + out['warnings']
+    out['warnings'] = list(dict.fromkeys(out['warnings']))
     return out
 
 
@@ -247,13 +313,13 @@ def text_line(b):
     report = b.get('report') or {}
     speed = (b.get('realGameSpeed') or {}).get('value')
     epw = (b.get('enemiesPerWave') or {}).get('median')
-    dw = b.get('deathWaveHealth') or []
+    dw = sorted((d for d in b.get('deathWaveHealth') or [] if d.get('wave') is not None), key=lambda d: d['wave'])
     parts = [
         f"{b['run']} #{b['battle']}",
         ('Tournament ' if b['tournament'] else '') + f"T{b['tier']}",
-        f"waves {b['firstWave']}-{end.get('wave') or b['lastWaveRead']}",
+        f"waves {b['firstWave']}-{end.get('wave') or b['lastWaveRead']}" + (f" over {len(b['runs'])} runs" if b.get('runs') else ''),
         f"killed by {end['killedBy']}" if end.get('killedBy') else 'end not seen',
-        f"coins {report.get('text', {}).get('Coins Earned')} ({report.get('text', {}).get('Coins Per Hour')}/h)" if report else 'no report',
+        f"coins {report['text'].get('Coins Earned') or '?'} ({report['text'].get('Coins Per Hour') or '?'}/h, {report['source']})" if report else 'no report',
         f"real speed x{speed}" if speed else None,
         f"enemies/wave {epw:.0f}" if epw else None,
         f"DW health {dw[-1]['text']} at W{dw[-1]['wave']}" if dw else None,
@@ -278,7 +344,8 @@ def main(argv):
     if not runs:
         print(json.dumps({'error': 'no TowerCollect runs found', 'looked in': paths or CANDIDATE_ROOTS}))
         return 1
-    battles = [b for run in runs for b in summarise_run(run)]
+    parts = [part for run in runs for part in run_parts(run)]
+    battles = [summarise(group) for group in join_battles(parts)]
     if args.tier is not None:
         battles = [b for b in battles if b['tier'] == args.tier]
     if args.farm:
