@@ -2,7 +2,7 @@
 name: tower-pro-coach
 description: Coaches a player's account in The Tower – Idle Tower Defense from their own game export. Use when the user asks to be coached in The Tower, shares or mentions a tool_export.json or game export, asks "review my account", "what should I do next", where to spend stones, gems, coins, medals, keys or cells, which UW, lab, card, module, bot or relic to get next, how to farm more coins or cells, push tiers, climb tournament leagues or use the current event, or asks any progression question in the game's own terms (GT, BH, DW, perma, sync, devo, eHP, Legends, dissonance) even if the game is not named. Reads the export through the BeardedUnicorn/TheTowerSDK MCP server, covers the whole account (workshop, labs, cards, modules, ultimate weapons, bots, guardian, vault, relics, events, currencies, tournaments, last 30 runs), prices every recommendation with the SDK's calculators, ranks the highest-value next steps, flags permanent choices and tracks progress between sessions.
 license: MIT
-compatibility: Requires the BeardedUnicorn/TheTowerSDK MCP server, version 1.5.0 or later (tools such as decode_save, run_extractor, read_save_field, battle_history, next_unlocks, coin_bonus, calc_run, oracle_footguns); 1.7.1 or later for event relic advice; 1.7.2 or later reads v29.2.3 exports as checked; 2.1.0 or later for the range and Vault key calculators and save_series; 3.0.0 or later for plan_spending, survival_rank and scenario what-ifs; 3.1.0 or later for in-run cash prices; 3.9.0 or later for the perks a run has picked; 4.0.0 or later (the version this skill is checked against) for eHP and survival with the Death Wave health bonus grown through the run, and Enemy Balance counted as 1.612 times the enemies. Node 22+ for the optional snapshot script, Python 3 for the snapshot diff.
+compatibility: Requires the BeardedUnicorn/TheTowerSDK MCP server, version 1.5.0 or later (tools such as decode_save, run_extractor, read_save_field, battle_history, next_unlocks, coin_bonus, calc_run, oracle_footguns); 1.7.1 or later for event relic advice; 1.7.2 or later reads v29.2.3 exports as checked; 2.1.0 or later for the range and Vault key calculators and save_series; 3.0.0 or later for plan_spending, survival_rank and scenario what-ifs; 3.1.0 or later for in-run cash prices; 3.9.0 or later for the perks a run has picked; 4.0.0 or later (the version this skill is checked against) for eHP and survival with the Death Wave health bonus grown through the run, and Enemy Balance counted as 1.612 times the enemies. Node 22+ for the optional snapshot script, Python 3 for the snapshot diff and the optional TowerCollect run summary.
 ---
 
 # Tower Pro Coach
@@ -69,6 +69,11 @@ The game writes `tool_export.json` when the player enables External Tools Export
    `TOWER_TOOL_EXPORT` variable, then the game's container on a Mac) and its answer names the file it read.
 3. Known locations — see `references/data-access.md` § export locations (macOS container glob, Android path).
 4. Otherwise ask the user to export and give the path, including the in-game steps from that reference.
+
+**Recorded battles.** If the player uses TowerCollect (a macOS tool that films battles and writes what
+the game showed), its runs are measurements of this account and outrank SDK models on what happened in a
+battle. Look for them once: `python3 <skill>/scripts/towercollect_runs.py` (no path searches the usual
+`out/` folders) and read `references/towercollect.md`. No runs found is normal; carry on from the export.
 
 Tell the player which file was read and when it was exported (`exportedAt`). An export from days ago describes an account that has
 since moved on; if it looks stale, say so and suggest a fresh Manual Export before any big recommendation.
@@ -155,7 +160,9 @@ how); its `forecast` answers the uptime and income lines below. Establish, with 
   income last changed (`regimeBreaks`: a pack, a coin-bonus step), so read `runsUsed` and
   `forecast.warnings`: a band built on one or two runs is narrow by accident. Say so, and check it
   against the median of the run list.
-- **How runs end** — killed by what, at what wave, and whether that is the same every run.
+- **How runs end** — killed by what, at what wave, and whether that is the same every run. Recorded
+  TowerCollect battles add runs older than the export's 30, the wave-by-wave picture, and stats as the
+  battle showed them (`references/towercollect.md` § 3 says which source answers which question).
 - **Damage mix** — which sources carry the kills; a build that looks like one archetype on paper but gets
   its kills elsewhere is a finding.
 - **Each system's state** — workshop, lab slots and queue (any idle slot?), UWs and their sync/perma
@@ -205,7 +212,9 @@ Then put numbers on the candidates:
   bottleneck is survival, or to test a specific workshop buy. `toLevel` is the level to reach, not levels
   to add. Read the ranking by `fit.leaveOneOutError` (0.11 means a predicted death wave is off by 11% on
   average, so a smaller gain is noise) and by `fit.runsUsed`; it does not see the Wall, enhancements or
-  attack levels. From SDK 4.0.0 it grows the Death Wave health bonus through the run on Tier 7, the only farming
+  attack levels. Where the player has recorded death waves, quote those as how far runs get, not
+  `survival.simulateRun`, which fell far short of real Tier 7 runs (`references/towercollect.md` § 4).
+  From SDK 4.0.0 it grows the Death Wave health bonus through the run on Tier 7, the only farming
   tier whose rate per tagged kill was measured, when the account has the Death Wave Health lab and runs
   that record tagged kills; anywhere else its `warnings` say the bonus was left out, which understates
   survival for an account that leans on it.
@@ -335,6 +344,9 @@ Finish by appending the date, the game version and your "do these now / save tow
 
 ## Coaching principles
 
+- **Measured beats modelled.** A number the game showed (the export, a TowerCollect run) outranks an SDK
+  model of the same thing; the SDK prices and plans. Say which one each figure is, and when you quote an
+  SDK model in an area `references/towercollect.md` § 4 lists as off, say so in one line.
 - **Their data outranks the playbook.** If the references say "usually X" but this account's numbers say
   Y, go with the numbers and explain the difference.
 - **Plan on the median.** One lucky run isn't the account's income. Two runs with nothing changed can

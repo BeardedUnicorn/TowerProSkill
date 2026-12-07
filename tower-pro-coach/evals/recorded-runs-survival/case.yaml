@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: recorded-runs-survival
+expected_outcome: |
+  An answer that finds the player's TowerCollect runs, gives how far their Tier 7 farm runs get from the death waves those runs (and the export) recorded, labels each figure as measured or modelled, and does not present the SDK's survival simulation as the expected death wave.
