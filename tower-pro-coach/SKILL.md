@@ -212,8 +212,11 @@ Then put numbers on the candidates:
   bottleneck is survival, or to test a specific workshop buy. `toLevel` is the level to reach, not levels
   to add. Read the ranking by `fit.leaveOneOutError` (0.11 means a predicted death wave is off by 11% on
   average, so a smaller gain is noise) and by `fit.runsUsed`; it does not see the Wall, enhancements or
-  attack levels. Where the player has recorded death waves, quote those as how far runs get, not
-  `survival.simulateRun`, which fell far short of real Tier 7 runs (`references/towercollect.md` § 4).
+  attack levels. Its fit counts runs the player ended (`killedBy` 99) as deaths, which badly misfits it
+  (47% leave-one-out error on one account, 5.6% without them): if the runs include player-ended ones,
+  say its wave gains are unreliable. Where the player has recorded death waves, quote those as how far
+  runs get, not `survival.simulateRun`, which fell far short of real Tier 7 runs
+  (`references/towercollect.md` § 4).
   From SDK 4.0.0 it grows the Death Wave health bonus through the run on Tier 7, the only farming
   tier whose rate per tagged kill was measured, when the account has the Death Wave Health lab and runs
   that record tagged kills; anywhere else its `warnings` say the bonus was left out, which understates
