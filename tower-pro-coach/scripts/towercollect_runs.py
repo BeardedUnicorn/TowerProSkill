@@ -14,6 +14,9 @@ reads those files and prints, per battle, the figures the game itself showed: no
     python3 towercollect_runs.py --summary            # medians per tier, farm and tournament apart
     python3 towercollect_runs.py --summary --snapshot ~/.tower-coach/snapshots/<playerKey>
                                                       # and mark battles the export's run list holds
+    python3 towercollect_runs.py --export-dirs        # the export-copy folders, for snapshotsDir
+
+A run TowerCollect's `--mend` has corrected is read from its *.mended.jsonl files.
 
 Values that were not read are null and say why under "warnings", never guessed. Every number
 is parsed from the game's text (K, M, B, T, q, Q, s, S, O, N, D) and the text is kept beside it.
@@ -90,6 +93,19 @@ def title_wave(title):
 def event_wave(event):
     wave = event.get('wave')
     return wave if isinstance(wave, int) else title_wave(event.get('title'))
+
+
+def run_file(run, name):
+    """A run's record file as TowerCollect's `--mend` left it: <name>.mended.jsonl when it wrote one
+    (the same lines, misread figures put right), else the file as captured."""
+    mended = os.path.join(run, name[:-len('.jsonl')] + '.mended.jsonl')
+    return mended if os.path.exists(mended) else os.path.join(run, name)
+
+
+def export_dirs(runs):
+    """Each run's exports/ folder: the copies of tool_export.json TowerCollect kept, every few
+    minutes, which the SDK's survival fit reads as readings of the account (snapshotsDir)."""
+    return [os.path.abspath(os.path.join(run, 'exports')) for run in runs if os.path.isdir(os.path.join(run, 'exports'))]
 
 
 def find_runs(paths):
@@ -257,9 +273,9 @@ def run_parts(run):
     the events do not name every battle the rows have, events and sweeps are put in battles by time:
     each battle from its first row.
     """
-    rows = [r for r in read_jsonl(os.path.join(run, 'readings.jsonl')) if r.get('kind') != 'lateStats']
-    events = read_jsonl(os.path.join(run, 'events.jsonl'))
-    sweeps = [s for s in read_jsonl(os.path.join(run, 'stats-sections.jsonl')) if s.get('sections')]
+    rows = [r for r in read_jsonl(run_file(run, 'readings.jsonl')) if r.get('kind') != 'lateStats']
+    events = read_jsonl(run_file(run, 'events.jsonl'))
+    sweeps = [s for s in read_jsonl(run_file(run, 'stats-sections.jsonl')) if s.get('sections')]
     battles = sorted({r.get('battle', 1) for r in rows})
     warnings = []
     named = {e.get('battle', 1) for e in events}
@@ -486,6 +502,8 @@ def main(argv):
     parser.add_argument('--summary', action='store_true',
                         help='medians per tier and kind instead of one line a battle (death waves, income, real speed, wave skip)')
     parser.add_argument('--snapshot', help="a snapshot.mjs file or player folder: mark battles the export's run list also holds")
+    parser.add_argument('--export-dirs', action='store_true',
+                        help="print the runs' exports/ folders as a JSON list, for survival_rank and plan_spending's snapshotsDir")
     args = parser.parse_args(argv)
     paths = args.paths
     if not paths and os.environ.get('TOWERCOLLECT_OUT'):
@@ -496,6 +514,9 @@ def main(argv):
     if not runs:
         print(json.dumps({'error': 'no TowerCollect runs found', 'looked in': paths or CANDIDATE_ROOTS}))
         return 1
+    if args.export_dirs:
+        print(json.dumps({'exportDirs': export_dirs(runs)}, indent=1))
+        return 0
     parts = [part for run in runs for part in run_parts(run)]
     battles = [summarise(group) for group in join_battles(parts)]
     if args.tier is not None:

@@ -530,8 +530,11 @@ Never conclude "the player has none" from a preview: check `outlined`, `truncate
     table, not a prediction.
   - It reads the selected tier's farm runs. `survival: false` adds a warning that workshop levels were
     not ranked.
-- **`snapshotsDir`** (`plan_spending`, `survival_rank`) takes one folder and reads its `.json` files, the
-  60 most recently written, not subfolders: pass the player's folder
+- **`snapshotsDir`** (`plan_spending`, `survival_rank`) takes one folder (from SDK 4.2.0, or a list of
+  folders) and reads its `.json` files, not subfolders. Income reads the 60 most recently written; from
+  4.2.0 the survival fit reads every file and keeps the first and last reading of each stretch with the
+  same workshop and cards, so a folder of thousands of export copies (TowerCollect's `out/<run>/exports`)
+  brackets every run. Before 4.2.0 the fit too saw only the 60 newest. Pass the player's folder
   (`~/.tower-coach/snapshots/<playerKey>`), not the snapshots root. Both the snapshot script's files and
   kept `tool_export.json` copies are accepted; `advice-log.md` is ignored. A folder with nothing usable
   is an `error` ("no usable readings"); then call again without it. Without it the tools assume every
