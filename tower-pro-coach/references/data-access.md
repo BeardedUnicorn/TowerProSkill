@@ -391,7 +391,8 @@ drag around. Compare game-time rates only when asking "what would a different ga
 displayed x5 runs about 3.9 game seconds a real second (SDK 4.0.0 knowledge base: the export's clocks
 gave 3.895 through one Tier 5 battle at v29.2.3, and its waves timed on screen x3.99), so convert with
 the run's own `gameTime` / `realTime`, never with the displayed speed. A
-few Gold tournament readings gave 3.45–3.52; whether tournaments run slower is not settled. `[unverified]`
+Gold tournament ran 3.49–3.58 over 17 recorded runs (2026-12-07), about 13% slower than farm battles at
+3.92–3.97 (`references/towercollect.md` § 4).
 
 ## 6. Read-everything call sequence
 

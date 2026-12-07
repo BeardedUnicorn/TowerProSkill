@@ -32,6 +32,9 @@ direct, numbers-backed answer.
 2. Finds your `tool_export.json` and reads **all** of it — workshop, labs, cards, modules, ultimate weapons,
    bots, guardian, vault, relics, themes, perks, currencies, tournaments, tier records and battle history.
 3. Saves a local snapshot so progress can be tracked between sessions.
+   If you record battles with [TowerCollect](https://github.com/BeardedUnicorn/TowerCollect), it also reads
+   those runs and uses what the game showed (death waves, in-battle stats, real game speed, the Death Wave
+   health bonus) where it is more reliable than the SDK's models.
 4. Diagnoses the account's stage and bottleneck (economy, survival, damage or lab time).
 5. Ranks candidate moves using bundled strategy references, with costs and durations computed by the SDK's
    calculators rather than quoted from memory.
@@ -184,6 +187,7 @@ tower-pro-coach/
   references/              data access, account assessment, strategy by system, footguns, glossary, version
   scripts/snapshot.mjs     save a dated snapshot of the decoded export
   scripts/diff_snapshots.py  compare two snapshots
+  scripts/towercollect_runs.py  summarise TowerCollect's recorded battles, as measured
   evals/                   test prompts for the skill
 ```
 
