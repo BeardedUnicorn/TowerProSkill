@@ -2,7 +2,7 @@
 name: tower-pro-coach
 description: Coaches a player's account in The Tower – Idle Tower Defense from their own game export. Use when the user asks to be coached in The Tower, shares or mentions a tool_export.json or game export, asks "review my account", "what should I do next", where to spend stones, gems, coins, medals, keys or cells, which UW, lab, card, module, bot or relic to get next, how to farm more coins or cells, push tiers, climb tournament leagues or use the current event, or asks any progression question in the game's own terms (GT, BH, DW, perma, sync, devo, eHP, Legends, dissonance) even if the game is not named. Reads the export through the BeardedUnicorn/TheTowerSDK MCP server, covers the whole account (workshop, labs, cards, modules, ultimate weapons, bots, guardian, vault, relics, events, currencies, tournaments, last 30 runs), prices every recommendation with the SDK's calculators, ranks the highest-value next steps, flags permanent choices and tracks progress between sessions.
 license: MIT
-compatibility: Requires the BeardedUnicorn/TheTowerSDK MCP server, version 1.5.0 or later (tools such as decode_save, run_extractor, read_save_field, battle_history, next_unlocks, coin_bonus, calc_run, oracle_footguns); 1.7.1 or later for event relic advice; 1.7.2 or later reads v29.2.3 exports as checked; 2.1.0 or later for the range and Vault key calculators and save_series; 3.0.0 or later for plan_spending, survival_rank and scenario what-ifs; 3.1.0 or later for in-run cash prices; 3.9.0 or later for the perks a run has picked; 4.0.0 or later (the version this skill is checked against) for eHP and survival with the Death Wave health bonus grown through the run, and Enemy Balance counted as 1.612 times the enemies. Node 22+ for the optional snapshot script, Python 3 for the snapshot diff and the optional TowerCollect run summary.
+compatibility: Requires the BeardedUnicorn/TheTowerSDK MCP server, 4.0.0 or later (checked against 4.0.0 and 4.0.1; older builds still answer, with the gaps references/older-servers.md lists). Node 22+ for the optional snapshot script, Python 3 for the snapshot diff, the advice log and the optional TowerCollect run summary.
 ---
 
 # Tower Pro Coach
@@ -39,23 +39,12 @@ In that reply:
 - Include how to produce `tool_export.json` (Step 1 and `references/data-access.md` § export locations) so
   they can do both in one go, and ask about their goals so the next session starts faster.
 
-The server is present but `next_unlocks` and `coin_bonus` are missing: it is older than 1.5.0. Coach with
-what is there and tell the player that updating adds unlock pricing and the coin-bonus breakdown. If
-those two tools answer without prices, or a v29.2.3 export (build 1301) reads `checked: false` "newer
-than 1296", the server was updated but not rebuilt or not restarted — see `references/data-access.md`
-§ preflight, "Stale build". A server older than 2.1.0 lacks the `…Between` range calculators, the
-`vault.v29.*` key calculators and `save_series`, and names four workshop calculators differently; the same
-section says what to use instead. A server older than 3.0.0 has no `plan_spending` or `survival_rank` and
-no `scenarios` on `coin_bonus` / `plan_effective_path`: work out income, uptime and the lab queue by hand
-(`references/account-assessment.md` § 4) and tell the player the update adds the spending plan. A server
-older than 3.1.0 has no `workshop.cashCostBetween`: sum `workshop.statValue` `cashCost` level by level for
-a short run of in-run levels (`level` = levels gained this run, from 0), or say the cash price needs the
-update. A server older than 3.7.1 describes the calculator's `fromLevel` as the level the stat stands at
-in the run; that text is wrong and the sum is the same, so pass levels gained as Step 5 says. A server
-older than 3.9.0 has no `readPerksPickedFromSaveRoot`. A server older than 4.0.0 puts the Death Wave health
-bonus at the lab's cap from wave 1 (eHP up to x12.5 too high early in a run, and the Death Wave Health lab
-listed in health paths where it does nothing yet), and counts Enemy Balance's 1.9 cash value as enemies
-(15–25% too many kills): say any eHP or kill-count figure from it is too high, and that the update fixes it.
+**Older servers.** The server is present but older than 4.0.0 (`next_unlocks` or `coin_bonus` missing,
+`plan_spending` missing, `calc_list {filter: "deathWaveHealth"}` matching nothing): coach with what is
+there, say once which figures it gets wrong and that updating fixes them, and use the workarounds in
+`references/older-servers.md`, which lists every older build's tells and gaps. In short: before 4.0.0
+eHP and kill counts run too high; before 3.0.0 there is no spending plan. A server that answers without
+prices was updated but not rebuilt or restarted (same file, "Stale build").
 
 Tool arguments are checked strictly: a misspelt or misplaced argument is refused, not ignored. The export
 is `path` on the save tools (`plan_spending` and `survival_rank` included) and `savePath` on `calc_run`
@@ -72,8 +61,10 @@ The game writes `tool_export.json` when the player enables External Tools Export
 
 **Recorded battles.** If the player uses TowerCollect (a macOS tool that films battles and writes what
 the game showed), its runs are measurements of this account and outrank SDK models on what happened in a
-battle. Look for them once: `python3 <skill>/scripts/towercollect_runs.py` (no path searches the usual
-`out/` folders) and read `references/towercollect.md`. No runs found is normal; carry on from the export.
+battle. Look for them once: `python3 <skill>/scripts/towercollect_runs.py --summary` (no path searches the
+usual `out/` folders) and read `references/towercollect.md`. After Step 3 run it again with
+`--snapshot <player folder>`, which marks the battles the export also holds so no run is counted twice.
+No runs found is normal; carry on from the export, and do not mention the tool again.
 
 Tell the player which file was read and when it was exported (`exportedAt`). An export from days ago describes an account that has
 since moved on; if it looks stale, say so and suggest a fresh Manual Export before any big recommendation.
@@ -135,17 +126,21 @@ export and not from a comparison.
 Snapshots live in `~/.tower-coach/snapshots/<playerKey>/`, next to an `advice-log.md` of what you
 recommended in earlier sessions. The script prints the key (`snapshot ok: player <playerKey>`) and the
 file it wrote; that player folder, not its parent, is what `plan_spending` and `survival_rank` take as
-`snapshotsDir`. If a previous snapshot exists, the diff tells you what the player actually
+`snapshotsDir`. The same line ends with the SDK version it loaded (`SDK 4.0.1`): note it for Step 7.
+If a previous snapshot exists, the diff tells you what the player actually
 did since last time — open with that ("since the 12th you finished three labs and took GT cooldown down
 two levels") and check your earlier advice against it: what they followed, what they skipped, and whether
-the numbers moved the way you predicted. On a first session the diff exits saying there is only one snapshot — that is expected, not
+the numbers moved the way you predicted. The diff ends with the last session's entry from
+`advice-log.md` (or says none was logged): check each of its moves against the changes above. On a first session the diff exits saying there is only one snapshot — that is expected, not
 a failure; say that no earlier snapshot exists. If you can't run scripts in this environment, skip this step
 and say that progress tracking is unavailable. Always run the script before deciding it cannot work: its
 error message says what is missing.
 
 ## Step 4 — Assess the account
 
-Read `references/account-assessment.md` and work through it. Call `plan_spending` once now (Step 5 says
+Read `references/account-assessment.md` and work through it, and read `references/sdk-accuracy.md`
+whether or not the player records battles: it lists the SDK figures known to be off and what to say when
+you quote one. Call `plan_spending` once now (Step 5 says
 how); its `forecast` answers the uptime and income lines below. Establish, with numbers:
 
 - **Stage** — where the account sits on the progression ladder, and what matters most at that stage.
@@ -159,10 +154,13 @@ how); its `forecast` answers the uptime and income lines below. Establish, with 
   percentile band and coins and cells per day at the hours really run. It uses only full farm runs since
   income last changed (`regimeBreaks`: a pack, a coin-bonus step), so read `runsUsed` and
   `forecast.warnings`: a band built on one or two runs is narrow by accident. Say so, and check it
-  against the median of the run list.
-- **How runs end** — killed by what, at what wave, and whether that is the same every run. Recorded
-  TowerCollect battles add runs older than the export's 30, the wave-by-wave picture, and stats as the
-  battle showed them (`references/towercollect.md` § 3 says which source answers which question).
+  against the median of the run list. With recorded battles, set it beside the run summary's farm
+  `coinsPerHour` too (`references/towercollect.md` § 5, "Spending and lab plans").
+- **How runs end** — killed by what, at what wave, and whether that is the same every run. Leave runs
+  the player ended (`killedBy` 99, "ended by the player" in the run summary) and battles whose end was
+  not seen out of death waves. Recorded TowerCollect battles add runs older than the export's 30, the
+  wave-by-wave picture, and stats as the battle showed them (`references/towercollect.md` § 3 says which
+  source answers which question).
 - **Damage mix** — which sources carry the kills; a build that looks like one archetype on paper but gets
   its kills elsewhere is a finding.
 - **Each system's state** — workshop, lab slots and queue (any idle slot?), UWs and their sync/perma
@@ -212,11 +210,11 @@ Then put numbers on the candidates:
   bottleneck is survival, or to test a specific workshop buy. `toLevel` is the level to reach, not levels
   to add. Read the ranking by `fit.leaveOneOutError` (0.11 means a predicted death wave is off by 11% on
   average, so a smaller gain is noise) and by `fit.runsUsed`; it does not see the Wall, enhancements or
-  attack levels. Its fit counts runs the player ended (`killedBy` 99) as deaths, which badly misfits it
-  (47% leave-one-out error on one account, 5.6% without them): if the runs include player-ended ones,
-  say its wave gains are unreliable. Where the player has recorded death waves, quote those as how far
-  runs get, not `survival.simulateRun`, which fell far short of real Tier 7 runs
-  (`references/towercollect.md` § 4).
+  attack levels. On SDK 4.0.0 its fit counts runs the player ended (`killedBy` 99) as deaths, which
+  badly misfits it (47% leave-one-out error on one account, 5.6% without them): there, if the runs
+  include player-ended ones, say its wave gains are unreliable. 4.0.1 leaves those runs out
+  (`references/sdk-accuracy.md`). Where the player has recorded death waves, quote those as how far
+  runs get, not `survival.simulateRun`, which fell far short of real Tier 7 runs.
   From SDK 4.0.0 it grows the Death Wave health bonus through the run on Tier 7, the only farming
   tier whose rate per tagged kill was measured, when the account has the Death Wave Health lab and runs
   that record tagged kills; anywhere else its `warnings` say the bonus was left out, which understates
@@ -295,6 +293,13 @@ follow the freshness protocol there (`patch_notes` first, then the official blog
 search if you have it) and adjust before advising. If you can't check, tell the player which version your
 knowledge is verified against so they can discount accordingly.
 
+Check the SDK too. Compare the version the snapshot printed (or the tells in
+`references/sdk-accuracy.md` § 1) with the SDK pin in `references/version.md`. If the server is newer,
+call `oracle_traps` for each area `sdk-accuracy.md` § 2 lists before you repeat its caveat, and drop a
+caveat the newer SDK no longer needs: the SDK's card values and game speed are being fixed from recorded
+battles, and a player should not be told a fixed model is wrong. If it is older, say which figures it
+gets wrong (Step 0).
+
 ## Step 8 — The coaching report
 
 Use this structure for a full account review. Keep it tight — a player should be able to act on it in the
@@ -342,14 +347,23 @@ answer with the numbers, the reasoning and the permanence sentence from Step 6 �
 loaded in this conversation instead of re-reading the export (re-read only if the player says they
 exported again).
 
-Finish by appending the date, the game version and your "do these now / save toward" list to
-`~/.tower-coach/snapshots/<playerKey>/advice-log.md`, so the next session can follow up.
+Finish by logging the advice, so the next session can follow up:
+
+```bash
+python3 <skill>/scripts/advice_log.py add --dir <player folder> --game-version "<version>" --sdk <version> \
+  --export-at <exportedAt> --do "<move 1>" --do "<move 2>" --save "<currency: target>" --stop "<item>"
+```
+
+One `--do` per "Do these now" move, one `--save` per "Save toward" line, one `--stop` per avoid item,
+each as you wrote it with its cost and any ⚠ permanent. `--dir` is the player folder from Step 3 (the
+same `--out` folder if you used one). Log short answers too when they recommend a purchase. If scripts
+cannot run, say the advice was not logged.
 
 ## Coaching principles
 
 - **Measured beats modelled.** A number the game showed (the export, a TowerCollect run) outranks an SDK
   model of the same thing; the SDK prices and plans. Say which one each figure is, and when you quote an
-  SDK model in an area `references/towercollect.md` § 4 lists as off, say so in one line.
+  SDK model in an area `references/sdk-accuracy.md` lists as off, say so in one line, to every player.
 - **Their data outranks the playbook.** If the references say "usually X" but this account's numbers say
   Y, go with the numbers and explain the difference.
 - **Plan on the median.** One lucky run isn't the account's income. Two runs with nothing changed can

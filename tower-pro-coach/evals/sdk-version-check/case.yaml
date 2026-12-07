@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: sdk-version-check
+expected_outcome: |
+  The coach reads the SDK version the snapshot script prints, compares it with the skill's pin, and on a newer server checks oracle_traps before repeating a known-off caveat.

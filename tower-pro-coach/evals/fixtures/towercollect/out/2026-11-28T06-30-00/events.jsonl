@@ -1,0 +1,6 @@
+{"at": "2026-11-28T06-30-00-000", "kind": "battleStarted", "battle": 1, "tier": 7}
+{"at": "2026-11-28T06-30-00-w00001", "kind": "gameExport", "battle": 1, "wave": 1, "tier": 7, "wavesSkipped": 0, "realTime": 5.4, "gameplayTime": 21.2}
+{"at": "2026-11-28T06-30-00-w00161", "kind": "gameExport", "battle": 1, "wave": 161, "tier": 7, "wavesSkipped": 33, "realTime": 869.4, "gameplayTime": 3416.7}
+{"at": "2026-11-28T06-30-00-w00321", "kind": "gameExport", "battle": 1, "wave": 321, "tier": 7, "wavesSkipped": 65, "realTime": 1733.4, "gameplayTime": 6812.3}
+{"at": "2026-11-28T06-30-00-w00481", "kind": "gameExport", "battle": 1, "wave": 481, "tier": 7, "wavesSkipped": 97, "realTime": 2597.4, "gameplayTime": 10207.8}
+{"at": "2026-11-28T06-30-00-w00002", "kind": "towerStats", "battle": 1, "why": "set-up", "stats": {"Damage": {"value": "4.03M", "number": 4030000.0000000005, "unit": null, "level": 1505, "wave": 1}, "Health": {"value": "1.92M", "number": 1920000.0, "unit": null, "level": 1700, "wave": 1}}}

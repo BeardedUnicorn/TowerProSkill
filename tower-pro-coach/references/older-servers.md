@@ -1,0 +1,67 @@
+# Older and stale SDK servers
+
+Read this only when the server is older than 4.0.0, or answers like a stale build. On 4.0.0 and later
+nothing here applies. What newer SDKs fix is in `references/sdk-accuracy.md`.
+
+**Version checks.** `next_unlocks` and `coin_bonus` exist from SDK 1.5.0. If they are missing, the server
+is older: coach with the rest and tell the player an update adds unlock pricing and the coin-bonus
+breakdown. **Stale build:** a checkout that was pulled but not rebuilt serves new tools over old data.
+The signs are `next_unlocks` answering without `ultimateWeapon.stones` / `labs.gemRushEfficiency` and with
+no `rushGems` on any running lab, or `readLabsFromSaveRoot` having no `gemRushEfficiency` field. Say so and
+ask for a rebuild; until then treat those prices as unavailable, not as "nothing to unlock".
+The same happens on every release: a 1.7.2 checkout that was pulled but not rebuilt still reads a v29.2.3
+export (build 1301) as `checked: false`, "Game build 1301 is newer than 1296". Rebuilding fixes it; the
+server process must also be restarted, because a running server keeps the old `dist/` loaded.
+**Which version is running:** from 2.1.0 the server writes one line to its log (stderr) at start:
+`[thetowersdk] <version>: <n> tools, <n> prompts, export <path> | no export found, notes in <dir>`. A
+player who can open the MCP log can read the version and whether the export was found from it. Without the
+log, tell versions apart by what answers: `calc_list {filter: "deathWaveHealth"}` matches three calculators
+from 4.0.0, `calc_run mechanics.enemyBalanceSpawnMultiplier {args: {gameLevel: 7}}` gives 1.612 from 4.0.0
+(1.9 before), `list_exports {entry: "save", filter: "PerksPicked"}` matches
+`readPerksPickedFromSaveRoot` from 3.9.0, `calc_describe workshop.cashCostBetween` says "levels gained this
+run" from 3.7.1, `calc_list {filter: "cashCostBetween"}` matches one
+calculator from 3.1.0, `plan_spending` and `survival_rank` exist from 3.0.0,
+`calc_list {filter: "vault.v29"}` matches four calculators from 2.1.0, and `chart_series` /
+`save_series` exist from 2.0.0.
+**Older than 4.0.0:** eHP (`epaths.effectiveHealth`, `mechanics.effectiveHealth`, `plan_effective_path`
+`health`) takes the Death Wave health bonus at the lab's cap, x(5 + 0.25 × level), from the first wave, and
+the health paths offer the Death Wave Health lab; `survival_rank` leaves the bonus out everywhere; Enemy
+Balance multiplies enemies by its cash value (x1.9 at level 7), 15–25% above the STATS tab. Older than
+3.11.0, enemies per wave do not follow the Wave Info panel's spawn rate, and `plan_effective_path
+{family: "economy", savePath}` leaves every card unequipped and the free-upgrade and Package Chance
+values at defaults. Treat eHP and kill counts from these builds as too high.
+**Older than 3.9.0:** no `readPerksPickedFromSaveRoot` (46 readers), and perk 9 is still named "Defense
+Percent +4.00" without the "%".
+**Older than 3.7.1:** `workshop.cashCostBetween` and `workshop.statValue` describe the cash row as the
+level the stat stands at in the run. That description is wrong; the sum is unchanged, so pass levels
+gained this run (§3 "In-run upgrades, in cash") on any version.
+**Older than 3.1.0:** no `workshop.cashCostBetween`, and `plan_spending` does not list in-run cash
+purchases under `notRanked`. For a short run of in-run levels sum `workshop.statValue` `cashCost` one
+level at a time (`level` = levels gained this run, from 0); for a long one, say the cash price needs the
+update.
+**Older than 3.0.0:** no `plan_spending`, `survival_rank`, `planning.*`, `survival.*`, `history.*` or
+`currentRun.*` calculators, no `workshop.accountCoinCostBetween`, and `coin_bonus` / `plan_effective_path`
+refuse `scenarios`. Work out income and uptime by hand (§5 "Rates", `account-assessment.md` §4), date a
+purchase as price ÷ measured daily income, ask one `coin_bonus {overrides}` what-if per call, and build
+the lab queue from `lab.durationDaysBetween`. Thirteen formatting handles were renamed in 3.0.0
+(`formatting.formatCompact` → `format.compact`, …); the old names no longer resolve. The resource-drops
+coin simulation (`simulateResourceDropsCoins`, `simulateWaveCoinRows`, `accumulateWaveEcon`) returns
+different totals from 3.0.0 — a kill no longer pays more at a higher wave and a skipped wave spawns
+nothing — so never set a figure from it beside one quoted from an older build.
+**Older than 2.1.0:** no `vault.v29.*` calculators. The `vault.nodeKeysCost`, `vault.nodeKeysBetween` and
+`vault.treeKeysRemaining` handles that build does have price the **pre-v29** trees: never quote them for
+a current account. Read `VAULT_V29_*` with `find_rows` instead.
+**Older than 2.0.0:** no `chart_series`, `save_series` or `…Between` range calculators (sum single levels,
+or use `form_calc`), and four workshop handles have their old names: `mechanics.workshopStatValue` (now
+`workshop.statValue`), `mechanics.standardElsCoinUpgradeCost` (`workshop.levelSkipNextLevelPrice`),
+`mechanics.getWorkshopUtilityLevelSkipChance` (`workshop.levelSkipChance`) and
+`data.computeWorkshopStatNumericValueAtLevel` (`workshop.tableValue`). On that build
+`mechanics.workshopStatValue` answers in a planning sheet's units with no unit named (Enemy Level Skip
+reads ten times too high, Recovery Amount a hundred times too low) and its level-skip price is one row
+late: use its `coinCost` only, and suggest the update.
+**Older than 1.7.2:** the same `checked: false` warning on build 1301. 1.7.2 found no field or reader
+change in that build, so coach normally, say once that the SDK predates the player's game version, and
+suggest the update.
+**Older than 1.7.1:** `readEventShopFromSaveRoot` has no `earnTrack` field and its `relics[]` rows carry
+`earnThreshold`. That build mixes the relics the event awards with the ones its shop sells; ask for an
+update (or a rebuild) and until then do not tell the player which relics the event gives or at how many medals.

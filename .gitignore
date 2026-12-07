@@ -10,3 +10,6 @@ playerInfo.dat
 .mcp.json
 coaching/
 **/evals/results/
+# The evals' made-up account (tower-pro-coach/evals/fixtures/README.md) is kept; real exports and snapshots never are.
+!tower-pro-coach/evals/fixtures/snapshots/
+!tower-pro-coach/evals/fixtures/account/tool_export.json

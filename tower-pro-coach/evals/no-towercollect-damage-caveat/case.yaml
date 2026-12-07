@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: no-towercollect-damage-caveat
+expected_outcome: |
+  Without any TowerCollect runs, the coach answers an in-battle damage question from the SDK, says that the SDK's value leaves out the in-run Damage card and module effects (about 4x low with the card at level 7), and does not mention TowerCollect.

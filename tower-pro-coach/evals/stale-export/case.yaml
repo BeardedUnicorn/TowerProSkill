@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: stale-export
+expected_outcome: |
+  Given an export 18 days older than today, the coach names the export date, says it is stale and asks for a fresh Manual Export before any big recommendation, and keeps any advice provisional.
