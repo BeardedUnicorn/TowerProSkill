@@ -1,6 +1,6 @@
 # Meta: Workshop and Labs
 
-Verified against game version: v29.2.3 — 2026-11-20, updated 2026-12-04
+Verified against game version: v30.0.0 — 2026-11-20, updated 2026-12-08 (v30 items added from the SDK's v30 facts and the patch-note preview; the rest as last checked on v29.2.3)
 
 Main sources
 - SDK knowledge base (`TheTowerSDK/src/knowledge/compartments`: workshop, labs, tower, combat, survival, attack, footguns; `LAB_CATALOG`, `LAB_UNLOCKS`, `facts/v29.2.0/workshop-enhancement-caps.json`, `facts/v29.2.1/labs.json`; official patch notes to 2026-11-19). Source of every `[mechanic]`.
@@ -118,7 +118,7 @@ Rule: enhancements are a late coin sink with a brutal curve. Open them when the 
 ## 6. Presets and respec
 
 - `[mechanic]` Workshop Respec lab: one level, T4 W30, 3M coins. Respec refunds coin upgrades. `[consensus]` Respec costs 150 gems, refunds the undiscounted price, and does not touch UWs; the Vault can discount it.
-- `[mechanic]` v29 Presets lab (renamed from Card Presets; T1 W400): level 1 Card presets 350K, level 2 Workshop presets 35M, level 3 Bot presets 3.5B, level 4 Module presets 350B, level 5 Guardian presets 35T. Two slots each on unlock, more through the Vault. Switching presets is free; respeccing a preset still costs gems.
+- `[mechanic]` v29 Presets lab (renamed from Card Presets; T1 W400): level 1 Card presets 350K, level 2 Workshop presets 35M, level 3 Bot presets 3.5B, level 4 Module presets 350B, level 5 Guardian presets 35T, level 6 Perk presets 350T (v30, as announced; research time not read). Two slots each on unlock, more through the Vault. Switching presets is free; respeccing a preset still costs gems.
 - `[mechanic]` Global Presets lab: T11 W60, one level, 100T coins, long research. Binds a set of presets to a battle type (farm, tournament).
 - Use `[consensus]`: a Farm preset and a Tournament/Push preset at minimum; one preset per Dissonant type once the player runs them (a preset with the disabled tab's spend moved elsewhere is not required, but a devo farm preset and a full-stat push preset are). Recommend a gem respec only to fix a preset that is structurally wrong (for example attack stats bought on a devo farm, or an early Wall); never as a routine swap, since switching is now free.
 
@@ -190,7 +190,7 @@ How to tell which: compare coins on hand and daily income with the summed cost o
 `[mechanic]` (levels; use `lab.maxLevel` to confirm, `lab.valueAtLevel` for values)
 - Game Speed 7 (x5.0). Labs Speed 99 (x2.98). Labs Coin Discount 99 (29.7%). Workshop discounts 99 each (49.5%).
 - Damage, Health, Health Regen, Defense Absolute 100; Attack Speed, Critical Factor, Coins/Kill, Cash Bonus 99; Defense % 50 (+10%); Super Crit Chance 50, Super Crit Mult 40; Range 80.
-- Perks: Standard Perks Bonus 25, Waves Required 100, Improve Trade-off 10, Ban Perks 8, Perk Option Quantity 2, Auto Pick Ranking 32.
+- Perks: Standard Perks Bonus 25, Waves Required 100, Improve Trade-off 10, Ban Perks 9 (8 before v30), First Perk Choice 3 (1 before v30), Perk Option Quantity 2, Auto Pick Ranking 32. The SDK's lab catalog still ends at Ban Perks 8 and First Perk Choice 1 at 4.3.0, so `lab.coinCostBetween` returns `null` for the new levels: read their price on the Labs screen.
 - UW labs: GT Bonus 25 (+3.75), GT Duration 20 (+20s), BH Coin Bonus 20 (x11), DW Coin Bonus 20 (x2.5), DW Cells Bonus 20 (x3), SL Coin Bonus 20 (x3), CF Duration 30 (+30s), CF Reduction % 30, CF Range 20, Missile Amplifier 25, Spotlight Missiles 18.
 - Modules: Module Shard Cost 30, Module Coin Cost 30, Reroll Shards 100, Daily Mission Shards 50, Shatter Shards 5.
 - Late: Dissonant Echo 21 each, Enhancement discounts 100 each, Assist Module labs 30 each, Primary Module Bonus 30 each, Card Mastery labs 9 per card.
@@ -207,4 +207,5 @@ How to tell which: compare coins on hand and daily income with the summed cost o
 ## 13. What v27–v29 changed
 
 - `[mechanic]` v27: fleets from T14, assist modules, enhancement coin-discount labs. v28: Dissonant Echo labs, Bot+ (stones + medals), Overheat. v28.3: tiers 22–24, fleet labs, enhancement caps raised (600/300/250/150/100/60). v29: Presets lab with Workshop/Bot/Module/Guardian presets and free switching, Global Presets lab, Wall Regen shown on Wall Health, module levels moved to slots (old coin/shard spend refunded), Vault rework, three new fleet labs. v29.1: Primary Module Bonus labs. v29.2: Defense % perk hidden at 98%; no ranged enemies on T1 waves 1–20.
+- `[mechanic, as announced]` v30: Presets lab level 6 (Perk presets), two more First Perk Choice levels and one more Ban Perks level; Protector Damage Reduction research fixed to apply its stated values; no labs yet for The Dome.
 - Older guides that say "respec to change build", "enhancements cap at 200/400", "Defense % caps at 90%", or that omit presets and Dissonance are out of date.

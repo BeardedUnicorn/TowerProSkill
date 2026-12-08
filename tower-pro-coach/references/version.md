@@ -1,8 +1,10 @@
 # Version pin and freshness protocol
 
-Verified against game version: **v29.2.3** (build 1301; patch note dated 2026-11-24)
-Reference files written: 2026-11-20, updated 2026-12-07 (skill 1.8.0)
-Verified against SDK: `@beardedunicorn/thetowersdk` **4.0.0**, re-checked on **4.0.1** (survival fit leaves out player-ended runs; known gaps recorded as `oracle_traps`; the patch-note archive still ends at v29.2.3, 2026-11-24). A newer server: see `sdk-accuracy.md` § 1.
+Verified against game version: **v30.0.0** (build 1320, data version 37; patch-note preview dated 2026-12-04, live on the author's account 2026-12-07)
+Reference files written: 2026-11-20, updated 2026-12-08 (skill 1.9.0)
+Verified against SDK: `@beardedunicorn/thetowersdk` **4.3.0** (4.1.0 added `workshop.inRunCardValue`; 4.2.0 fits survival from every kept export and takes a list of folders as `snapshotsDir`; 4.3.0 reads game v30 and its patch-note archive ends at the v30 preview, 264 notes to 2026-12-04). 4.0.0 and 4.0.1 were checked before it. A newer server: see `sdk-accuracy.md` § 1.
+
+**What v30 rests on.** The v30 facts in these files come from the game's files, its text table and a build-1320 export as the SDK read them (`facts/v30.0.0`), from the developers' patch-note preview, and from TowerCollect battles recorded on build 1320. No v30 screen was read by the SDK, and no community guide covers v30 yet. Every other number was last checked on v29.2.3 or earlier; the SDK compared its committed tables with build 1320's files and found the vault, card values, daily missions, bot formulas and Workshop buy multiplier unchanged, and did not re-read lab ladders, tournament prizes, relic values, milestone rewards or UW stat ladders.
 
 Main sources
 - SDK knowledge base (`TheTowerSDK`): `facts/v29.0.0`, `facts/v29.2.0`, `facts/v29.2.1`, `facts/v29.2.2` (286 on-screen readings of the live game, 2026-11-24, and the Milestones screen for tiers 1–15), compartments, and the patch-note archive (261 notes, 2021-07-15 to 2026-11-24, ingested from the official announcement channel). SDK 1.7.2 checked a build-1301 export (2026-11-25) field by field and re-read the vault, card, daily-mission and bot tables from that build; SDK 2.0.0 added `facts/v29.2.3`: 60 Workshop prices read on screen on build 1301 at x1, x5, x10 and x100, and a second Workshop preset's displayed values. Later builds of the SDK read more of build 1301 on screen: the Wave Info panel on tiers 1–12 (3.1.2–3.8.2, 2026-11-27 to 12-03), the in-run Attack Upgrades panel's cash prices (3.7.1, 2026-12-02) and the Perks panel (3.9.0, 2026-12-04); a Tier 5 battle's and a Gold tournament's Wave Info panel, Tiers 13 and 14, and the STATS tab's enemy counts on Tiers 1, 5, 7, 10, 13 and 14 (3.10.0–4.0.0, 2026-12-05 to 12-06); and the Health pop-up's Death Wave bonus beside the STATS tagged-kill count (4.0.0). Every other screen was last read on v29.2.2.
@@ -14,8 +16,8 @@ Main sources
 
 ## Contents
 1. What the pin means
-2. v29.0 → v29.2.3 changelog (strategy-relevant only)
-3. Things older guides get wrong after v29
+2. v29.0 → v30.0 changelog (strategy-relevant only)
+3. Things older guides get wrong after v29 and v30
 4. Known upcoming changes (not yet live at the pin)
 5. Freshness protocol
 6. How to phrase advice when knowledge may be stale
@@ -24,14 +26,15 @@ Main sources
 
 ## 1. What the pin means
 
-Every file in `references/` describes the game **as of v29.2.3**. Tags used across the files:
+Every file in `references/` describes the game **as of v30.0.0**. Tags used across the files:
 - `[mechanic]` – a verifiable game rule, checked against SDK game data or a patch note.
 - `[consensus]` – community strategy or opinion. Usually sourced from guides written for v27–v28; still the best available, but not a rule.
 - `[unverified]` – sources disagree, or the claim could not be confirmed at the pin.
+- `[mechanic, as announced]` – a v30 rule taken from the developers' patch-note preview and not yet read in the game's files or on screen. State it as what the notes say.
 
-Community strategy lags the game. At the pin, almost no published guide covers v29's slot levels, Mythic league, the Vault rework or the four new modules. Treat `[consensus]` about those areas as thin.
+Community strategy lags the game. At the pin, almost no published guide covers v29's slot levels, Mythic league, the Vault rework or the four new modules, and none covers v30: The Dome, Perk Presets and playing a tournament beside a paused run have no tested advice behind them. Treat `[consensus]` about those areas as thin, and say so.
 
-## 2. v29.0 → v29.2.3 changelog (strategy-relevant only)
+## 2. v29.0 → v30.0 changelog (strategy-relevant only)
 
 ### v29.0 (notes 2026-08-25, rollout late August)
 - **Presets lab** replaces the Card Preset lab. Level 1 Card presets (350K coins), 2 Workshop (35M), 3 Bot (3.5B), 4 Module (350B), 5 Guardian (35T). Each unlocks two presets; switching is free; a respec still costs gems. `[mechanic]`
@@ -83,7 +86,22 @@ Community strategy lags the game. At the pin, almost no published guide covers v
 - Fixed new players (and players returning after a very long absence) being shown the login screen instead of starting their first game. The note says it should not affect existing players. No balance change. `[mechanic]`
 - A build-1301 export has the same 456 fields at data version 35 as build 1296, and every save reader returns as before (SDK 1.7.2).
 
-### Corrections from reading the live game (SDK 1.3.0–4.0.0, 2026-11-24 to 2026-12-06)
+### v30.0 (build 1320, data version 37; preview notes 2026-12-04, live from 2026-12-07)
+- **A tenth Ultimate Weapon, The Dome** (defensive). Blocks a share of all incoming enemy damage; every cooldown it gains an activation that blocks a further share of what still gets through, and any hit that damages the Tower or Wall resets the activations. Stats: Block % 25% → 80% (35 levels), Amplification 1% → 20% (19 levels), Cooldown 300s → 50s (25 levels); block is capped at 99.99%. UW+ **Preservation**: when hit, keep some activations (10 levels; the notes say 1 → 11 kept). It has Core substats and perks at release; its labs come in a later update. `[mechanic]` for the name, slot, stats and level counts (game files); `[mechanic, as announced]` for the ranges and stacking rules. Details in `meta-ultimate-weapons.md`.
+- **UW unlock ladder has a tenth rung: 3,650 stones** (13,355 for all ten, was 9,705 for nine). **UW+ ladder gains 4,800** (19,450 for all ten, was 14,650). The first nine rungs of both are unchanged. `[mechanic]`
+- **Golden Tower guarantee.** Until Golden Tower has been offered once, it is guaranteed in the UW choices: as an option for the third UW when fewer than three are owned, otherwise in the next set of options (the set after, if the next set is already showing). Passing on it ends the guarantee. `[mechanic, as announced]`
+- **A tournament can be entered while a run is in progress.** One Tier or Dissonant run is paused; the tournament uses the same loadout, or the assigned Tournament preset when Global Presets are unlocked. Without Global Presets, changing the loadout still means ending the run. `[mechanic, as announced]`
+- **Perk Presets.** The Presets lab has a sixth level (350T coins) that unlocks two perk presets; the Vault adds three more (Harmony › Gameplay, "Perk Presets", 20 keys, one level). A perk preset holds First Perk Choice, Auto Pick Ranking and Ban Perks; Auto Pick, Standard Perk Bonus, Improve Trade-off, Perk Option Quantity and Waves Required apply the same in every preset. Perk presets are locked while a battle is active. `[mechanic]` for the vault upgrade and the save's five presets; `[mechanic, as announced]` for the lab price.
+- **First Perk Choice has three levels** (was one): a guaranteed perk for each of the first three perk choices of a run, and a perk that can be taken more than once may fill several of them. **Ban Perks has nine levels** (was eight). Costs and research times of the new levels were not read. `[mechanic, as announced]`; the export's three first-perk slots and nine ban slots agree.
+- **Heat** is calculated after Intro Sprint or Wave Skip is applied, so each Heat step arrives one wave earlier during Intro Sprint; the notes say total difficulty does not rise and it applies to everyone, tournaments included. `[mechanic, as announced]`
+- **Fleets**: a fleet enemy's mass stops growing at 10x its starting mass. **Overcharge**: Enemy Attack Speed slow affects it only from spawn until its first shot; after that it clears every attack-speed reduction and is immune to slows. `[mechanic, as announced]`
+- **Ray's attack is twice Basic's** on build 1320 (TowerCollect, the Wave Info panel on Tiers 7 and 13: 3.65B beside 1.82B at Tier 7 wave 1,505; on build 1301 the two were equal). The notes list it as a display fix ("The Ray Elite enemy now shows correct values in the Wave Info tab"), so the panel may have been wrong before, not the enemy weaker. `[mechanic]` for what the panel shows.
+- Smaller: the "Buy 1 workshop upgrade" daily mission counts UW upgrades; Settings → Stats has a stone and gem spending log (from v30 on, last 90 days); relics unlocked during a battle apply at once; Chain Lightning+'s Smite has its own row in the in-run stats; in-battle Workshop stats now reflect every Battle Condition; auto restart works while the device sleeps; Protector Damage Reduction research and the Brain Net relic were fixed to apply their stated values; modules can no longer be pulled past the 350 limit; locked substats can no longer be rerolled. `[mechanic, as announced]`
+- A build-1320 export has 460 fields at data version 37 (four new: the three first-perk slots, the perk presets, the perk preset in use, Smite damage this round); the UW lists are ten long. Every save reader returns as before, and `readPerkPresetsFromSaveRoot` is new (SDK 4.3.0).
+
+**Not read at v30** (do not quote a number for these; tell the player to read it in game): the stone price of any level of The Dome's three stats or of Preservation; Amplification, Cooldown and Preservation values between their end points; The Dome's module substats; the text and cap of the new perk at index 29 (it sits after the nine UW perks, so it is almost certainly The Dome's); whether UW+ now needs all ten weapons or still nine; the cost and time of the new First Perk Choice and Ban Perks levels and the Presets lab's research time.
+
+### Corrections from reading the live game (SDK 1.3.0–4.3.0, 2026-11-24 to 2026-12-08)
 These are not game changes. They are things earlier SDK data, the wiki or guides had wrong, now checked on screen. `[mechanic]`
 - The Battle tab's **Total Coin Bonus** includes the selected tier's coin bonus and every row multiplies. Read it with `coin_bonus`.
 - Songs and profile banners pay a coin bonus (+0.6% each), like themes.
@@ -114,11 +132,14 @@ These are not game changes. They are things earlier SDK data, the wiki or guides
 - **Enemies per wave follow the Wave Info panel's spawn rate** (SDK 3.11.0): 2.65 ordinary enemies a point of spawn rate (2.37 in a Gold tournament), fitted to the STATS tab's per-type kill counts. The panel's speed, chances, spawn rate and mass now match on Tiers 13 and 14 and in Gold tournaments too (3.10.0–3.11.0).
 - **x5 game speed runs about x3.9** (SDK 4.0.0 knowledge base): 3.895 game seconds a real second by the export's own clocks through one Tier 5 battle, x3.99 by wave length on screen. Seventeen TowerCollect runs (2026-12-07) gave 3.92–3.97 on Tier 7 and 3.49–3.58 in Gold tournaments, so tournaments do run slower.
 - Perk Wave Requirement multiplies the wave gap; it does not subtract a step. One Tier 5 battle's perk spacing (150, then 83 after the 20th perk and 101 after the 30th) fits (base − 8) × (1 − picks × 20% × 1.09) and no fixed step, and the wiki's Waves Required section now agrees (SDK 4.0.0 retired the contradiction).
+- **What an in-run upgrade card shows** (SDK 4.1.0, fitted to TowerCollect reads on build 1301, Tiers 7 and 14): the Workshop screen's number at the in-run level, times the Damage card for Damage and the Cash card for Cash Bonus, with the Armor module's Death Defy and Orb Speed substats added, before any perk. `workshop.inRunCardValue` returns it. Range, Land Mine Damage and the two Enemy Level Skips are not settled.
+- **A Workshop survey on build 1320** (TowerCollect, 2026-12-07; 44 upgrades and 6 weapons): every Workshop max level, x1 price and Max card, every UW stat's stone price and the next-UW price matched the SDK.
+- **One large in-run purchase starves the rest** (TowerCollect, one Tier 7 farm, 2026-12-07): a buy list is a queue, and a $27M target (Enemy Health Level Skip to 100) took every dollar from wave 21 to wave 255, leaving Health and Damage to free upgrades until wave 500. Small rungs, taken in turn across stats, buy every stat's cheap rows first. One account's run. `[consensus, one account]`
 - Still unexplained by the SDK (do not compute these, read them in game): Chain Lightning Quantity, Spotlight Bonus, and the Workshop's displayed Knockback Force, Rend Armor and Wall rows.
 
-## 3. Things older guides get wrong after v29
+## 3. Things older guides get wrong after v29 and v30
 
-| Old advice (pre-v29) | True at the pin |
+| Old advice | True at the pin |
 |---|---|
 | "Keep levels on your best module / transfer levels when swapping" | Levels are on the slot. Swap modules freely; only substats and rarity belong to the module. `[mechanic]` |
 | "Legend is the top league" | Mythic sits above it (T23+ scaling, 6 random conditions, boss every 4 waves). `[mechanic]` |
@@ -134,6 +155,10 @@ These are not game changes. They are things earlier SDK data, the wiki or guides
 | "31 cards / 31 masteries" | 32 with Cells. `[mechanic]` |
 | "Assist multiplier efficiency caps at 100%" | 130% including labs since v28.3. `[mechanic]` |
 | "Death Wave Health lab gives x(5 + 0.25 × level) health" (the Effective Paths sheet) | That is the bonus's cap. It starts each battle at x1 and grows with kills made while Death Wave's effect is active (SDK 4.0.0, read on screen). `[mechanic]` |
+| "Nine Ultimate Weapons; 9,705 stones for all of them; 14,650 for every UW+" | Ten since v30 with The Dome: 13,355 to unlock all ten, 19,450 for ten UW+ unlocks. `[mechanic]` |
+| "End your farm run before the tournament" | Since v30 one Tier or Dissonant run can be paused to play a tournament. `[mechanic, as announced]` |
+| "One First Perk Choice; eight perk bans" | Three first-perk slots and nine bans at the labs' new top levels (v30). `[mechanic, as announced]` |
+| "Golden Tower might never be offered" | v30 guarantees it in the choices until it has been offered once. `[mechanic, as announced]` |
 | "Enemy Balance doubles 80% of spawns" / "x1.9 enemies" | About x1.6 ordinary enemies at level 7 by the STATS tab; the x1.9 is cash per kill (SDK 4.0.0). `[mechanic]` |
 
 ## 4. Known upcoming changes (not live at the pin)
@@ -142,40 +167,40 @@ These are not game changes. They are things earlier SDK data, the wiki or guides
 - The sale's web-store bundles came with an exclusive **Turkey relic**. The developer's blog post of 2026-11-23 says it joins the Rotating Relics shelf, for gems, in about six months. Mention it only if the player asks about that relic, and never suggest a purchase.
 
 ### Announced, not yet released
-From Tower Tea, 2026-11-09 and 2026-11-23 (developer plans, may slip):
-- **Next major update targeted for "around the beginning of December" 2026** (Nov 9 post): pause a Tier run to start a Tournament run; Perk Presets in the Presets lab. The post calls these "some of the items", so the list is not complete.
-- **A tenth Ultimate Weapon, "The Dome"** (Nov 23 post): a defensive UW, in development and about to enter testing, aimed at "our major update at the end of the year". No unlock method, price or numbers were given, and the post says descriptions and values may change. `[unverified beyond the announcement]`
+From the v30 preview (2026-12-04) and Tower Tea, 2026-11-09 and 2026-11-23 (developer plans, may slip):
+- **Labs for The Dome** "in a future content update". Until then nothing but stones, Core substats and its perk raises it.
 - **Type-exclusive module banners planned for January 2027**; more banner types later in 2027.
 - Scatter's Ultimate spawning behaviour is a known issue to be fixed.
 
-What this means for advice given before the update `[consensus, the coach's own reasoning]`:
-- When a player is about to commit a large stone balance to a UW unlock or a long stat ladder, mention once that a new UW has been announced and that nothing is known about its cost or where it will rank. Do not tell them to hoard stones for it: stones spent on GT/BH/DW sync pay back every day, and an unreleased weapon cannot be valued.
-- How a tenth weapon fits the "all nine owned" rule for UW+ is unknown. Do not guess.
+What v30 means for advice `[consensus, the coach's own reasoning]`:
+- The Dome cannot be ranked yet. Nobody has published tested advice, the SDK cannot price its levels, and no eHP or survival model includes it. When a player asks whether to pick it, say what it does, that the pick is permanent, and that its value depends on going long stretches without being hit, which a farm run that is losing does not do. Do not place it in an unlock order as if that were known.
+- The tenth rung raises the cost of owning every weapon by 3,650 stones. Whether UW+ now waits for all ten is not read: before a player spends toward "all nine, then UW+", have them check the UW+ button in game.
+- A player about to commit a large stone balance should still not hoard for The Dome on its account alone: stones spent on GT/BH/DW sync pay back every day.
 
-If the export shows v30 or later, assume the "cannot join a tournament during a run" rule, the perk advice, the UW unlock ladder and every "nine UWs" statement in these files may be out of date.
+If the export shows a build after 1320, assume the UW+ gate, The Dome's numbers, the perk lab levels and anything the newer notes name may be out of date.
 
 ## 5. Freshness protocol
 
 Run this at the start of every coaching session.
 
-1. Read the game build from the export (`readExportInfoFromSaveRoot` → `versionNumber`; the snapshot's `meta.gameVersion` names it when the SDK knows the build). Compare with the pin, **v29.2.3** (build 1301; 1296 is v29.2.2, 1294 is v29.2.1, 1286 is v29.2.0). A build-1301 export that reads `checked: false` with "newer than 1296" means the SDK is older than 1.7.2 or was not rebuilt — see `older-servers.md`, not this protocol.
+1. Read the game build from the export (`readExportInfoFromSaveRoot` → `versionNumber`; the snapshot's `meta.gameVersion` names it when the SDK knows the build). Compare with the pin, **v30.0.0** (build 1320; 1301 is v29.2.3, 1296 is v29.2.2, 1294 is v29.2.1, 1286 is v29.2.0). A build-1320 export that reads `checked: false` with "newer than 1301" means the SDK is older than 4.3.0 or was not rebuilt — see `older-servers.md`, not this protocol.
 2. **Same version** → use the references as written.
-3. **Export is older** → the player has not updated. Tournaments are version-locked, so tell them to update before the next one. Advice here may describe features they do not have yet.
+3. **Export is older** → the player has not updated. Tournaments are version-locked, so tell them to update before the next one. Advice here may describe features they do not have yet: on a v29 export leave out The Dome, Perk Presets, the extra first-perk and ban slots and playing a tournament beside a paused run, and quote the nine-weapon ladder (the SDK from 4.3.0 prices a tenth rung for every export; see `data-access.md` § 7).
 4. **Export is newer** → before giving advice in any affected area:
-   1. Call the MCP `patch_notes` tool for every version after v29.2.3 (one question per call). Read the notes themselves; a note that mentions a mechanic is not proof the mechanic changed.
+   1. Call the MCP `patch_notes` tool for every version after v30.0 (one question per call). Read the notes themselves; a note that mentions a mechanic is not proof the mechanic changed.
    2. If the archive stops before the export's version, check the official blog (techtreegames.com/blog), which carries patch notes and Tower Tea posts.
    3. For numbers, check the Fandom wiki (the-tower-idle-tower-defense.fandom.com) via `wiki_search` / `wiki_page`. The wiki can lag by weeks; the Tournaments page still showed pre-v27.3 conditions at the pin.
    4. For community reaction to a new patch, r/TheTowerGame and the official Discord. Treat as `[consensus]` at best.
    5. Prefer SDK game data (`oracle_get`, `calc_run`, `get_export`) over any prose source when a number matters.
 5. Classify the gap:
-   - **Patch only (29.2.x)** → almost always bug fixes. Proceed, mention the version difference once.
-   - **Minor (29.3, 29.4 …)** → re-check tournaments, modules/banners and anything the notes name.
-   - **Major (v30+)** → treat every `[consensus]` claim as provisional and every `[mechanic]` claim in a system the notes touch as unverified until re-checked.
+   - **Patch only (30.0.x)** → almost always bug fixes, but the first patches after a major update often retune it: read them for The Dome and the perk labs. Proceed, mention the version difference once.
+   - **Minor (30.1, 30.2 …)** → re-check tournaments, modules/banners, The Dome and anything the notes name.
+   - **Major (v31+)** → treat every `[consensus]` claim as provisional and every `[mechanic]` claim in a system the notes touch as unverified until re-checked.
 6. `whenIntroduced`-style lookups returning nothing means "not in the archive", not "never happened".
 
 ## 6. How to phrase advice when knowledge may be stale
 
-- State the pin once, plainly: "My strategy notes are pinned to v29.2.3; your save is v30.0. I checked the patch notes for the versions in between."
+- State the pin once, plainly: "My strategy notes are pinned to v30.0; your save is v30.1. I checked the patch notes for the versions in between."
 - Separate rule from opinion in the sentence itself: "The game refunds nothing if you reroll (rule). Most strong players wait for Mythic rarity before rerolling seriously (community view, written for v28)."
 - When a system changed after the pin and no guide covers it yet, say so and fall back to mechanics: "No one has published tested advice on this module yet. Here is what it does and how that interacts with your build."
 - Never quote a cost from memory for a newer version. Compute it (`calc_run`) or look it up (`oracle_get`), or tell the player where to read it in game.

@@ -1,6 +1,6 @@
 # Modules and cards: mechanics and current meta
 
-Verified against game version: v29.2.3 — 2026-11-20, updated 2026-11-25
+Verified against game version: v30.0.0 — 2026-11-20, updated 2026-12-08 (v30 items added from the SDK's v30 facts and the patch-note preview; the rest as last checked on v29.2.3)
 
 Main sources
 - SDK: `compartments/modules.ts`, `cards.ts`, `masteries.ts`; `src/data/modules` (templates, substats, costs, banner rules); patch notes v28.3, v29.0, v29.1.
@@ -215,6 +215,7 @@ Caps a substat cannot pass `[mechanic]`: Defense % 98, CF slow 90%, wall rebuild
 - A card does nothing unless slotted. 22 slots are bought with gems (58,400 total); the Vault adds up to 6 more (28).
 - Milestone-gated cards: Recovery Package Chance (T2 W750), Cells (T4 W40), Land Mine Stun (T7 W250), Nuke (T11 W10), Ultimate Crit (T14 W50), Area of Effect (T20 W80). A gated card cannot be drawn until its milestone reward is **claimed**, and a card at 7★ leaves the pool.
 - `readCardDrawOddsFromSaveRoot` gives this account's real chance per card, as the in-game Card Chances panel shows it (`pool[]` with `drawable` and `gatedBy`, `odds.cards[]`). Read it before recommending gems on cards: it shows whether the cards the build is waiting for can be drawn at all, and at what chance.
+- `[mechanic, as announced]` v30: modules can no longer be pulled once the inventory is at the 350 limit (shatter or merge first); locked substats cannot be rerolled; the merge screen shows the required modules more clearly; a card slot purchase asks for confirmation; the card drop-rates menu shows each card's stats. The Dome takes Core substats (which ones is not read).
 - Cards lock while a boss or fleet is alive; a preset that differs in a locked card cannot be selected mid-run.
 - Energy Shield's value falls with level because it is a recharge time (lower is better).
 

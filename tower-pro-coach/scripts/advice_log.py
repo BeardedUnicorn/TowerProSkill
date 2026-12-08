@@ -2,7 +2,7 @@
 """advice_log.py: keep the coach's advice beside the player's snapshots, so the next session can check it.
 
     python3 advice_log.py add --dir ~/.tower-coach/snapshots/<playerKey> \\
-        --game-version "v29.2.3 (build 1301)" --sdk 4.0.1 --export-at 2026-11-28T08:00:00Z \\
+        --game-version "v30.0.0 (build 1320)" --sdk 4.3.0 --export-at 2026-12-08T09:59:21Z \\
         --do "Research Golden Tower Bonus 14 (permanent): 3.1B coins, 2.4 days" \\
         --save "stones: Black Hole unlock, 800 (permanent)" --stop "buying Health past 1,700 before Wall"
     python3 advice_log.py last --dir ~/.tower-coach/snapshots/<playerKey>   # the last session's entry

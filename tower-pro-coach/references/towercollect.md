@@ -6,8 +6,9 @@ game shows. Its runs are measurements of this account in this build of the game.
 game. Where the two disagree on what *happened*, the measurement wins; the SDK still does every price,
 plan and what-if.
 
-Checked against TowerCollect at 2026-12-07 (`main` 2957129) and
-TheTowerSDK 4.0.0 and 4.0.1. The summary script was run on 16 of one account's real runs on 2026-12-07.
+Checked against TowerCollect at 2026-12-08 (`main` 5419620) and TheTowerSDK 4.3.0. The summary script
+was run on one account's real runs on 2026-12-08: 23 battles, 17 on game build 1301 (v29.2.3) and 6 on
+build 1320 (v30).
 
 ## Contents
 1. Finding the runs
@@ -15,7 +16,9 @@ TheTowerSDK 4.0.0 and 4.0.1. The summary script was run on 16 of one account's r
 3. Which source to trust, by question
 4. SDK areas known to be off (now `references/sdk-accuracy.md`)
 5. Feeding measurements into the SDK tools
-6. Limits
+6. The Workshop survey
+7. In-run buying: cash a minute, held cash, small rungs
+8. Limits
 
 ---
 
@@ -24,7 +27,10 @@ TheTowerSDK 4.0.0 and 4.0.1. The summary script was run on 16 of one account's r
 TowerCollect writes one folder per run, named by its start time, under `out/` beside the tool
 (`<TowerCollect>/out/2026-12-05T12-13-20/`), or wherever `--out` pointed. On the author's Mac that is
 `~/code/TowerCollect/out`. A run folder holds `run.json`, `readings.jsonl`, `events.jsonl`; most also
-`stats-sections.jsonl`, `stats.csv`, `survival.csv`, `cash.csv`, `health.csv` and `exports/`.
+`stats-sections.jsonl`, `stats.csv`, `survival.csv`, `cash.csv`, `health.csv` and `exports/`. Other
+folders sit beside the runs and are not runs: `workshop-<time>/` is a Workshop survey (§ 6), and
+`sdk-fixtures/` and `presets-backup/` are the tool's own. The script lists only folders that hold
+`readings.jsonl`.
 
 1. A path the player gave.
 2. `python3 <skill>/scripts/towercollect_runs.py` with no path looks in `$TOWERCOLLECT_OUT`, `./out`,
@@ -42,12 +48,18 @@ python3 <skill>/scripts/towercollect_runs.py [<out or run folder> ...] [--tier N
                                              [--summary] [--snapshot <player folder>] [--json]
 ```
 
-Start with `--summary`: one line per tier and kind (farm or tournament) with the counts of battles killed
+Start with `--summary`: one line per tier, kind (farm or tournament) and game build with the counts of battles killed
 by an enemy, ended by the player and whose end was not seen; the death wave, coins and cells per hour and
 real hours as median with the 25th–75th percentile and `n`; the real game speed; the Wave Skip share; and
 with `--snapshot`, how many of the battles the export's run list also holds. Quote those figures as they
 stand rather than working medians out from the per-battle lines. Death waves count only battles an enemy
 ended; income counts only battles with the game's ROUND STATS.
+
+**Game builds are kept apart** (`gameBuild`: 1301 is v29.2.3, 1320 is v30.0.0), and a note says so when
+the runs span more than one. An update can change how runs end: v30 doubled Ray's attack on the Wave
+Info panel. So answer "how far do my runs get" from the battles on the player's current build, and use
+older ones only as a comparison, labelled with their version. A build with one or two battles is thin
+evidence: say how many.
 
 `--snapshot` takes the player folder the snapshot script printed (or one snapshot file) and marks each
 battle the export also holds (same tier, kind and end wave) as `inExport`. When you combine the export's
@@ -73,6 +85,8 @@ runs. Per battle:
 | `enemiesPerWave` `{median, waves}` | STATS Total Enemies at each wave's end | Enemies destroyed per played wave. Late in a run kills fall behind spawns. |
 | `waveSkip` `{skipped, wave, share}` | `gameExport` (the export's WavesSkipped and wave) | The share of wave numbers the game skipped, by its own count. |
 | `inExport` | `--snapshot` | The export's run list holds the same battle. |
+| `gameBuild` | `gameExport` (the export the game wrote during the battle), else `run.json` | The game build the battle was played on. |
+| `cash` `{earned, wave, perMinute, latestPerMinute}` | `gameExport` `cashEarned` (the export's CashEarnedThisRound; TowerCollect d0889d3, 2026-12-08, and later) | Cash the battle has earned by the game's own count; `perMinute` over the whole battle so far, `latestPerMinute` between the last two exports, both per **real** minute. `null` on earlier runs. § 7. |
 | `towerStats` `{<upgrade>: {value, number, unit, level, wave}}` | `towerStats` (the in-run upgrade cards) | Each stat's value **as displayed in battle**, with every card, module, lab and relic applied. |
 | `perks` | `perks` (the Perks list) | The perks the battle held at its last read. |
 | `survival` | each wave's `survival` | Damage Taken, Bonus Health Gained, Health Regenerated and Damage Blocked running totals at the last wave read. |
@@ -82,7 +96,15 @@ Every number is parsed from the game's text, and the text is kept beside it. A f
 read is `null`, never filled in. For anything the summary does not cover (damage or coins by source,
 Utility counts, the health trace, cash), read the run's files directly: `README.md` in TowerCollect §
 "What it writes" names every field. `stats-sections.jsonl` lines are `{battle, sweepWave, sections:
-{<section>: {<row>: "<text>"}}}` under the game's own section and row names.
+{<section>: {<row>: "<text>"}}}` under the game's own section and row names; from TowerCollect
+555c337 (2026-12-08) a line whose sweep lacked rows names them in `missing` (`"Section/Row"`), and a
+`statsSweep` event's `rows` counts rows under the game's names (144 when whole) with the raw count in
+`rowsRead`. Use `missing`, not `rows`, to tell whether a sweep is complete.
+
+**New on game build 1320.** The STATS list has two more rows, `Damage/Smite` and `Damage Blocked/The
+Dome` (`survival.csv` gains the column `DamageBlocked.TheDome`; read that file by header, older runs lack
+it). Both read 0 on an account without Chain Lightning+ or The Dome. `readings.jsonl`
+`enemies.Ray.attack` is twice `enemies.Basic.attack` on build 1320 and equal to it on 1301.
 
 ## 3. Which source to trust, by question
 
@@ -90,14 +112,17 @@ Utility counts, the health trace, cash), read the run's files directly: `README.
 |---|---|---|
 | Coins/hour, cells/hour, run length, death wave, killer for runs in the export's 30 | Either; prefer `battle_history` for the list and TowerCollect for wave-level detail | ROUND STATS and the export's run records agreed on every battle checked. |
 | The same, for runs older than the export's last 30 | TowerCollect | The export keeps only 30. |
-| How far a run gets, or would get, on a tier | The player's own recorded death waves (export + TowerCollect, a battle in both counted once) | The SDK's survival simulation is far short on Tier 7, and `survival_rank` on 4.0.0 misfits player-ended runs (`references/sdk-accuracy.md`). |
-| A stat's value in battle (Damage, Health, Attack Speed, …) | `towerStats` | The SDK's in-run values matched the cards in only a quarter of readings: they leave out card and module effects (`references/sdk-accuracy.md`). |
+| How far a run gets, or would get, on a tier | The player's own recorded death waves on the current game build (export + TowerCollect, a battle in both counted once) | The SDK's survival simulation is far short on Tier 7, no model includes The Dome, and v29 death waves are not evidence about v30 runs (`references/sdk-accuracy.md`). |
+| A stat's value in battle (Damage, Health, Attack Speed, …) | `towerStats` | Measured, with perks applied. The SDK's `workshop.inRunCardValue` (4.1.0) gives the card's number before perks and is unsettled for four stats; its plain Workshop values matched the cards in only a quarter of readings (`references/sdk-accuracy.md`). |
 | Death Wave health bonus at a point in a run | `deathWaveHealth` readings | Measured. On Tier 7 the SDK reproduces them; elsewhere the SDK has no rate. |
 | Total Coin Bonus | `coin_bonus` (SDK) or `coinBonus` (measured) | They matched in 187 of 187 reads. A mismatch means the export is older than the battle. |
 | Real game speed, real-time rates | `realGameSpeed`, or the Battle Report's Real Time | The displayed speed overstates it. |
 | Wave Skip share | `waveSkip`, or `--summary`'s `waveSkipShare` | The SDK skips 17% against a measured 20% at card level 6. |
 | Enemies per wave | `enemiesPerWave` | Past wave 2,000 these are kills, which fall behind spawns as the tower loses; that is not an SDK spawn error. |
 | Which perks a run took and when | `perks` and `readPerksPickedFromSaveRoot` | The export holds only the run in progress; TowerCollect keeps every battle's. |
+| A Workshop row's value, level, max level or x1 price as the Workshop shows it | The Workshop survey's `workshop.json` (§ 6) when there is one, else the SDK | Read from the screen. Prices and max levels matched the SDK on build 1320; values differ where a card or substat feeds them. |
+| How much cash a run earns, and how long an in-run target takes | `cash` (§ 7) with `workshop.cashCostBetween` | The SDK prices the levels; only the battle knows its cash income. |
+| What The Dome blocked, what Smite dealt | STATS `Damage Blocked/The Dome`, `Damage/Smite` (build 1320) | No SDK model includes either. |
 | Prices, costs, durations, plans, rankings | SDK MCP tools, always | TowerCollect measures; it does not price anything. |
 
 Say where a number came from: "measured in your Tier 7 run of Dec 5, wave 1,142" or "SDK model". When a
@@ -128,7 +153,8 @@ The SDK does the arithmetic; give it the measured inputs instead of its defaults
   `coinBonus.total` first, and say which one you quote if they differ.
 - **Spending and lab plans**: `plan_spending` and `survival_rank` read only the export's runs; they do not
   read TowerCollect's records. They do read its export copies as readings of the account: on SDK 4.2.0 or
-  later pass `snapshotsDir: [<player folder>, ...exportDirs]` (`towercollect_runs.py --export-dirs`) and
+  later pass `snapshotsDir: [<player folder>, ...exportDirs]` (`towercollect_runs.py --export-dirs`, which
+  lists each run's `exports/` and each Workshop survey's) and
   `fitRuns: 12` to `survival_rank`, and the same `snapshotsDir` to `plan_spending`, so each run is fitted
   with the workshop it was played with instead of being skipped. Set the plan's `forecast.coinsPerHour.median` beside `--summary`'s farm
   `coinsPerHour.median` for the same tier. Within 10%, quote the plan. Further apart, quote both, say
@@ -137,8 +163,90 @@ The SDK does the arithmetic; give it the measured inputs instead of its defaults
   recorded coins per hour × the plan's `forecast.hoursPerDay` gives coins per day to divide a price by.
   Say it is your adjustment, not the plan's.
 
-## 6. Limits
+## 6. The Workshop survey
 
+`./capture --workshop-survey` (TowerCollect 083a89d, 2026-12-07) reads the Workshop outside a battle: every
+Attack, Defense and Utility card and its info pop-up, and every weapon box on the Ultimate tab. It buys
+nothing and takes about two minutes. It writes `out/workshop-<time>/workshop.json`, with a copy of the
+export from before and after in `exports/`. `--summary` names the newest survey in a note (and
+`workshopSurvey` under `--json`): its folder, time, game build, how many upgrades and weapons it read,
+and whether the SDK check was run.
+
+Read `workshop.json` directly when a survey exists and the question is what the Workshop shows:
+
+- `tabs[].upgrades[]` `{name, stat, card {value, valueNumber, valueUnit, price, priceCoins, maxed},
+  info {level, maxLevel, description, details[]}}`: each row's displayed value, its x1 price at the
+  account's discount, and its current and maximum level. `stat` is the SDK's name for the row.
+- The Ultimate tab's `weapons[]` `{name, slot, stats[{order, label, value, cost, costStones, maxed}]}` and
+  `newWeapon.stones`: each stone stat's displayed value and next-level price, and the price of the next
+  weapon. **This is how to price The Dome's levels**, which the SDK cannot: its three boxes show the next
+  level's stones. Quote them as read on that date.
+- `topBar.before {coins, gems, stones}`; `aborted` or `stopped` set, or `refusals[]` non-empty, means the
+  survey did not finish: say which rows are missing (`tabs[].notSeen`).
+
+`pnpm workshop-check <folder>` (run by the player in TowerCollect) compares the survey with the SDK and
+writes `workshop-check.jsonl` beside it: one line per disagreement `{kind, where, observed, predicted,
+error}` and a `{kind: "summary", check, compared, matched, largestError}` line per check (`maxLevel`,
+`price`, `maxed`, `value`, `uwCost`, `uwValue`, `newWeapon`). On build 1320 (2026-12-07) every max level,
+price, Max card, weapon stone price and the next-weapon price matched. Three card values did not, and
+they are the known gaps: Damage (the Damage card) and Orb Speed and Death Defy (armor substats), which
+`workshop.inRunCardValue` adds for a battle. Five weapon values read above the SDK's chart because the
+chart is the bare stone ladder, without labs, relics or substats: that is expected, not an error. A
+disagreement in `price` or `maxLevel` would be news: report it, quote the survey, and name the SDK version.
+
+The survey is a reading of one preset on one day. A value on it is the Workshop row, not the in-battle
+card. Its field names above are from TowerCollect's source; no survey file was on hand to check them
+against, so if a field is missing, read the file's own keys.
+
+## 7. In-run buying: cash a minute, held cash, small rungs
+
+In-run upgrades are bought with cash, and how much cash a run has is something only a recorded battle
+knows. Use this when the player asks what to buy during a run, in what order, or how long a target takes.
+
+- **Cash a minute.** `cash.latestPerMinute` is the battle's cash income per real minute between its last
+  two exports; `cash.perMinute` averages the battle so far (income grows through a run, so the latest is
+  the one to plan the next purchase on). An `upgradeVisit` event carries `cashPerMinute` too. Price a
+  target with `calc_run workshop.cashCostBetween` (levels gained this run) and divide by the rate for the
+  minutes it takes. Say it is this battle's rate at that wave, and that free upgrades will land some of
+  the levels.
+- **Cash held for interest.** TowerCollect's buyer keeps enough cash for a wave to pay its full interest:
+  the Max Interest cap over the rate, $72.6K on one account (Interest / Wave 99, Interest lab 8, Max
+  Interest lab 11). `upgradeBought` lines carry `held`, `heldBack: true` when a buy stopped to protect it,
+  and `overspent` (with an `upgradeOverspend` event) when a buy still left cash under it. For a player
+  who buys by hand the same rule holds `[mechanic]`: interest is paid on cash held, up to the cap, so
+  cash spent below cap ÷ rate gives up interest every wave until it is rebuilt.
+- **Small rungs, not one long target** `[consensus, one account's replay]`. A buy order is a queue: the
+  first entry the cash does not cover takes everything until it is met. On one Tier 7 farm a $27M entry
+  (Enemy Health Level Skip to 100) took every dollar from wave 21 to wave 255, and Health and Damage got
+  nothing but free upgrades until wave 500. Naming each stat several times in small steps, set between
+  the others (Health +50, Damage +50, Health +300, …), buys every stat's cheap rows first, and free
+  upgrades then land on dearer rows. When you give a player an in-run order, give it this way, each
+  rung priced with `workshop.cashCostBetween`.
+- **As a TowerCollect preset.** Its `upgrade-presets.json` entries take `"gain": N`, the levels the stat is
+  to have gained this battle, in place of `"to": <in-run level>`. `gain` is the same count
+  `workshop.cashCostBetween` prices by, so a rung's cash price does not change when the Workshop level
+  is raised, and the SDK's price for `fromLevel: 0, toLevel: N` is the rung's whole cost. A preset may
+  also take turns by the cash a minute (`"bracketMinutes"`, an entry's `"brackets"`); turns share cash
+  evenly and cost about 2.5% of the skipped enemy level-ups in one replay, so prefer rungs.
+- **Test before adopting.** `./capture --upgrades-replay out/<run> [preset]` gives a preset the cash and
+  free upgrades a kept run had and prints what it would have bought by each wave, beside what the run
+  did. It clicks nothing. Suggest the player replays an order you propose on a recent farm run before
+  using it; the replay takes cash as the run earned it whatever is bought, so it cannot show an order
+  that would have earned more.
+
+Never write or edit the player's preset file. Give the order; they change it.
+
+## 8. Limits
+
+- A game update splits the record. Battles before and after it are different evidence (§ 2); the script
+  keeps them apart by build.
+- Runs made before a TowerCollect fix carry its fault. Before 0066aca (2026-12-07) a spell of recogniser
+  trouble could leave some ten waves with no row; before b08b7c2 (2026-12-08) one missed card could stop
+  a stat being bought for the rest of a battle, so a low in-run level there may be the tool's doing, not
+  the cash; before 82176c0 a `demonModeArmed` after a `demonModeOff` is noise; before 555c337 a sweep
+  could file `Enemies Hit By` rows under `Damage Blocked`, so an odd `Damage Blocked/Flame Bot` in an
+  older sweep is suspect; on the first build-1320 run (2026-12-07 19:21) every Wave Info reading is
+  marked incomplete because the reader did not yet accept Ray's doubled attack.
 - TowerCollect sees only battles it was running for. A battle with no `end` was still running or was
   stopped early: do not use its last wave as a death wave.
 - Counts are read from screenshots. Rows marked incomplete or suspect are left out by the script; a battle

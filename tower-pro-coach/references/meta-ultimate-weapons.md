@@ -1,6 +1,6 @@
 # Meta: Ultimate Weapons (UWs), stones, sync, perma targets, UW+
 
-Verified against game version: v29.2.3 — 2026-11-20, updated 2026-11-25
+Verified against game version: v30.0.0 — 2026-11-20, updated 2026-12-08 (v30: The Dome, the tenth unlock rung, the Golden Tower guarantee; everything else as last checked on v29.2.3)
 
 Main sources
 - SDK knowledge base (`TheTowerSDK`: compartments ultimate-weapons, uw-plus, build-targets, footguns/permanence, perks, jargon; shipped stone chart `uwStoneChartData`; `LAB_CATALOG`; official patch notes to 2026-11-19). Source of every `[mechanic]` and of all stone totals below.
@@ -29,12 +29,14 @@ Exact `weapon` / `stat` strings the calculators accept (the fourth stat is the U
 | Inner Land Mines | Damage, Quantity, Cooldown, Charged Mines |
 | Poison Swamp | Damage, Duration, Cooldown, Death Creep |
 
+The Dome (v30) is not in this table: the SDK has no stone ladder for it, so `uw.stoneCostBetween`, `uw.stoneCost`, `uw.statValue` and `form_calc uw.stones` return `null` for it at SDK 4.3.0. Read its level prices in game.
+
 ("Bonus" in this file's prose for Golden Tower and Spotlight is the `Multiplier` stat.)
  Totals quoted here are from the shipped chart and are for orientation.
 
 ## Contents
 1. Rules that never change (permanence, pricing, the stone pool)
-2. The nine UWs: what each is for and its stat ranges
+2. The ten UWs: what each is for and its stat ranges
 3. Unlock order: consensus and reasoning
 4. Stone spending priorities by stage
 5. Cooldown sync (GT / BH / DW, bots, MVN, Galaxy Compressor)
@@ -43,21 +45,21 @@ Exact `weapon` / `stat` strings the calculators accept (the fourth stat is the U
 8. Trap stats and common mistakes
 9. UW+ (enhancements)
 10. How labs, perks, modules and cards touch UWs
-11. What v27–v29 changed
+11. What v27–v30 changed
 
 ---
 
 ## 1. Rules that never change
 
 - `[mechanic]` UW picks and UW stat upgrades (including cooldown) are permanent. There is no respec, refund or reset for stones spent on UWs. Workshop respec does not touch them. Every stone recommendation must be treated as irreversible and stated that way.
-- `[mechanic]` Buying a UW offers three random choices from those not owned. Price is positional (by how many you own): 5, 50, 150, 300, 800, 1,250, 1,750, 2,400, 3,000 stones; 9,705 for all nine. `[mechanic]` v29.2 added a preview and a cancel option to the selection flow. `[consensus]` Backing out keeps the same three options, so cancelling does not reroll.
-- `[mechanic]` Each UW has exactly three stone stats plus a separate UW+ ability. Maxing every base stat on all nine costs an order of magnitude more than unlocking them; per-weapon totals differ by more than 2x.
+- `[mechanic]` Buying a UW offers three random choices from those not owned. Price is positional (by how many you own): 5, 50, 150, 300, 800, 1,250, 1,750, 2,400, 3,000, 3,650 stones; 13,355 for all ten (v30 added the tenth rung; the first nine came to 9,705). `[mechanic, as announced]` v30 guarantees Golden Tower in the choices until it has been offered once: as an option for the third UW when fewer than three are owned, otherwise in the next set of options; passing on it ends the guarantee. `[mechanic]` v29.2 added a preview and a cancel option to the selection flow. `[consensus]` Backing out keeps the same three options, so cancelling does not reroll.
+- `[mechanic]` Each UW has exactly three stone stats plus a separate UW+ ability. Maxing every base stat on the nine weapons before The Dome costs an order of magnitude more than unlocking them (The Dome's ladder is not read); per-weapon totals differ by more than 2x.
 - `[mechanic]` Lower cooldown is not always better: sync is a ratio, the purchase is permanent, and a cooldown bought now can raise the price of a sync you want later.
 - `[mechanic]` One stone pool pays for: UW unlocks, UW stats, UW+ unlocks and levels, Bot+ unlocks (1,250 each, once every bot is owned), Synchronicity, assist-module rarity and efficiency. A stone plan must say what it is not buying.
 - `[mechanic]` Stone income: tournaments (main source), daily-mission weekly track (45 per full week), milestones. v29 reduced Legend stones per rank. Income is calendar-bound, so the cost of a wrong purchase is weeks.
 - `[mechanic]` UWs fire automatically at cooldown zero. Toggling a UW off and on resets its cooldown; 40 toggles per run.
 
-## 2. The nine UWs
+## 2. The ten UWs
 
 Stat ranges are min to max from stones alone `[mechanic]`; stone totals in parentheses are the full ladder for that stat.
 
@@ -72,7 +74,14 @@ Stat ranges are min to max from stones alone `[mechanic]`; stone totals in paren
 | Smart Missiles (SM) | burst damage | Damage (29,661) | Quantity 5 to 20 (6,966) | Cooldown 180s to 20s (2,550) |
 | Poison Swamp (PS) | damage over time, stun via labs | Damage (28,716) | Duration 30s to 100s (3,500) | Cooldown 125s to 50s (2,010) |
 | Inner Land Mines (ILM) | close-range damage, stun via lab | Damage (20,817) | Quantity 3 to 6 (425) | Cooldown 200s to 50s (1,800) |
+| The Dome (v30) | blocks a share of all incoming enemy damage; no damage | Block % 25% to 80%, 35 levels (stones not read) | Amplification 1% to 20%, 19 levels (not read) | Cooldown 300s to 50s, 25 levels (not read) |
 
+- The Dome, as the v30 notes and game files give it:
+  - `[mechanic]` Tenth weapon, save slot 9, three stats and the UW+ Preservation. Block % by level is read from the game files: 25% at level 0, +3 points a level to 40% at level 5, +2 a level to 60% at level 15, +1 a level to 80% at level 35. Its other values, and every stone price, are not read: never quote a Dome level price, and tell the player to read it on the upgrade button.
+  - `[mechanic, as announced]` The base Block % is always on. Every Cooldown it gains an activation, and each activation blocks a further Amplification of the damage still getting through, so each adds a little less than the last; block is capped at 99.99%. Any hit that damages the Tower or the Wall resets the activations to none. They are kept through life-saving effects and invincibility, a Wave Skip that follows an activation gives one for each skipped wave, and toggling The Dome off resets them. A Vampire's drain neither resets them nor is reduced by The Dome; Commanders and Saboteurs deal no damage, so they do not reset them.
+  - `[mechanic, as announced]` It takes Core substats and has perks (the random-UW perk and one of its own); its labs come in a later update.
+  - What follows from that `[the coach's reasoning, untested]`: its base block works like extra damage reduction on everything, which is why it is called defensive; the stacking part pays only while the tower is not being hit, so it favours builds that kill at range or hold enemies off (strong orbs, CF, knockback, a Wall that is not being hit) and does little once a run is losing. No model in the SDK includes it: `survival_rank`, `plan_effective_path` health and the eHP calculators all ignore it, so they understate an account that owns it.
+  - `[unverified]` Where it ranks. No guide has tested it, and at 3,650 stones for an account that already owns nine it competes with UW+ and stat levels. Do not place it in an order as if that were known.
 - `[mechanic]` GT and CF deal no damage; never run them through a damage model. UW damage = UW multiplier x core module multiplier x tower damage x crit terms, so tower Damage and the Core module scale every damage UW.
 - `[mechanic]` Naming: the catalog calls GT/SL "Bonus" Multiplier and CF "Speed Reduction" Speed.
 
@@ -85,7 +94,7 @@ Decision rule: get the three economy UWs (GT, BH, DW) first, in whatever order t
 - `[older]` order (v25): GT, BH, DW, SL, CL, CF, SM, PS/ILM; CL before SL if you own Dimension Core.
 - Tournament-first order `[consensus]` (towerstats UW tier list, Nov 2026): GT, DW, BH, CF, CL, SL. It moves DW ahead of BH and brings CF and CL ahead of SL.
 - Last two `[unverified]`: towerstats puts SM before PS; tower-hub puts PS before SM. Neither matters until seven are owned.
-- `[unverified]` A tenth UW, "The Dome" (defensive), was announced on 2026-11-23 for the end-of-year update with no price or numbers. See `version.md` § upcoming before advising a large unlock.
+- The orders above were written for nine weapons. `[unverified]` The Dome (v30) has no tested place in any of them. An economy-limited account can treat it as a late pick like the other non-economy weapons `[the coach's reasoning]`; a survival-limited one should hear what it does (section 2) and that nobody has measured it. Either way the pick is permanent.
 - Disagreements `[unverified]`: second pick BH vs DW (tower-hub's tier guide ranks DW above BH for the second slot, most others BH first); SM ranked sixth by a generic 2026 blog and last by tower-hub. Poison Swamp, ILM and SM are consistently the last three for farmers.
 - Reasoning to adapt:
   - GT multiplies coins and cash for every kill in its window; nothing else does both. BH's coin lab reaches x11 on kills inside it and BH also controls enemies, which helps survival. DW's coin lab reaches x2.5 and its cell lab x3, and its health bonus helps eHP builds.
@@ -110,10 +119,10 @@ Stopping points per UW `[consensus]` (towerstats UW tier list, Nov 2026; one sit
 
 ### S3 (5–8 UWs)
 - `[consensus]` Deepen the coin engine: GT Duration and Bonus, BH Duration (toward perma BH with the perk), sync tighter ratios, DW Quantity, first Spotlight investment once T7 W80 lab is running (3 beams and angle before bonus `[older]`).
-- `[consensus]` Keep unlocking: remaining UWs are the gate to UW+ (all nine required).
+- `[consensus]` Keep unlocking: remaining UWs are the gate to UW+ (all nine before v30; whether v30 now requires The Dome too is not read, so have the player check the UW+ button before planning around it).
 - Chrono Field: cooldown and duration toward perma CF if tournaments or survival limit the account (section 6).
 
-### S4 (all nine, starting UW+)
+### S4 (all nine pre-v30 weapons, starting UW+)
 - `[consensus]` First UW+ is GT+ (Golden Combo) for a farming account; see section 9. Then finish perma BH, tight GT/BH sync, Spotlight angle/quantity, CF slow and perma CF.
 - Sample allocation `[consensus, one account]` (tower-hub Legend farmer, about 53.5K stones): GT largest, then CF, BH, DW, SL, CL; ILM token; SM and PS zero. It shows the shape (coin UWs and CF first, three damage UWs untouched), not a target.
 
@@ -217,7 +226,7 @@ Always compute: current duration (stones + lab + perk + substats) vs current coo
 
 ## 9. UW+ (Ultimate Weapon Enhancements)
 
-- `[mechanic]` One per UW, unlocked and levelled with stones, separate from the three base stats. Requires all nine UWs owned `[consensus source; consistent with SDK]`. Unlock price is positional: 500, 625, 750, 975, 1,250, 1,650, 2,200, 2,900, 3,800 (14,650 for all nine), then a level ladder per ability.
+- `[mechanic]` One per UW, unlocked and levelled with stones, separate from the three base stats. Requires every UW owned `[consensus source; consistent with SDK]`: all nine before v30; whether The Dome is now part of that gate is not read (`next_unlocks` still says nine at SDK 4.3.0). Unlock price is positional: 500, 625, 750, 975, 1,250, 1,650, 2,200, 2,900, 3,800, 4,800 (19,450 for all ten; 14,650 for the first nine), then a level ladder per ability.
 
 | Shorthand | Ability | Effect | Stones to max levels |
 |---|---|---|---|
@@ -230,20 +239,21 @@ Always compute: current duration (stones + lab + perk + substats) vs current coo
 | SM+ | Cover Fire | Fires an extra missile every N seconds (13s down to 2s) | 12,650 |
 | PS+ | Death Creep | Large multiplier on swamp damage per tick | 23,800 |
 | ILM+ | Charged Mines | Mine damage charges per second until detonation | 18,570 |
+| Dome+ (v30) | Preservation | When hit, keep some activations instead of losing all (the notes say 1 to 11; 10 levels) | not read |
 
 - `[mechanic]` Golden Combo scales with kills during the GT window (density, kill speed, GT duration), not with GT Bonus; payout lands when the window ends.
-- When to unlock `[consensus]`: only after all nine UWs, a working sync and decent GT uptime. Order for farmers: GT+ first, then CF+ for control; Legend-tournament guidance: GT+, CF+, then SL+ once Spotlight coverage is wide. towerstats and tower-hub (Nov 2026) put Chrono Loop (CF+) or Smite (CL+) first for an account whose goal is tournament rank. tower-hub logged Golden Combo at 46% of coins on one Legend account; that is one account, not a rate to promise. No fuller community ranking was found `[unverified]`.
+- When to unlock `[consensus]`: only after every UW is owned, a working sync and decent GT uptime. Order for farmers: GT+ first, then CF+ for control; Legend-tournament guidance: GT+, CF+, then SL+ once Spotlight coverage is wide. towerstats and tower-hub (Nov 2026) put Chrono Loop (CF+) or Smite (CL+) first for an account whose goal is tournament rank. tower-hub logged Golden Combo at 46% of coins on one Legend account; that is one account, not a rate to promise. No fuller community ranking was found `[unverified]`.
 - Cost discipline: the first UW+ unlock is 500 but its levels start at 300–400 each; compare each level with base-stat purchases using `uw.stoneCost`.
 
 ## 10. How labs, perks, modules and cards touch UWs
 
 - Labs `[mechanic]`: GT Bonus +3.75 and GT Duration +20s; BH Coin Bonus x11, Extra Black Hole, BH Disable Ranged Enemies, BH Damage (trap); DW Coin Bonus x2.5, DW Cells Bonus x3, DW Health; SL Coin Bonus x3 (T7 W80), Spotlight Missiles; CF Duration +30s, CF Reduction %, CF Range (the one lab that can be switched off), CF Damage Reduction; CL Shock labs, Chain Thunder, Lightning Amplifier; Missile Amplifier/Barrage; Swamp stun/radius/rend; ILM stun/radius. No lab reduces GT/BH/DW cooldown.
-- Perks `[mechanic]`: one per owned UW, quantity 1, unaffected by perk labs: GT Bonus x1.5, BH Duration +12s, +1 DW wave, CF Duration +5s, SL Damage Bonus x1.5, CL Damage x2, +4 Smart Missiles, Swamp Radius x1.5, extra set of Inner Mines. "Unlock a Random UW" grants a semi-upgraded UW for the run (its labs do not apply; substats do). Perks are per run, so a perma target that needs a perk is not perma until the perk is drawn.
+- Perks `[mechanic]`: one per owned UW, quantity 1, unaffected by perk labs: GT Bonus x1.5, BH Duration +12s, +1 DW wave, CF Duration +5s, SL Damage Bonus x1.5, CL Damage x2, +4 Smart Missiles, Swamp Radius x1.5, extra set of Inner Mines. v30 added a tenth UW perk for The Dome (perk index 29 in the export); what it does is not read, so name it only from the game. "Unlock a Random UW" grants a semi-upgraded UW for the run (its labs do not apply; substats do). Perks are per run, so a perma target that needs a perk is not perma until the perk is drawn.
 - Modules `[consensus]`, values in `meta-modules-cards.md`: Multiverse Nexus (sync), Galaxy Compressor (cooldown cuts), Dimension Core (CL shock), substats for UW duration/cooldown/quantity (quantity floors `[mechanic]`), Magnetic Hook (ILMs fire at bosses and fleets `[mechanic]`), Tactical Barrage (SM). The Core module multiplier applies to all UW damage `[mechanic]`.
 - Cards `[mechanic]`: Ultimate Crit card lets flat-damage UWs crit using the workshop Critical Factor; it does not affect %-health damage.
 - Dissonance `[mechanic]`: a UW-off Dissonant Run earns up to x5 UW damage on that tier; Saboteur fleets temporarily reduce a UW's main stat.
 
-## 11. What v27–v29 changed
+## 11. What v27–v30 changed
 
-- `[mechanic]` v27.0.6: extra UW+ levels `[unverified]` (search snippet). v28: Dissonant Runs can disable the UW tab; Bot+ unlocks cost stones; Echoing Shot affects UW projectiles. v28.3: more stone levels for Spotlight+, SM/ILM/PS Damage and Spotlight Bonus; Magnetic Hook change. v28.3.2: Kill Wall amplifier fix. v29: free presets (UWs are not part of any respec), Legend stones per rank reduced, Tactical Barrage. v29.1: full-uptime GT/CF/BH/PS fire at run start. v29.2: UW selection preview and cancel; Smite capped at 100 hits as intended.
+- `[mechanic]` v27.0.6: extra UW+ levels `[unverified]` (search snippet). v28: Dissonant Runs can disable the UW tab; Bot+ unlocks cost stones; Echoing Shot affects UW projectiles. v28.3: more stone levels for Spotlight+, SM/ILM/PS Damage and Spotlight Bonus; Magnetic Hook change. v28.3.2: Kill Wall amplifier fix. v29: free presets (UWs are not part of any respec), Legend stones per rank reduced, Tactical Barrage. v29.1: full-uptime GT/CF/BH/PS fire at run start. v29.2: UW selection preview and cancel; Smite capped at 100 hits as intended. v30: The Dome and Preservation; a tenth rung on both unlock ladders (3,650 and 4,800); the Golden Tower guarantee; Smite counted on its own row in the in-run stats; Smart Missiles no longer fire outside their cooldown at the start of a battle; Spotlight Missiles no longer miss while Chrono Field+ is active; UW upgrades count for the "Buy 1 workshop upgrade" daily mission.
 - Older guides get wrong: "never touch BH cooldown / only 1:1:1 at 200s" (integer-ratio syncs and perma BH are now standard advice), UW+ costs and level counts, the absence of Bot+ and assist modules as stone sinks, and any stone totals for SL, SM, ILM, PS written before v28.3.

@@ -1,6 +1,6 @@
 # Account assessment: from raw export to diagnosis
 
-Verified against game version: v29.2.3 — 2026-11-20, updated 2026-11-25
+Verified against game version: v30.0.0 — 2026-11-20, updated 2026-12-08 (v30 items added from the SDK's v30 facts and the patch-note preview; the rest as last checked on v29.2.3)
 
 This file is the method, not the playbook: how to turn what the readers return into (1) a stage, (2) a
 dominant bottleneck, and (3) a short ranked list of moves. The stage thresholds are `[consensus]`
@@ -29,8 +29,8 @@ Late = S4, Endgame = S5.**
 | **S1** Early | T2–T6 | 1–2 (first picks) | 2–4 slots | rares, first epic | Copper–Silver | Golden Tower / Black Hole / Death Wave not all owned |
 | **S2** Early-mid | T5–T10 | 3–4, GT+BH+DW coming together | 4–5 slots | epics, first legendary | Silver–Gold | sync not yet achieved; workshop core stats climbing |
 | **S3** Mid | T10–T13 | 5–8, GT/BH(/DW) synced | 5 slots | legendary, first mythic | Gold–Champion | workshop mostly maxed, enhancements started, masteries not yet |
-| **S4** Late | T14–T18 | all nine, first UW+ | 5 slots | mythic, first ancestral | Champion–Legend | card masteries, assist modules, fleets appear (T14+) |
-| **S5** Endgame | T19+ | all nine, several UW+ | 5 slots | ancestral with stars | Legend–Mythic | Vault well advanced, masteries deep, Bot+ |
+| **S4** Late | T14–T18 | nine or ten, first UW+ | 5 slots | mythic, first ancestral | Champion–Legend | card masteries, assist modules, fleets appear (T14+) |
+| **S5** Endgame | T19+ | all ten or nearly, several UW+ | 5 slots | ancestral with stars | Legend–Mythic | Vault well advanced, masteries deep, Bot+ |
 
 Placing an account:
 

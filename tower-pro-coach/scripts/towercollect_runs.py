@@ -16,6 +16,9 @@ reads those files and prints, per battle, the figures the game itself showed: no
                                                       # and mark battles the export's run list holds
     python3 towercollect_runs.py --export-dirs        # the export-copy folders, for snapshotsDir
 
+Battles are kept apart by game build (1301 is v29.2.3, 1320 is v30.0.0), and a Workshop survey
+(out/workshop-<time>/workshop.json), when there is one, is named with the summary.
+
 A run TowerCollect's `--mend` has corrected is read from its *.mended.jsonl files.
 
 Values that were not read are null and say why under "warnings", never guessed. Every number
@@ -102,10 +105,62 @@ def run_file(run, name):
     return mended if os.path.exists(mended) else os.path.join(run, name)
 
 
-def export_dirs(runs):
+def export_dirs(runs, surveys=()):
     """Each run's exports/ folder: the copies of tool_export.json TowerCollect kept, every few
-    minutes, which the SDK's survival fit reads as readings of the account (snapshotsDir)."""
-    return [os.path.abspath(os.path.join(run, 'exports')) for run in runs if os.path.isdir(os.path.join(run, 'exports'))]
+    minutes, which the SDK's survival fit reads as readings of the account (snapshotsDir). A
+    Workshop survey keeps a copy from before and after it too: the account outside a battle."""
+    folders = sorted(list(runs) + list(surveys), key=lambda f: os.path.basename(f.rstrip('/')).replace('workshop-', ''))
+    return [os.path.abspath(os.path.join(f, 'exports')) for f in folders if os.path.isdir(os.path.join(f, 'exports'))]
+
+
+def find_surveys(paths):
+    """Workshop survey folders (out/workshop-<time>/ holding workshop.json), oldest first by name.
+
+    `./capture --workshop-survey` reads every Workshop card and Ultimate Weapon box outside a
+    battle. A survey is not a run: it has no readings.jsonl, so find_runs never lists it."""
+    surveys = []
+    for path in paths:
+        path = os.path.expanduser(path)
+        if os.path.exists(os.path.join(path, 'workshop.json')):
+            surveys.append(path)
+            continue
+        if not os.path.isdir(path):
+            continue
+        for name in sorted(os.listdir(path)):
+            folder = os.path.join(path, name)
+            if os.path.exists(os.path.join(folder, 'workshop.json')):
+                surveys.append(folder)
+    return surveys
+
+
+def survey_note(folder):
+    """One line on a Workshop survey: when, the game build, and whether its SDK check was run."""
+    try:
+        with open(os.path.join(folder, 'workshop.json')) as handle:
+            survey = json.load(handle)
+    except (OSError, ValueError):
+        return {'folder': os.path.abspath(folder), 'error': 'workshop.json could not be read'}
+    export = survey.get('export') or {}
+    tabs = survey.get('tabs') or []
+    return {
+        'folder': os.path.abspath(folder),
+        'at': survey.get('at'),
+        'gameBuild': export.get('gameVersion'),
+        'upgradesRead': sum(len(t.get('upgrades') or []) for t in tabs),
+        'weaponsRead': sum(len(t.get('weapons') or []) for t in tabs),
+        'aborted': survey.get('aborted'),
+        'sdkCheck': os.path.exists(os.path.join(folder, 'workshop-check.jsonl')),
+    }
+
+
+def run_build(run):
+    """The game build a run was captured on (run.json's gameVersion: 1301 is v29.2.3, 1320 v30.0.0)."""
+    try:
+        with open(os.path.join(run, 'run.json')) as handle:
+            build = json.load(handle).get('gameVersion')
+    except (OSError, ValueError):
+        return None
+    return build if isinstance(build, int) else None
 
 
 def find_runs(paths):
@@ -192,6 +247,26 @@ def summarise_battle(run, battle, rows, events, sweeps):
                                 'from': 'Battle Report (includes pauses)'}
     else:
         out['realGameSpeed'] = None
+
+    # The game build, by the export the game wrote during the battle, else the run's own record.
+    builds = [e['gameVersion'] for e in events if e.get('kind') == 'gameExport' and isinstance(e.get('gameVersion'), int)]
+    out['gameBuild'] = builds[-1] if builds else run_build(run)
+
+    # In-run cash: the game's own count of cash earned this battle (TowerCollect d0889d3 and later),
+    # over the battle so far and over the stretch between the last two exports.
+    paid = [e for e in events if e.get('kind') == 'gameExport' and isinstance(e.get('cashEarned'), (int, float))
+            and isinstance(e.get('realTime'), (int, float)) and e['realTime'] > 0]
+    if paid:
+        last = paid[-1]
+        cash = {'earned': last['cashEarned'], 'wave': last.get('wave'),
+                'perMinute': round(last['cashEarned'] / (last['realTime'] / 60)), 'latestPerMinute': None}
+        if len(paid) >= 2:
+            gained, span = last['cashEarned'] - paid[-2]['cashEarned'], last['realTime'] - paid[-2]['realTime']
+            if gained >= 0 and span > 0:
+                cash['latestPerMinute'] = round(gained / (span / 60))
+        out['cash'] = cash
+    else:
+        out['cash'] = None
 
     # Wave Skip as the game counted it: the export's WavesSkipped over its wave, at the last export read.
     counted = [e for e in events if e.get('kind') == 'gameExport'
@@ -364,6 +439,8 @@ def text_line(b):
         f"enemies/wave {epw:.0f}" if epw else None,
         f"DW health {dw[-1]['text']} at W{dw[-1]['wave']}" if dw else None,
         f"wave skip {b['waveSkip']['share']:.1%}" if b.get('waveSkip') else None,
+        f"cash/min {fmt(b['cash']['latestPerMinute'] or b['cash']['perMinute'])} at W{b['cash']['wave']}" if b.get('cash') else None,
+        f"build {b['gameBuild']}" if b.get('gameBuild') else None,
     ]
     return ' | '.join(p for p in parts if p)
 
@@ -420,7 +497,10 @@ def spread(values):
 
 
 def summary(battles):
-    """Per tier and kind (farm or tournament): what the recorded battles show, as medians.
+    """Per tier, kind (farm or tournament) and game build: what the recorded battles show, as medians.
+
+    Battles on different game builds are kept apart: an update can change how runs end (v30 doubled
+    Ray's attack), so a death wave from before it is not evidence about runs after it.
 
     Death waves count only battles an enemy ended; battles the player ended and battles whose end
     was not seen are counted apart and never used as a death wave. Income counts only battles with
@@ -428,9 +508,9 @@ def summary(battles):
     """
     groups = {}
     for b in battles:
-        groups.setdefault((b.get('tier'), bool(b.get('tournament'))), []).append(b)
+        groups.setdefault((b.get('tier'), bool(b.get('tournament')), b.get('gameBuild')), []).append(b)
     out = []
-    for (tier, tournament), rows in sorted(groups.items(), key=lambda item: (item[0][0] is None, item[0][0] or 0, item[0][1])):
+    for (tier, tournament, build), rows in sorted(groups.items(), key=lambda item: (item[0][0] is None, item[0][0] or 0, item[0][1], item[0][2] or 0)):
         died = [b for b in rows if b.get('end') and not b['end'].get('playerEnded') and b['end'].get('wave') is not None]
         ended = [b for b in rows if b.get('end') and b['end'].get('playerEnded')]
         reports = [b['report'] for b in rows if b.get('report') and b['report'].get('source') == 'roundStats']
@@ -439,6 +519,7 @@ def summary(battles):
         group = {
             'tier': tier,
             'kind': 'tournament' if tournament else 'farm',
+            'gameBuild': build,
             'battles': len(rows),
             'killedByEnemy': len(died),
             'endedByPlayer': len(ended),
@@ -452,6 +533,7 @@ def summary(battles):
             'realGameSpeed': spread(speeds),
             'waveSkipShare': spread([(b.get('waveSkip') or {}).get('share') for b in rows]),
             'enemiesPerWave': spread([(b.get('enemiesPerWave') or {}).get('median') for b in rows]),
+            'cashPerMinute': spread([(b.get('cash') or {}).get('perMinute') for b in rows]),
             'firstBattle': rows[0]['run'], 'lastBattle': rows[-1]['run'],
         }
         if any('inExport' in b for b in rows):
@@ -480,13 +562,14 @@ def summary_line(g):
             return f"{s['median']:.1%} ({s['p25']:.1%}-{s['p75']:.1%})"
         return f"{fmt(s['median'])} ({fmt(s['p25'])}-{fmt(s['p75'])}, n={s['n']})"
     parts = [
-        f"T{g['tier']} {g['kind']}: {g['battles']} battles",
+        f"T{g['tier']} {g['kind']}" + (f" build {g['gameBuild']}" if g.get('gameBuild') else '') + f": {g['battles']} battles",
         f"{g['killedByEnemy']} killed, {g['endedByPlayer']} ended by player, {g['endNotSeen']} end not seen",
         f"death wave {band('deathWave')}" if g.get('deathWave') else 'no death wave seen',
         f"coins/h {band('coinsPerHour')}" if g.get('coinsPerHour') else None,
         f"cells/h {band('cellsPerHour')}" if g.get('cellsPerHour') else None,
         f"real speed x{g['realGameSpeed']['median']:.2f}" if g.get('realGameSpeed') else None,
         f"wave skip {band('waveSkipShare', pct=True)}" if g.get('waveSkipShare') else None,
+        f"cash/min {band('cashPerMinute')}" if g.get('cashPerMinute') else None,
         f"{g['alsoInExport']} also in the export" if 'alsoInExport' in g else None,
     ]
     return ' | '.join(p for p in parts if p)
@@ -511,11 +594,12 @@ def main(argv):
     if not paths:
         paths = [p for p in CANDIDATE_ROOTS if os.path.isdir(os.path.expanduser(p))]
     runs = find_runs(paths)
-    if not runs:
+    surveys = find_surveys(paths)
+    if not runs and not (surveys and args.export_dirs):
         print(json.dumps({'error': 'no TowerCollect runs found', 'looked in': paths or CANDIDATE_ROOTS}))
         return 1
     if args.export_dirs:
-        print(json.dumps({'exportDirs': export_dirs(runs)}, indent=1))
+        print(json.dumps({'exportDirs': export_dirs(runs, surveys)}, indent=1))
         return 0
     parts = [part for run in runs for part in run_parts(run)]
     battles = [summarise(group) for group in join_battles(parts)]
@@ -526,6 +610,12 @@ def main(argv):
     if args.latest:
         battles = battles[-args.latest:]
     notes = []
+    survey = survey_note(surveys[-1]) if surveys else None
+    builds = sorted({b['gameBuild'] for b in battles if b.get('gameBuild')})
+    if len(builds) > 1:
+        notes.append(f"battles on game builds {', '.join(map(str, builds))}: kept apart, because an update can change how runs end")
+    if survey:
+        notes.append('Workshop survey ' + ', '.join(f'{k} {v}' for k, v in survey.items() if v not in (None, False)))
     if args.snapshot:
         export_runs, said = snapshot_runs(args.snapshot)
         if export_runs is None:
@@ -536,7 +626,8 @@ def main(argv):
     if args.summary:
         groups = summary(battles)
         if args.json:
-            print(json.dumps({'runs': len(runs), 'battles': len(battles), 'notes': notes, 'groups': groups}, indent=1, ensure_ascii=False))
+            print(json.dumps({'runs': len(runs), 'battles': len(battles), 'notes': notes, 'workshopSurvey': survey,
+                              'groups': groups}, indent=1, ensure_ascii=False))
         else:
             for note in notes:
                 print(f'# {note}')
@@ -544,7 +635,7 @@ def main(argv):
                 print(summary_line(g))
         return 0
     if args.json:
-        print(json.dumps({'runs': len(runs), 'notes': notes, 'battles': battles}, indent=1, ensure_ascii=False))
+        print(json.dumps({'runs': len(runs), 'notes': notes, 'workshopSurvey': survey, 'battles': battles}, indent=1, ensure_ascii=False))
     else:
         for note in notes:
             print(f'# {note}')

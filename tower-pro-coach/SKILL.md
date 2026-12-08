@@ -2,7 +2,7 @@
 name: tower-pro-coach
 description: Coaches a player's account in The Tower – Idle Tower Defense from their own game export. Use when the user asks to be coached in The Tower, shares or mentions a tool_export.json or game export, asks "review my account", "what should I do next", where to spend stones, gems, coins, medals, keys or cells, which UW, lab, card, module, bot or relic to get next, how to farm more coins or cells, push tiers, climb tournament leagues or use the current event, or asks any progression question in the game's own terms (GT, BH, DW, perma, sync, devo, eHP, Legends, dissonance) even if the game is not named. Reads the export through the BeardedUnicorn/TheTowerSDK MCP server, covers the whole account (workshop, labs, cards, modules, ultimate weapons, bots, guardian, vault, relics, events, currencies, tournaments, last 30 runs), prices every recommendation with the SDK's calculators, ranks the highest-value next steps, flags permanent choices and tracks progress between sessions.
 license: MIT
-compatibility: Requires the BeardedUnicorn/TheTowerSDK MCP server, 4.0.0 or later (checked against 4.0.0 and 4.0.1; older builds still answer, with the gaps references/older-servers.md lists). Node 22+ for the optional snapshot script, Python 3 for the snapshot diff, the advice log and the optional TowerCollect run summary.
+compatibility: Requires the BeardedUnicorn/TheTowerSDK MCP server, 4.0.0 or later, 4.3.0 for a game v30 export (checked against 4.0.0 to 4.3.0; older builds still answer, with the gaps references/older-servers.md lists). Node 22+ for the optional snapshot script, Python 3 for the snapshot diff, the advice log and the optional TowerCollect run summary.
 ---
 
 # Tower Pro Coach
@@ -43,7 +43,9 @@ In that reply:
 `plan_spending` missing, `calc_list {filter: "deathWaveHealth"}` matching nothing): coach with what is
 there, say once which figures it gets wrong and that updating fixes them, and use the workarounds in
 `references/older-servers.md`, which lists every older build's tells and gaps. In short: before 4.0.0
-eHP and kill counts run too high; before 3.0.0 there is no spending plan. A server that answers without
+eHP and kill counts run too high; before 3.0.0 there is no spending plan. A server from 4.0.0 to 4.2.0
+is fine for a v29 export but predates game v30: on a v30 export it warns that the build is newer, and
+misses the tenth weapon's unlock price and the perk presets (same file, "Older than 4.3.0"). A server that answers without
 prices was updated but not rebuilt or restarted (same file, "Stale build").
 
 Tool arguments are checked strictly: a misspelt or misplaced argument is refused, not ignored. The export
@@ -85,7 +87,7 @@ answering "which UW next?" without noticing the player has 4,000 unspent stones,
 farm run that dies to the same enemy every time. If a reader fails or returns nothing, note it as a gap in
 the report instead of silently skipping it.
 
-Batch independent tool calls in parallel where your environment allows — a full read is roughly 38
+Batch independent tool calls in parallel where your environment allows — a full read is roughly 39
 readers. Leave out `readProfileFromSaveRoot`: it returns the player's user name and nothing a coach needs.
 Leave out the four `read…SeriesFromSaveRoot` readers too: they repeat the runs, tournaments and tier
 records as chart points (`save_series` serves them when a trend is wanted). `references/data-access.md`
@@ -126,7 +128,7 @@ export and not from a comparison.
 Snapshots live in `~/.tower-coach/snapshots/<playerKey>/`, next to an `advice-log.md` of what you
 recommended in earlier sessions. The script prints the key (`snapshot ok: player <playerKey>`) and the
 file it wrote; that player folder, not its parent, is what `plan_spending` and `survival_rank` take as
-`snapshotsDir`. The same line ends with the SDK version it loaded (`SDK 4.0.1`): note it for Step 7.
+`snapshotsDir`. The same line ends with the SDK version it loaded (`SDK 4.3.0`): note it for Step 7.
 If a previous snapshot exists, the diff tells you what the player actually
 did since last time — open with that ("since the 12th you finished three labs and took GT cooldown down
 two levels") and check your earlier advice against it: what they followed, what they skipped, and whether
@@ -213,16 +215,16 @@ Then put numbers on the candidates:
   attack levels. A fit is only as good as the readings that bracket each run: a player who buys workshop
   levels between runs needs a reading just before and just after each one, which the snapshot folder
   alone rarely has (one account: 2 of 6 deaths fitted, 11.5% miss). When TowerCollect is present, pass
-  its export copies too: from SDK 4.2.0 `snapshotsDir` takes a list, so give
+  its export copies too: `snapshotsDir` takes a list (SDK 4.2.0), so give
   `[<player folder>, ...exportDirs]` from `towercollect_runs.py --export-dirs`, with `fitRuns: 12` (the
   same account: 6 of 6 deaths, 7.6-8.8% miss, no bias). Do the same for `plan_spending`, whose workshop
-  rows come from the same fit. Older servers take one folder only: say how many runs the fit used and
-  that it may be few. A run the player ended (TowerCollect saw no killer) showing up in `fit.perRun` or
-  `fit.skipped` means the server predates 4.0.1: say so and that the SDK MCP server needs updating. On SDK 4.0.0 its fit counts runs the player ended (`killedBy` 99) as deaths, which
-  badly misfits it (47% leave-one-out error on one account, 5.6% without them): there, if the runs
-  include player-ended ones, say its wave gains are unreliable. 4.0.1 leaves those runs out
-  (`references/sdk-accuracy.md`). Where the player has recorded death waves, quote those as how far
-  runs get, not `survival.simulateRun`, which fell far short of real Tier 7 runs.
+  rows come from the same fit. Say how many runs the fit used. If the latest run was a push on a tier
+  the account does not farm, pass `tier` with the farming tier, or the call finds nothing to fit. It fits runs from before and after a
+  game update together and knows nothing of The Dome, so on an account that has just moved to v30, or
+  owns The Dome, say its wave gains are provisional (`references/sdk-accuracy.md`). Where the player
+  has recorded death waves, quote those as how far runs get, not `survival.simulateRun`, which fell far
+  short of real Tier 7 runs. Servers older than 4.2.0 take one folder, and older than 4.0.1 misfit runs
+  the player ended: `references/older-servers.md`.
   From SDK 4.0.0 it grows the Death Wave health bonus through the run on Tier 7, the only farming
   tier whose rate per tagged kill was measured, when the account has the Death Wave Health lab and runs
   that record tagged kills; anywhere else its `warnings` say the bonus was left out, which understates
@@ -253,7 +255,13 @@ Then put numbers on the candidates:
   levels bought after them cost more; a target counted in levels gained this run costs at most the
   total, because free upgrades may land some of it. Quote the answer as cash and never set it beside a
   coin price. It is the game's base cash price: the Workshop discount labs do not apply, and whether
-  anything else lowers a cash price is not verified, so say "about" when it matters.
+  anything else lowers a cash price is not verified, so say "about" when it matters. With recorded
+  battles, the run's own cash per minute turns that price into minutes of the run, and an in-run buying
+  order is best given as small rungs across stats: `references/towercollect.md` § 7.
+- **A stat's value in battle** ("what is my damage in a run") is not the Workshop row. Use a recorded
+  battle's `towerStats` if there is one; otherwise `calc_run workshop.inRunCardValue` (SDK 4.1.0), which
+  gives what the in-run upgrade card shows before perks and names in `unread` the stats it has not
+  settled (`references/data-access.md` § 3 says how to build its input).
 - **Game tables** answer the rest without guessing — stones per league and rank
   (`TOURNAMENT_REWARD_ROWS`), what an event's relics do (`EVENT_RELIC_SETS`), Vault key prices
   (`vault.v29.*` calculators, which take the save's own vault levels; the `vault.*` handles without
@@ -296,16 +304,18 @@ cannot be undone or refunded — players asking a quick question are the ones ab
 
 The export carries a build number rather than a version string (`readExportInfoFromSaveRoot` →
 `versionNumber`; the snapshot's `meta.gameVersion` translates it when the SDK knows the build). Compare it
-with the pin in `references/version.md`. If the player's game is newer,
+with the pin in `references/version.md` (v30.0.0, build 1320). If the player's game is newer,
 follow the freshness protocol there (`patch_notes` first, then the official blog/wiki/subreddit via web
-search if you have it) and adjust before advising. If you can't check, tell the player which version your
+search if you have it) and adjust before advising. If it is older, the player has not updated: leave
+out what their version does not have (on v29: The Dome, perk presets, a tournament beside a paused run)
+and tell them tournaments need the current version. If you can't check, tell the player which version your
 knowledge is verified against so they can discount accordingly.
 
 Check the SDK too. Compare the version the snapshot printed (or the tells in
 `references/sdk-accuracy.md` § 1) with the SDK pin in `references/version.md`. If the server is newer,
 call `oracle_traps` for each area `sdk-accuracy.md` § 2 lists before you repeat its caveat, and drop a
-caveat the newer SDK no longer needs: the SDK's card values and game speed are being fixed from recorded
-battles, and a player should not be told a fixed model is wrong. If it is older, say which figures it
+caveat the newer SDK no longer needs: its models are being corrected from recorded battles, release by
+release, and a player should not be told a fixed model is wrong. If it is older, say which figures it
 gets wrong (Step 0).
 
 ## Step 8 — The coaching report

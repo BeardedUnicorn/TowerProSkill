@@ -1,6 +1,6 @@
 # Older and stale SDK servers
 
-Read this only when the server is older than 4.0.0, or answers like a stale build. On 4.0.0 and later
+Read this only when the server is older than 4.3.0, or answers like a stale build. On 4.3.0 and later
 nothing here applies. What newer SDKs fix is in `references/sdk-accuracy.md`.
 
 **Version checks.** `next_unlocks` and `coin_bonus` exist from SDK 1.5.0. If they are missing, the server
@@ -12,10 +12,16 @@ ask for a rebuild; until then treat those prices as unavailable, not as "nothing
 The same happens on every release: a 1.7.2 checkout that was pulled but not rebuilt still reads a v29.2.3
 export (build 1301) as `checked: false`, "Game build 1301 is newer than 1296". Rebuilding fixes it; the
 server process must also be restarted, because a running server keeps the old `dist/` loaded.
+The snapshot script shows the same fault in a checkout: it prints the version from `package.json`, so
+`SDK 4.3.0` beside a bare `build 1320` (no `v30.0.0`) and 47 readers means the checkout was pulled to
+4.3.0 but its `dist/` was built before it. The MCP server may be a different install (the `.mcpb`
+extension) and be current while the checkout is stale: say which one is behind.
 **Which version is running:** from 2.1.0 the server writes one line to its log (stderr) at start:
 `[thetowersdk] <version>: <n> tools, <n> prompts, export <path> | no export found, notes in <dir>`. A
 player who can open the MCP log can read the version and whether the export was found from it. Without the
-log, tell versions apart by what answers: `calc_list {filter: "deathWaveHealth"}` matches three calculators
+log, tell versions apart by what answers: `list_exports {entry: "save", filter: "PerkPresets"}` matches
+`readPerkPresetsFromSaveRoot` from 4.3.0, a list is accepted as `snapshotsDir` from 4.2.0,
+`calc_list {filter: "inRunCardValue"}` matches one calculator from 4.1.0, `calc_list {filter: "deathWaveHealth"}` matches three calculators
 from 4.0.0, `calc_run mechanics.enemyBalanceSpawnMultiplier {args: {gameLevel: 7}}` gives 1.612 from 4.0.0
 (1.9 before), `list_exports {entry: "save", filter: "PerksPicked"}` matches
 `readPerksPickedFromSaveRoot` from 3.9.0, `calc_describe workshop.cashCostBetween` says "levels gained this
@@ -23,6 +29,20 @@ run" from 3.7.1, `calc_list {filter: "cashCostBetween"}` matches one
 calculator from 3.1.0, `plan_spending` and `survival_rank` exist from 3.0.0,
 `calc_list {filter: "vault.v29"}` matches four calculators from 2.1.0, and `chart_series` /
 `save_series` exist from 2.0.0.
+**Older than 4.3.0:** a game v30 export (build 1320, data version 37) reads `checked: false`, "Game build
+1320 is newer than 1301". The readers still answer, but The Dome's slot draws a slot-count warning, the
+perk presets and the second and third first-perk slots are not read, the unlock ladders stop at nine
+(9,705 and 14,650; the tenth rungs are 3,650 and 4,800), and `patch_notes` ends at v29.2.3. Coach from it,
+say once that the server predates the player's game version and what that leaves out, and quote the tenth
+rung from `references/version.md`.
+**Older than 4.2.0:** `snapshotsDir` takes one folder only and the survival fit sees its 60 newest files,
+so a fit often brackets few runs: say how many (`fit.runsUsed`) and that it may be few.
+**Older than 4.1.0:** no `workshop.inRunCardValue`; a stat's in-battle value is the Workshop value before
+the Damage and Cash cards and the armor substats (`references/sdk-accuracy.md` § 2).
+**Older than 4.0.1:** `survival_rank` fits runs the player ended (`killedBy` 99) as deaths, which badly
+misfits it (47% leave-one-out error on one account, 5.6% without them): if the runs include player-ended
+ones, say its wave gains are unreliable. A run the player ended showing up in `fit.perRun` or
+`fit.skipped` is the tell.
 **Older than 4.0.0:** eHP (`epaths.effectiveHealth`, `mechanics.effectiveHealth`, `plan_effective_path`
 `health`) takes the Death Wave health bonus at the lab's cap, x(5 + 0.25 × level), from the first wave, and
 the health paths offer the Death Wave Health lab; `survival_rank` leaves the bonus out everywhere; Enemy

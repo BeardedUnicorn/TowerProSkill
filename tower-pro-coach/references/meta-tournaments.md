@@ -1,6 +1,6 @@
 # Tournaments: leagues, rewards, builds and v29 changes
 
-Verified against game version: v29.2.3 — 2026-11-20, updated 2026-11-25
+Verified against game version: v30.0.0 — 2026-11-20, updated 2026-12-08 (v30 items added from the SDK's v30 facts and the patch-note preview; the rest as last checked on v29.2.3)
 
 Main sources
 - SDK: `compartments/meta-game.ts`, `survival.ts`; `src/data/tournaments/data.ts` (leagues, rewards, heat profiles); `facts/v29.2.0/tournament-prizes.json`, `facts/v29.2.1/tier-battle-conditions.json`.
@@ -38,7 +38,7 @@ Stages: New · Early · Mid · Late · Endgame.
 `[mechanic]`
 - Unlock: Tier 1 Wave 60 milestone. Start Wednesday and Saturday 00:00 UTC. Brackets of 30 players.
 - One free ticket per tournament; further tickets by watching an ad or with gems (10 for the first bought, +10 each after).
-- A tournament **cannot be joined during an active run** at the pin. (v30 is planned to allow pausing a tier run; see `version.md`.) Plan farm runs to end before you want to enter.
+- Since v30 a tournament **can be entered while a run is in progress**: one Tier or Dissonant run is paused and resumes afterwards. With Global Presets unlocked the tournament uses the assigned Tournament preset; without them it uses the loadout the paused run has, and changing it means ending that run. So an account without Global Presets (T11 W60) still has to end its farm run to play a proper tournament build, and the lab is worth more than before. `[mechanic, as announced]` Before v30 a tournament could not be joined during a run. The paused run earns nothing while it waits `[the coach's reasoning]`: count the tournament's real time as farm time lost, not as free.
 - Ties: everyone tied receives the reward of the lowest rank in the tied group.
 - Top 4 promote. From Platinum up, ranks 25–30 demote. Copper and Silver cannot be re-entered once left; Gold can (Platinum's bottom six drop into it).
 - Tournaments are version-locked after each update; an outdated client cannot enter.
@@ -78,8 +78,8 @@ Stones (and keys) by rank `[mechanic]`
 ## 4. Stones: why tournaments drive progression
 
 `[mechanic]`
-- UW unlocks cost 5 / 50 / 150 / 300 / 800 / 1,250 / 1,750 / 2,400 / 3,000 stones in the order bought (9,705 for all nine). UW stat levels, cooldowns included, cost stones and are permanent.
-- Later stone sinks: UW+ unlocks (500 rising to 3,800; 14,650 for nine), card masteries (500–1,250 each; 28,500 total), assist modules (1,000 per slot to open; about 20,700 per slot type to finish), Bot+ (1,250 each), Synchronicity (1,500 per step).
+- UW unlocks cost 5 / 50 / 150 / 300 / 800 / 1,250 / 1,750 / 2,400 / 3,000 stones in the order bought (13,355 for all ten with v30's tenth rung at 3,650; 9,705 for the first nine). UW stat levels, cooldowns included, cost stones and are permanent.
+- Later stone sinks: UW+ unlocks (500 rising to 4,800; 19,450 for ten, 14,650 for the first nine), card masteries (500–1,250 each; 28,500 total), assist modules (1,000 per slot to open; about 20,700 per slot type to finish), Bot+ (1,250 each), Synchronicity (1,500 per step).
 - Other stone income is small: 45 a week from the daily-mission weekly track, event-shop packs for medals, milestones.
 - So stone income ≈ league × rank × 2 per week. Moving from Gold mid-table (≈25) to Platinum mid-table (≈55) more than doubles it.
 
@@ -162,7 +162,8 @@ Long-term counters: the per-condition reduction labs and Battle Condition Reduct
 - **Viking Funeral** (Berserker mastery) triggers on every death save.
 - **Energy Shield and Wall take at least two waves to recharge** in tournaments.
 - **Decay conditions** removed from Legend and Mythic (29.0.2).
-- **Presets**: Global Presets can bind a tournament loadout (cards, workshop, bots, modules, guardian).
+- **Presets**: Global Presets can bind a tournament loadout (cards, workshop, bots, modules, guardian, and since v30 perks).
+- **v30** `[mechanic, as announced]`: entering a tournament beside a paused run (above); Heat's level is calculated after Intro Sprint or Wave Skip, so each Heat step comes one wave earlier during Intro Sprint (the notes say total difficulty is unchanged and it applies to everyone); a fleet enemy's mass stops growing at 10x its starting mass; Enemy Attack Speed slow holds an Overcharge only until its first shot, after which it clears all attack-speed reduction and is immune to slows, so slow-based fleet handling buys one delayed shot per Overcharge, not a stall; damage cap sliders are locked during Intro Sprint; The Dome, a defensive tenth UW whose block stacks reset on any hit (`meta-ultimate-weapons.md` § 2), untested in tournaments.
 - **Full-uptime UWs fire at run start** (29.1).
 - **29.2**: Defense % perk no longer offered at 98%; Scatter splits are tankier; CL+ Smite capped at 100; a practice pseudo-tournament for new players.
 - Ban waves and anti-cheat work in 29.1 changed some leaderboards.

@@ -1,6 +1,6 @@
 # Bots, medals, Guardian, Vault, relics, themes, guild and daily missions
 
-Verified against game version: v29.2.3 — 2026-11-20, updated 2026-11-25
+Verified against game version: v30.0.0 — 2026-11-20, updated 2026-12-08 (v30 items added from the SDK's v30 facts and the patch-note preview; the rest as last checked on v29.2.3)
 
 Main sources
 - SDK: `compartments/bots.ts`, `guardian.ts`, `guild.ts`, `vault.ts`, `themes.ts`, `daily-missions.ts`, `progression.ts` (relics), `meta-game.ts` (events), `footguns.ts`; `facts/v29.2.1/vault-upgrades.json`; `src/data/bots`, `guild`, `themes`.
@@ -197,7 +197,7 @@ Which first `[consensus, thin]`: Bonus Cells for lab speed if cells are the bott
 - One optional free respec exists per account (v29.0.2).
 
 **Harmony (quality of life)** — category unlock in brackets `[mechanic]`
-- Gameplay [0]: Auto Restart Run 20 · Ad Gem Stack 10/20/40/60 · Damage Cap Slider 25 · +3 Global Presets 20.
+- Gameplay [0]: Auto Restart Run 20 · Ad Gem Stack 10/20/40/60 · Damage Cap Slider 25 · +3 Global Presets 20 · +3 Perk Presets 20 (v30; one level, needs the Presets lab's level 6 first).
 - Cards [5]: Additional Card Slot ×6 at 5/10/20/40/60/80 · Charge Berserker 5 · Demon Mode Automation 10, Smart 25 · Nuke Automation 10, Smart 25 · Death Ray Toggle 15 · Spawn Accelerator Toggle 20 (needs WA mastery) · Elite Balance Toggle 20 (needs EB mastery) · Life Saving Ordering 50 · Energy Shield Restriction 50.
 - Ultimate Weapons [5]: Missile Barrage Automation 10, Smart 25 · Black Hole Size Slider 25 · Swamp Range Slider 25.
 - Modules [5]: Auto Shatter Rare 5 · Daily Mission Shard Type 10 · Free Mission Reroll 15 · Module Reroll Discount ×8 (5 → 40 keys, 2.5% each) · +3 Module Presets 20.

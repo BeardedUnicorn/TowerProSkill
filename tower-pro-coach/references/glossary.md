@@ -1,6 +1,6 @@
 # Glossary: community shorthand and jargon
 
-Verified against game version: v29.2.3 — 2026-11-20, updated 2026-11-25
+Verified against game version: v30.0.0 — 2026-11-20, updated 2026-12-08 (v30 items added from the SDK's v30 facts and the patch-note preview; the rest as last checked on v29.2.3)
 
 Main sources
 - SDK compartments `jargon.ts`, `naming.ts`, `build-targets.ts`, `masteries.ts`, `uw-plus.ts`; `src/data/glossary`; module templates (initials).
@@ -83,7 +83,7 @@ Players build targets by gluing tokens together. An unseen combination still par
 
 | Short | Name | UW+ name (`X+`) |
 |---|---|---|
-| UW | Ultimate Weapon (nine exist) | UW+ = the enhancement, unlocked per weapon with stones |
+| UW | Ultimate Weapon (ten exist since v30) | UW+ = the enhancement, unlocked per weapon with stones |
 | GT | Golden Tower | Golden Combo |
 | BH | Black Hole | Consume |
 | DW | Death Wave | Kill Wall |
@@ -167,7 +167,7 @@ Card levels are `1★`–`7★`; "maxed" means 7★.
 Perks
 - `PWR` – Perk Wave Requirement (the perk that shortens the waves between perks).
 - `TO` – trade-off perk (a bonus with a penalty). `CTO` – the coins trade-off `[unverified expansion, confirm]`. `RTO` – see ambiguous table.
-- `FPC` – First Perk Choice (lab that fixes the first perk offered).
+- `FPC` – First Perk Choice (lab that fixes the first perk offered; since v30 up to the first three).
 - `ban` (perks) – Ban Perks lab; removes a perk from the pool.
 - `auto-pick` – automatic perk selection by priority list.
 
@@ -217,7 +217,7 @@ Perks
 - `wall` – the Wall defensive structure (Fortress card, wall health/rebuild, wall thorns); "wall build" relies on it. "Thorbs" = wall thorns + boss orbs.
 - `orbless` – a build that does not use orbs; kills happen in the Spotlight beam while GT and BH overlap.
 - `SMax devo` / `SMAX` – a devo farm whose kills come from Smart Missiles (Missile Amplifier lab).
-- `The Dome` – a tenth, defensive Ultimate Weapon announced 2026-11-23 for the end-of-year update. Not in the game at v29.2.3.
+- `The Dome` – the tenth Ultimate Weapon, added in v30: blocks a share of incoming damage and stacks further block while the tower is not hit. `Preservation` – its UW+ (keeps some stacks when hit). No community shorthand has settled yet; if a player writes "Dome+" they mean Preservation.
 - `Total Coin Bonus` – the Battle tab's product of the account's coin multipliers, tier bonus included; the `coin_bonus` tool lists its rows.
 - `perma BH` / `pBH` – Black Hole always up. `pBHGT`, `pCF` likewise.
 - `farm` / `farming` – repeatable runs for coins and cells. `push` / `milestone run` – a run for maximum wave. `tourney` – tournament.

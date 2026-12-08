@@ -1,6 +1,6 @@
 # Footguns: irreversible decisions and classic traps
 
-Verified against game version: v29.2.3 — 2026-11-20, updated 2026-11-25
+Verified against game version: v30.0.0 — 2026-11-20, updated 2026-12-08 (v30 items added from the SDK's v30 facts and the patch-note preview; the rest as last checked on v29.2.3)
 
 Main sources
 - SDK: `compartments/footguns.ts` (permanence rules kept apart from opinion), `modules.ts`, `bots.ts`, `vault.ts`, `guardian.ts`, `masteries.ts`; `facts/v29.2.1/vault-upgrades.json`.
@@ -34,7 +34,7 @@ Before recommending any upgrade to a real account, call the MCP `oracle_footguns
 
 ### A1. Ultimate weapon picks are permanent `[mechanic]`
 - What: each UW unlock is final. The price depends on how many are already owned: 5, 50, 150, 300, 800, 1,250, 1,750, 2,400, 3,000 stones.
-- Why it hurts: a weak early pick is paid for by a later, much more expensive unlock. It self-corrects only by owning all nine (9,705 stones).
+- Why it hurts: a weak early pick is paid for by a later, much more expensive unlock. It self-corrects only by owning every weapon (ten since v30: 13,355 stones; the first nine were 9,705). v30 guarantees Golden Tower in the choices until it has been offered once `[mechanic, as announced]`, which removes the worst case of this for new accounts; passing on it ends the guarantee.
 - v29.2 added a preview and a cancel option to the selection flow, so a mis-tap is less likely. The pick itself is still final.
 - Wording: "This choice cannot be changed, and your next unlock will cost N stones. Let's check what each option does for your build before you confirm."
 
@@ -164,9 +164,9 @@ Match tone to permanence.
 - **Opinion trap (List B)** — attribute it and give the reason:
   "Most experienced players avoid this because [reason]. It is a judgement, not a rule; in your case [what the numbers say]."
 - **Already done** — no blame, state the way out:
-  "That is locked in. It is recoverable: [GT catching up / the Vault slider / owning all nine UWs]. Here is the cheapest route."
+  "That is locked in. It is recoverable: [GT catching up / the Vault slider / owning every UW]. Here is the cheapest route."
 - **Uncertain or newer than the pin** — say so:
-  "My notes are from v29.2.3 and I could not confirm this for your version. Please check the in-game description before spending."
+  "My notes are from v30.0 and I could not confirm this for your version. Please check the in-game description before spending."
 
 Do not stack warnings. One footgun per recommendation, the one that applies. Never invent a number in a warning; compute it (`calc_run`) or leave it out.
 
@@ -176,4 +176,4 @@ Do not stack warnings. One footgun per recommendation, the one that applies. Nev
 2. Does it change any cooldown (UW stat, core substat, bot, Summon chip)? → compute the resulting pair with `uw.statValue` and state the sync before and after.
 3. Is the source respeccable (section 3)? → say so; a respeccable choice needs no warning.
 4. Is the claim opinion (List B)? → attribute it and explain why.
-5. Is the export newer than v29.2.3? → follow `version.md` before asserting permanence rules that a patch may have changed.
+5. Is the export newer than v30.0 (build 1320)? → follow `version.md` before asserting permanence rules that a patch may have changed.
