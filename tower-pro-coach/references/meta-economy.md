@@ -1,6 +1,6 @@
 # Meta: Economy (coins, cells, gems, perks, Dissonance, farming builds)
 
-Verified against game version: v29.2.3 — 2026-11-20, updated 2026-12-04
+Verified against game version: v30.0.0 — 2026-11-20, updated 2026-12-08 (v30 items added from the SDK's v30 facts and the patch-note preview; the rest as last checked on v29.2.3)
 
 Main sources
 - SDK knowledge base (`TheTowerSDK/src/knowledge/compartments`: economy, perks, dissonance, daily-missions, meta-game, labs, themes; `src/data` tables; official patch-note archive to 2026-11-19). Source of every `[mechanic]`.
@@ -149,11 +149,13 @@ Mechanics `[mechanic]`
 - Waves between perks = trunc((base - Waves Required lab) x (1 - PWR)); base 200, rising to 250/300/350 after 20/30/40 perks. PWR is -20% each (the wiki table's -25% is contradicted by its own example). Read on screen at v29.2.3 (SDK 3.9.0, 2026-12-04): with Waves Required lab 8 the first perk came at wave 192, three PWR picks at a 9% Standard Perks Bonus showed -65.40% (20 x 3 x 1.09), and the 250 base applied after the 20th perk.
 - A PWR pick reaches back: perk k falls due at k x the current interval, so a pick that shortens the interval brings due every threshold the run has already passed, all on one wave (12 perks at wave 1350 in that run). The tool export lists such a wave once per perk (`readPerksPickedFromSaveRoot`).
 - Standard Perk Bonus lab (25 lv) scales standard perks; Improve Trade-off lab (10 lv) raises trade-off benefits only, never the penalty. Bounce Shot, Orbs and every UW perk ignore both labs. The bonus multiplies the whole stacked result: five All Coin Bonuses at 9% are (1 + 0.15 x 5) x 1.09 = x1.9075, which the Perks panel shows rounded to two decimals as x1.91 (checked on screen, SDK 3.9.0).
-- Perk labs: First Perk Choice (T2 W250), Improve Trade-off (T2 W400), Auto Pick (T4 W50), Perk Option Quantity (T4 W80, 2 lv), Ban Perks (T5 W40, 8 lv), Auto Pick Ranking (T6 W10).
+- Perk labs: First Perk Choice (T2 W250; three levels since v30, one guaranteed perk for each of the first three perk choices, and a perk that can be taken more than once may fill several of them), Improve Trade-off (T2 W400), Auto Pick (T4 W50), Perk Option Quantity (T4 W80, 2 lv), Ban Perks (T5 W40; 9 lv since v30, was 8), Auto Pick Ranking (T6 W10). The cost and time of the levels v30 added are not read: quote them from the Labs screen. `[mechanic, as announced]`
+- Perk Presets (v30) `[mechanic]`: Presets lab level 6 (350T coins, as announced) gives two, the Vault three more (Harmony › Gameplay, 20 keys). A preset holds First Perk Choice, Auto Pick Ranking and Ban Perks, so a farm run and a tournament or push run can each keep their own bans and first perks; the perk labs' levels apply in all of them. Perk presets are locked while a battle is active. The export lists all five whether or not they are unlocked (`readPerkPresetsFromSaveRoot`), so do not read five rows as five owned.
+- The Dome (v30) brought a tenth UW perk (index 29 in the export); what it does is not read.
 - Perks are disabled in tournaments `[consensus source, towerstats]`. One build-1301 export of a Gold tournament run at wave 755 held no perk picks (`readPerksPickedFromSaveRoot` `count: 0`, 2026-12-05), which agrees. v29.2 stops offering Defense % once 98% is reached.
 
 Farming picks `[consensus]`
-1. Perk Wave Requirement every time (set First Perk Choice to it).
+1. Perk Wave Requirement every time (set First Perk Choice to it; with the lab's v30 levels, PWR can take up to all three first slots, since it can be picked three times `[the coach's reading of the v30 note, untested]`).
 2. Game Speed; Free Upgrade Chance (unless a devo build keeps stats at 0, then ban it).
 3. All Coin Bonuses; GT Bonus x1.5; Black Hole Duration +12s (this perk is what completes perma BH); +1 Death Wave.
 4. Coin trade-off x1.80 / -70% max health if the farm does not survive on health; ban it for eHP builds.
@@ -214,6 +216,7 @@ Two independent axes `[consensus]`: (a) how you survive: eHP (health/defense/reg
 
 - `[mechanic]` v28 (2026-04-07): Dissonance changes farm-tier maths; Overheat after wave 4500; Bot+ and Synchronicity add stone and medal sinks; battle report now shows cells/hour.
 - `[mechanic]` v28.3 (2026-06-29): tiers 22–24, fleet rebalance, higher workshop-enhancement caps.
+- `[mechanic, as announced]` v30 (2026-12): a tournament can be played while one Tier or Dissonant farm run is paused, so a long farm run no longer has to end before a tournament; Perk Presets; First Perk Choice 3 levels and Ban Perks 9; Heat counted after Intro Sprint and Wave Skip; "Buy 1 workshop upgrade" daily mission counts UW upgrades; a stone and gem spending log in Settings → Stats.
 - `[mechanic]` v29 (2026-08-25): free preset switching (Workshop/Bot/Module/Guardian) and Global Presets (T11 W60) make farm/tournament/dissonant builds cheap to swap; module levels live on the slot; Vault rebuilt (Harmony/Power/Enemy, keys refunded); Mythic league; Cells card; gem income raised; Legend stones per rank reduced.
 - `[mechanic]` v29.1 (2026-10-13): full-uptime GT/CF/BH/PS fire at run start; Primary Module Bonus labs.
 - Any guide quoting Defense % cap 90%, 21 or fewer tiers, "respec to swap builds", key income only for Legend top 15, or a x5 Utility Dissonance boost is out of date.
