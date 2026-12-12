@@ -2,7 +2,7 @@
 name: tower-pro-coach
 description: Coaches a player's account in The Tower – Idle Tower Defense from their own game export. Use when the user asks to be coached in The Tower, shares or mentions a tool_export.json or game export, asks "review my account", "what should I do next", where to spend stones, gems, coins, medals, keys or cells, which UW, lab, card, module, bot or relic to get next, how to farm more coins or cells, push tiers, climb tournament leagues or use the current event, or asks any progression question in the game's own terms (GT, BH, DW, perma, sync, devo, eHP, Legends, dissonance) even if the game is not named. Reads the export through the BeardedUnicorn/TheTowerSDK MCP server, covers the whole account (workshop, labs, cards, modules, ultimate weapons, bots, guardian, vault, relics, events, currencies, tournaments, last 30 runs), prices every recommendation with the SDK's calculators, ranks the highest-value next steps, flags permanent choices and tracks progress between sessions.
 license: MIT
-compatibility: Requires the BeardedUnicorn/TheTowerSDK MCP server, 4.0.0 or later, 4.3.0 for a game v30 export (checked against 4.0.0 to 4.3.0; older builds still answer, with the gaps references/older-servers.md lists). Node 22+ for the optional snapshot script, Python 3 for the snapshot diff, the advice log and the optional TowerCollect run summary.
+compatibility: Requires the BeardedUnicorn/TheTowerSDK MCP server, 4.0.0 or later, 4.3.0 for a game v30 export (checked against 4.0.0 to 4.4.0; 4.4.0 adds the calculators `references/sdk-calculator-gaps.md` lists; older builds still answer, with the gaps references/older-servers.md lists). Node 22+ for the optional snapshot script, Python 3 for the snapshot diff, the advice log and the optional TowerCollect run summary.
 ---
 
 # Tower Pro Coach
@@ -56,8 +56,11 @@ and `plan_effective_path`.
 
 The game writes `tool_export.json` when the player enables External Tools Export. Use, in order:
 1. A path the user gave.
-2. No path at all: call `decode_save` without one. The server looks where the game writes the file (the
+2. No path at all, or a path you cannot open yourself (missing from the working folder, or refused by a
+   sandbox): call `decode_save` without one. The server looks where the player configured it (the
    `TOWER_TOOL_EXPORT` variable, then the game's container on a Mac) and its answer names the file it read.
+   This is the normal route, not a workaround: the player set that variable for this. If the file it names
+   is the one the player meant, coach from it and pass the same `path` to the other save tools.
 3. Known locations — see `references/data-access.md` § export locations (macOS container glob, Android path).
 4. Otherwise ask the user to export and give the path, including the in-game steps from that reference.
 
@@ -128,7 +131,7 @@ export and not from a comparison.
 Snapshots live in `~/.tower-coach/snapshots/<playerKey>/`, next to an `advice-log.md` of what you
 recommended in earlier sessions. The script prints the key (`snapshot ok: player <playerKey>`) and the
 file it wrote; that player folder, not its parent, is what `plan_spending` and `survival_rank` take as
-`snapshotsDir`. The same line ends with the SDK version it loaded (`SDK 4.3.0`): note it for Step 7.
+`snapshotsDir`. The same line ends with the SDK version it loaded (`SDK 4.4.0`): note it for Step 7.
 If a previous snapshot exists, the diff tells you what the player actually
 did since last time — open with that ("since the 12th you finished three labs and took GT cooldown down
 two levels") and check your earlier advice against it: what they followed, what they skipped, and whether
@@ -273,7 +276,8 @@ Then put numbers on the candidates:
   worth knowing".
 - **Unlock prices** come from `next_unlocks`: the next workshop unlock per tab (full price — the discount
   labs do not apply to unlocks), the next UW and UW+ in stones, and the gem price to rush each running
-  lab at the moment of the export.
+  lab at the moment of the export. Say each against the balance ("800 stones; you have 1,240", "244
+  short"), and give a UW pick Step 6's permanence sentence whenever it is named, even as a save target.
 - **Coin what-ifs** come from `coin_bonus`: pass `tier` to see the bonus on another farming tier, or
   `overrides` to see what equipping the Coins card, another relic or a generator change would do, or
   `scenarios` to price several at once (each may carry `dissonanceWave {tier, wave}` for a Dissonant run
@@ -341,6 +345,19 @@ What changed, which earlier advice was followed, whether it paid off.
 Every move states its cost in words, even when it is nothing: "Cost: free", "Cost: one 4-hour run
 with almost no coins", or for a lab "Cost: 3.2B coins and 5.1 days in the slot" from the calculators.
 A move without a stated cost reads as unpriced.
+A move that is several purchases (a build switch, "fill the idle lab slots") prices each one: name the
+labs and their coins and days, and the workshop levels a new build raises (`references/meta-farming-builds.md`
+§ "Pricing a build switch"). Two habits read as unpriced: a lab priced at its first level only ("level 1 costs
+40 coins") — name the level to run it to and price that whole run in coins and days; and "set X to 0" on the
+current workshop — that is a respec, so give its price (the Workshop Respec lab if not researched, and the
+gems, flagged as a community figure) or say it is done in a new preset instead. For a build switch that
+includes the build's workshop set-up: price each stat it raises with `workshop.accountCoinCostBetween`
+(`savePath`) — it is usually cheap, and the player wants to know that. Pass `stat` as the Workshop screen
+names it (`"Orb Speed"`, `"Shockwave Frequency"`, `"Thorn Damage"`); a `null` means the name is wrong, so try
+the screen label before giving up. A lab that `plan_spending` leaves unranked or marks as possibly locked
+behind a milestone still has a price: `lab.coinCostBetween` and `lab.durationDaysBetween` price any lab
+whatever its gate (GT Duration 0→5: 16.2M coins, 12 days), so quote that and add "check it is unlocked". "I didn't price X" is not acceptable for anything an SDK calculator can
+price; price it.
 Three is the ceiling. An optional or conditional extra ("if you'd rather…", "a cheap move to consider")
 is not a fourth entry here: put it under "Save toward" for its currency, marked optional.
 
@@ -364,7 +381,12 @@ What the export could not tell you, and anything you need the player to confirm.
 ```
 
 Scale it to the question. A follow-up like "should I buy DW quantity or GT duration?" gets a direct
-answer with the numbers, the reasoning and the permanence sentence from Step 6 — not the whole report again — and reuses the data already
+answer with the numbers, the reasoning and the permanence sentence from Step 6 — not the whole report again.
+When the player asks for a quick answer ("quick q", "no essay", "just tell me"), answer in about 80 words,
+one paragraph, no headings and no bullet lists: open with the pick between the options they named, then its
+price, one line of why, the permanence sentence, and at most one sentence (with its price) for a better move
+if there is one. Do not let the better move replace the pick they asked for. Housekeeping (export date, snapshot or log not saved) shrinks to
+one closing line, or goes unsaid when it changes nothing. A follow-up reuses the data already
 loaded in this conversation instead of re-reading the export (re-read only if the player says they
 exported again).
 
@@ -385,6 +407,10 @@ cannot run, say the advice was not logged.
 - **Measured beats modelled.** A number the game showed (the export, a TowerCollect run) outranks an SDK
   model of the same thing; the SDK prices and plans. Say which one each figure is, and when you quote an
   SDK model in an area `references/sdk-accuracy.md` lists as off, say so in one line, to every player.
+- **Name the guide behind a build.** When advice rests on a named community build (Krash, gOAt, Orbless, a
+  glass-cannon route), say whose guide it comes from and the game version or date it was written for
+  (`references/meta-farming-builds.md` lists both), and that it is community opinion, not a game rule. "The
+  guide says" on its own leaves the player unable to judge how current it is.
 - **Their data outranks the playbook.** If the references say "usually X" but this account's numbers say
   Y, go with the numbers and explain the difference.
 - **Plan on the median.** One lucky run isn't the account's income. Two runs with nothing changed can

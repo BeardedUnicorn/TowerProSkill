@@ -1,8 +1,8 @@
 # Community calculators and the SDK: what answers each question, and what is missing
 
-Checked 2026-12-11 against SDK 4.3.0 (`calc_list`, 1,753 calculators), from the calculator and tool threads in the Discord forum #player-driven-guides.
+Checked 2026-12-11 against SDK 4.3.0 (`calc_list`, 1,753 calculators) from the calculator and tool threads in the Discord forum #player-driven-guides; updated 2026-12-12 for SDK 4.4.0 (1,764), which added seven of the missing calculators, six acronyms and three knowledge entries.
 
-**Rule for the coach.** TheTowerSDK is the only source of calculations. When a player asks a question one of these community tools answers, use the SDK handle in the middle column. Never quote a number from a community sheet or site, and never send the player to one in place of an answer. Where the SDK has nothing ("missing"), say the figure cannot be computed yet and work from the account's measured runs instead. Handles marked *generated* are exported from the SDK's source but not yet curated: read `calc_describe` before trusting one, and say it is uncurated when a recommendation rests on it.
+**Rule for the coach.** TheTowerSDK is the only source of calculations. When a player asks a question one of these community tools answers, use the SDK handle in the middle column. Never quote a number from a community sheet or site, and never send the player to one in place of an answer. Where the SDK has nothing ("missing"), say the figure cannot be computed yet and work from the account's measured runs instead. Handles marked *generated* are exported from the SDK's source but not yet curated: read `calc_describe` before trusting one, and say it is uncurated when a recommendation rests on it. Handles marked *4.4.0* need that server or later: on an older one `calc_list` does not find them, so fall back to the "before 4.4.0" note.
 
 ## 1. Covered by the SDK
 
@@ -10,6 +10,13 @@ Checked 2026-12-11 against SDK 4.3.0 (`calc_list`, 1,753 calculators), from the 
 |---|---|
 | Rank coin, damage and health purchases by ROI (Effective Paths sheet) | `plan_spending` (labs by slot-hour, the rest by coin); `plan_effective_path` |
 | Coins per hour or per day of a farm; estimated coin earnings (Blender CPM Calculator; Estimated coin earnings worksheet) | `plan_spending.forecast` / `planning.forecastIncome` (median of full farm runs, 25th–75th band) |
+| **Which tier to farm** (the "optimal farming tier problem" calculator; mytower.app's which-tier tool) | *4.4.0* `calc_run planning.farmingTiers {savePath, args: {options: {snapshots, deathWaves, simulateMissing}}}`: coins per real hour per tier, best first, the farm tier anchored to its measured rate. It ranks only tiers it has a wave for (the account's farm runs there, `deathWaves` you supply, or the survival model with `simulateMissing`, slow); the rest come back in `notRanked`. Read its `warnings` and `anchor`: when it cannot fit kill coins to the account's runs, or the anchor is far from 1 (1,020 on the eval fixture), the ranking rests on the model's tier-and-wave shape alone, so present it as a modelled ranking to test with real runs. Before 4.4.0: `coin_bonus {tier}` for the multiplier only, and real runs |
+| **GT+ or Golden Tower duration next** (GT+ vs GT duration interactive ROI calculator) | *4.4.0* `uw.goldenComboVsDuration {durationSeconds, durationLevel, goldenComboLevel?, killsPerSecond, permaGoldenTower?}`: gain per stone for each, as a share of the income earned inside Golden Tower windows, not of the whole run. `killsPerSecond` is the player's estimate; say the answer rests on it |
+| **Perks due by wave** (Perks on Wave X Calculator) | *4.4.0* `perks.wavesDue {wavesRequiredLabLevel, standardPerksBonusLabLevel?, perkWaveRequirementAt?, count?, untilWave?}`: the wave each perk falls due, PWR reach-back included (checked against the wiki schedule and a v29.2.3 run read on screen) |
+| **Stones to make a weapon permanent** (Simple pPS Calculator; pBH, pGT, pCF) | *4.4.0* `uw.permaStonePath {weapon, durationLevel, cooldownLevel, extraDurationSeconds?, cooldownChangeSeconds?}` for Poison Swamp, Black Hole, Golden Tower, Chrono Field: the cheapest pair of levels reaching duration ≥ cooldown and its stones (perma Poison Swamp from 0/0 is 1,768). Seconds from outside the stone ladder (duration labs, substats, the +12 s Black Hole perk, which lasts one run) go in `extraDurationSeconds`; without them Black Hole is reported unreachable |
+| **Multiverse Nexus sync** (the MVN calculator on Tower Tools) | *4.4.0* `uw.multiverseNexusSync {goldenTowerCooldownSeconds, blackHoleCooldownSeconds, deathWaveCooldownSeconds, …Duration…, rarity}`: the shared cooldown (average plus +20/+10/+1/−10 s by rarity) and each weapon's uptime. It rounds half to even like the Effective Paths sheet; the game's own rounding was not read |
+| **Golden Bot against the UW cycle, with or without Galaxy Compressor** (Galaxy Compressor & Golden Bot sync) | *4.4.0* `uw.goldenBotWindowOverlap {weaponCooldownSeconds, weaponDurationSeconds, botCooldownSeconds, botDurationSeconds, galaxyCompressorRarity?, packageChance?, …}`: the share of the weapon's window the bot also covers, as min / mean / max over when the bot first fires (not documented); with Galaxy Compressor the cycles drift toward the mean |
+| **Coins a day to keep mastery labs running** (Coins per day to sustain perma mastery labs) | *4.4.0* `lab.sustainCoinsPerDay {labs: [{lab, fromLevel, toLevel?}], modifiers?}`; set it against `forecast.coinsPerDay` |
 | Enemy level skip chance and what the next level costs (Tower ELS Simulator) | `workshop.levelSkipChance`, `workshop.levelSkipNextLevelPrice`, `mechanics.diminishedLevelReductions`; ELS+ multiplier `mechanics.levelSkipEnhancementMultiplier` *(generated)* |
 | ELS vs ELS+ return (Interactive ELS vs ELS+ RoI Calculator) | `mechanics.computeElsRoiPerLevel`, `mechanics.computeElsRoiPct` *(generated)* |
 | Wave Skip's effect on run length (Wave Skip impact on run time duration) | `mechanics.waveSkipTimeSaved`, `mechanics.waveSkipResourceMultiplier`, `mechanics.buildWaveSkipCardRoiRows` *(generated)* |
@@ -20,27 +27,24 @@ Checked 2026-12-11 against SDK 4.3.0 (`calc_list`, 1,753 calculators), from the 
 | Golden Bot upgrade cost (Gold Bot Information & Upgrade Path) | `bot.statCostBetween`; coverage `mechanics.goldenBotRangeCoverageFraction` *(generated)* |
 | Wall coin costs (Guide to Wall Coin Costs) | `workshop.coinCostBetween` / `workshop.accountCoinCostBetween` on the Wall stats; `lab.coinCostBetween` for Wall labs |
 | Death Wave figures (Tower Death Wave Data Sheet) | the `deathWaveHealth` calculators (`calc_list {filter: "deathWave"}`); measured Death Wave from TowerCollect where recorded |
-| Golden Combo payout (part of GT+ vs GT duration ROI) | `mechanics.goldenComboPayout`, `mechanics.goldenCombo` *(generated)* |
+| Golden Combo payout | `mechanics.goldenComboPayout`, `mechanics.goldenCombo` *(generated)* |
 | Thorns hits to kill | `mechanics.thornsHitsToKill` *(generated)* |
-| UW uptime from duration and cooldown (the arithmetic in Simple pPS Calculator) | `mechanics.computeUptimeRatio` with `uw.statValue` *(generated)* |
-| Lab cost and time to sustain mastery labs (Coins per day to sustain perma mastery labs, the inputs) | `lab.coinCostBetween`, `lab.durationDaysBetween` against `forecast.coinsPerDay` |
-| Coin multiplier on another tier (part of the farming-tier calculators) | `coin_bonus {tier}` |
+| UW uptime from duration and cooldown | `mechanics.computeUptimeRatio` with `uw.statValue` *(generated)* |
+| Community shorthand from the build guides | *4.4.0* `oracle_expand` knows `JFMS`, `devo`, `Krash`, `SWS`, `gOAt`, `Windmill` |
 
-## 2. Missing or only partly covered: to add to the SDK
+Also exported by 4.4.0, uncurated: `mechanics.perkWaveInterval`, `mechanics.multiverseNexusOffsetSeconds`, `mechanics.recoveryPackagesPerWave`, `mechanics.galaxyCompressorSecondsPerPackage`.
 
-Each entry: what the coach needs, the community tool that answers it today, inputs and output.
+## 2. Still missing
 
-1. **GT+ vs Golden Tower duration, which to buy next** (GT+ vs GT duration interactive ROI calculator). Inputs: GT duration level and next price, GT+ level and next price, kills per second in the window. Output: coins per stone for each. The Golden Combo pieces exist; no comparator puts them against duration.
-2. **Optimal farming tier** (the "optimal farming tier problem" calculator; mytower.app's which-tier-to-farm). Inputs: per-tier coin bonus (`coin_bonus`), the account's expected death wave per tier, coins per wave curve. Output: coins per real hour by tier. Today `coin_bonus` gives only the multiplier side and `meta-economy.md` § 2 says to compare real runs.
-3. **Perks on wave X** (Perks on Wave X Calculator). Inputs: Waves Required lab level, PWR picks and when, Standard Perk Bonus, perk count thresholds (200 base, 250/300/350 after 20/30/40 perks). Output: the wave each perk falls due, including the reach-back when a PWR pick lands. The rule is in the SDK knowledge base (`meta-economy.md` § 9) but no calculator returns it.
-4. **Perma targets in stones** (Simple pPS Calculator; the same question for pBH, pGT, pCF). Inputs: weapon, current duration and cooldown levels, perks and substats that add duration. Output: the cheapest stone path to duration ≥ cooldown. `calc_list {filter: "perma"}` returns nothing.
-5. **Multiverse Nexus sync** (the MVN calculator on Tower Tools that the GC guide points to). Inputs: GT, BH and DW cooldowns, MVN rarity (+20/+10/+1/−10 s), cooldown substats. Output: the shared cooldown and the uptime of each weapon. Only `mechanics.deathWaveCooldownWithMvn` exists.
-6. **Golden Bot and Galaxy Compressor sync** (Galaxy Compressor & Golden Bot sync). Inputs: bot cooldown and duration, GComp rarity and recovery-package rate, UW cycle. Output: how often the bot window lands in the UW window. `mechanics.galaxyCompressorTimeBoost` and `mechanics.estimateBotUptimeFraction` are pieces, not the answer.
-7. **Shard split across modules** (Efficient Shard Leveling Calculator, the allocation part). Inputs: each module's level, main-stat gain per level, shard balances per type. Output: where the next shards gain most. Only the per-module price exists.
-8. **Chance to roll a target substat set** (New Module Effects Reroll Calculator, the odds part). Inputs: module rarity, substat pool after bans, locked slots. Output: expected reroll shards to hit the target. Only the per-roll cost exists.
-9. **Mastery-lab sustain** (Coins per day to sustain perma mastery labs). Inputs: the mastery labs queued and their levels. Output: coins per day needed to keep them running back to back. The pieces exist; a declared handle would stop the coach adding them by hand.
-10. **Damage-slider target for a hoard or GC farm** (the GC guide's DIY damage slider, 6,000 minus the wave reached). Community heuristic; worth a calculator only if the SDK can model the wave a damage level reaches. Low priority.
-11. **Acronyms the oracle does not know.** `oracle_expand` returns nothing for `JFMS`, `devo`, `SWS` (Shockwave Size), `Krash` (Kill Reduction and Sync Hoarding); `gOAt`, `Windmill` and `SLIME` are not checked there either. Add them to `ACRONYM_EXPANSIONS` with the readings in `glossary.md` § 9.
-12. **Claims to verify.** The Krash guide says the Wall halves thorn damage; the community puts workshop Range's maximum at 69.5 m and workshop orbs at about 60 m. None are in the oracle.
+1. **Shard split across modules** (Efficient Shard Leveling Calculator, the allocation part). Main-stat gains of different module types have no common unit outside the eHP and damage models, so the SDK left it out. Rank shard spends by the bottleneck instead (`account-assessment.md` § 5).
+2. **Chance to roll a target substat set** (New Module Effects Reroll Calculator, the odds part). The SDK has reroll prices but no substat roll weights. Do not estimate odds.
+3. **Damage-slider target for a hoard or glass-cannon farm** (the GC guide's DIY slider, 6,000 minus the wave reached). A community rule of thumb with nothing to model it from; quote it as the guide's method, `[consensus]`.
+4. **`SLIME`** is not in `oracle_expand`: its expansion was never read (the Orbless guide defers to another guide).
+
+## 3. Claims checked by SDK 4.4.0
+
+- Workshop Range's maximum is **69.5 m** `[mechanic]` (wiki and the workshop table at level 79; oracle `range`).
+- Workshop orbs at a **60 m** minimum, following range at less than 1:1: from the wiki only, `[unverified]` on oracle `orb`.
+- **The Wall halving thorn damage is not supported** by any source; oracle `wall` carries it as an unverified warning. (The Wall Thorns lab makes the Wall deal 1–20% of the tower's thorns, which is something else.) Do not quote the halving as a rule.
 
 Not inventoried: "Calculations for complex stats", "GT and Damage Increase Calculator Sheets", "Spreadsheet Data Companion", "Mastery Tracker" and the bots and trackers (Run Tracker Bot, WaveTrace, Project Rend, JD's tools, mytower.app beyond the tier question). Their threads were listed but not opened.

@@ -24,6 +24,8 @@ The server does not report its version through a tool. Find it, in order:
    MCP config starts. If the player runs the `.mcpb` extension instead, the app shows its version.
 2. Otherwise tell versions apart by what answers (`references/older-servers.md` lists the tells for
    older builds). For the fixes below:
+   - **4.4.0 or later**: the build-guide calculators (`references/sdk-calculator-gaps.md`). Tell:
+     `calc_list {filter: "farmingTiers"}` matches `planning.farmingTiers`; 1,764 calculators in all.
    - **4.3.0 or later**: reads game v30. Tell: `list_exports {entry: "save", filter: "PerkPresets"}`
      matches `readPerkPresetsFromSaveRoot`, and `calc_run uw.unlockStonesBetween {args: {ownedFrom: 0,
      ownedTo: 10}}` gives 13,355 (`null` before).

@@ -33,6 +33,8 @@ Exact `weapon` / `stat` strings the calculators accept (the fourth stat is the U
 The Dome (v30) is not in this table: the SDK has no stone ladder for it, so `uw.stoneCostBetween`, `uw.stoneCost`, `uw.statValue` and `form_calc uw.stones` return `null` for it at SDK 4.3.0. Read its level prices in game.
 
 ("Bonus" in this file's prose for Golden Tower and Spotlight is the `Multiplier` stat.)
+
+SDK 4.4.0 adds four stone decisions as single calls: `uw.permaStonePath {weapon, durationLevel, cooldownLevel, extraDurationSeconds?}` (cheapest perma for Poison Swamp, Black Hole, Golden Tower, Chrono Field; seconds from labs, substats and the +12 s BH perk go in as extras), `uw.multiverseNexusSync` (the trio's shared cooldown and uptimes under Multiverse Nexus at a rarity), `uw.goldenComboVsDuration` (GT+ or Golden Tower duration next, per stone, as a share of Golden Tower-window income, from the player's kills-per-second estimate) and `uw.goldenBotWindowOverlap` (how much of a weapon's window a Golden Bot covers, with or without Galaxy Compressor). They need 4.4.0 or later; on an older server price the levels with `uw.stoneCostBetween` and do the arithmetic.
  Totals quoted here are from the shipped chart and are for orientation.
 
 ## Contents

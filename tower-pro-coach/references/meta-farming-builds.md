@@ -20,11 +20,19 @@ Main sources
 | Legend tournament: guide for Legend League beginners | Evan the Rat | 2025-06-22 | v28 | Google Doc (tournament content is in `meta-tournaments.md`) |
 | Champion guide | Noobodytest | 2025-08-23 | — | YouTube video only; **not read**, nothing here comes from it |
 
-- SDK oracle and calculators (SDK 4.3.0) for every `[mechanic]` below.
+- SDK oracle and calculators (SDK 4.3.0, and 4.4.0 for the calculators and checks it added from this file's gap list) for every `[mechanic]` below.
 
 Tag legend: `[mechanic]` = game rule checked against the SDK. `[consensus]` = community strategy, here always naming its guide. `[unverified]` = a guide states it as fact and the SDK does not confirm it. `[older]` = written before v28 (no Dissonance, Overheat or v29 presets). Stage keys S0–S5 are in `account-assessment.md`.
 
-How to use this file. A build is a recommendation only once its **gate** is met. Read the gate from the export (UWs owned and their cooldowns, module rarities, masteries, labs, card slots, vault upgrades) and price what is missing with the SDK (`uw.stoneCostBetween`, `lab.coinCostBetween`, `plan_spending`). Builds are community opinion. They come from single authors, are tested on their own accounts, and often disagree with each other. Say whose guide a setup comes from and what version it was written for. Never present a build as the way the game works.
+How to use this file. A build is a recommendation only once its **gate** is met. Read the gate from the export (UWs owned and their cooldowns, module rarities, masteries, labs, card slots, vault upgrades) and price what is missing with the SDK (`uw.stoneCostBetween`, `lab.coinCostBetween`, `plan_spending`). Builds are community opinion. They come from single authors, are tested on their own accounts, and often disagree with each other. Every time a build is named in advice, say whose guide it comes from (by name, for example "the Krash guide") and what version or date it was written for, as the table above gives it. Never present a build as the way the game works.
+
+**Pricing a build switch.** A switch is several purchases, and each one the answer tells the player to make carries its own cost, or "free":
+- Stone levels (sync, BH size, Spotlight angle): `uw.stoneCostBetween`, from the current level to the target.
+- Labs: coins **and** days in the slot, `lab.coinCostBetween` and `lab.durationDaysBetween` (or `form_calc lab.research`), for the whole run of levels the step asks for, not only the first level. "Fill the idle slots" is not a step until it names the labs and their price.
+- The build's workshop set-up (raise Thorns to 49%, add orbs, Shockwave Size, Health and Regen): `workshop.accountCoinCostBetween {stat, fromLevel, toLevel}` with `savePath`, per stat raised, summed. Taking stats the build holds at 0 off the current set-up needs a respec, whose gem price is `[consensus]` (150 gems, `meta-economy.md` § 7). How a second workshop preset starts out is `[unverified]` here, so tell the player to check both in game.
+- Presets lab level 2 when the build needs a second workshop preset (35M coins plus its research time).
+- The trial itself: a few runs below the blender's income. Say so as a cost in runs, measured against the median from `plan_spending.forecast`.
+Do not hand the player a follow-the-guide list ("then set Thorns 49%, orbs, Shockwave 0.8") without these prices.
 
 ## Contents
 1. The two ideas every farm build is made of
@@ -79,10 +87,10 @@ How to use this file. A build is a recommendation only once its **gate** is met.
 
 - `[mechanic]` Thorns return a share of an enemy's max health when it hits the tower: 99 workshop levels to 99%, halved against bosses (49.5%). 99% is a hard cap (oracle `thorns`, `tower.hardCap`). Hits to kill a normal enemy are ceil(100 / thorns %): 34% and 49% both take three hits (49 + 49 = 98, short of 100), 51% takes two (`calc_run mechanics.thornsHitsToKill {percentOfMaxHealth, isBoss}`, generated tier, SDK 4.3.0). Minion's breakpoints (11, 12, 13, 15, 17, 21, 26, 34, 51%, and 67% for bosses) are exactly the points where one fewer hit kills.
 - `[consensus]` Krash still prefers 49% to 34%: its Black Hole does about 52% to a Protector per 27 s activation, which leaves it under 49%, so two thorn hits finish it (the guide's figures). Orbdevo raises thorns through the run and stops at 36–49% (a three-hit ending).
-- `[unverified]` Krash says the Wall halves thorn damage. The SDK's Wall and Thorns entries do not say so. Treat it as the guide's claim.
+- `[unverified]` Krash says the Wall halves thorn damage. No source supports it, and SDK 4.4.0 records it on oracle `wall` as an unverified warning (the Wall Thorns lab makes the Wall deal 1–20% of the tower's thorns, which is something else). Do not quote it as a rule.
 - `[mechanic]` Black Hole's base cooldown is 200 s. Taking Golden Tower's cooldown to 200 s, ten levels, costs 910 stones (`uw.statValue`, `uw.stoneCostBetween`), the "natural sync" price Minion quotes. Golden Tower's cooldown can go to 100 s while BH and DW reach 50 s, so 2:1 ratios are the usual long-term targets (oracle `cooldownSync`).
 - `[consensus]` GT duration about BH duration + 12 s, so the Black Hole Duration perk (+12 s) does not leave BH outlasting GT (Orbdevo, Krash; also the Notion hub, `meta-economy.md` § 4).
-- `[consensus]` Workshop range at its maximum puts the tower's reach at 69.5 m. The Range lab adds about 75 m at level 4 and 90 m at level 15–16, and workshop orbs sit at about 60 m (gOAt, Krash, Orbdevo agree; not read in the SDK). A Black Hole has to be wide enough to cover the kill zone: 40 m minimum, 50–60 m for the 90 m variants, 44–48 m to cover a 30 m range for Orbless and 46 m at 35 m for the GC guide.
+- `[mechanic]` Workshop Range's maximum is 69.5 m (SDK 4.4.0, oracle `range`). `[consensus]` The Range lab takes it to about 75 m at level 4 and 90 m at level 15–16 (gOAt, Krash). Workshop orbs sit at a 60 m minimum and follow range at less than 1:1 (`[unverified]`, wiki only, oracle `orb`). A Black Hole has to be wide enough to cover the kill zone: 40 m minimum, 50–60 m for the 90 m variants, 44–48 m to cover a 30 m range for Orbless and 46 m at 35 m for the GC guide.
 - `[mechanic]` Assist modules unlock at the Tier 19 Wave 40 milestone. The slot costs 1,000 stones, and the rarity ladder costs 3,600 more (oracle `assistModule`). The GC and Windmill guides gate on it. The GC guide calls T18 W300 the real hurdle, after which T19 W50 comes easily.
 - `[mechanic]` Card masteries unlock once 30 cards are maxed and the T16 W100 milestone is claimed, and the card must be equipped (oracle `cardMastery`). Free Upgrades mastery is a count of workshop stats locked so free upgrades never buy them (1–10). Damage mastery runs from ×1.4 at level 0 to ×5 at level 9 (oracle mastery traps). The Legend guide quotes both figures without saying which level each belongs to.
 - `[mechanic]` Super Tower mastery makes 35% of the Super Tower bonus apply to ultimate weapons. Berserker's mastery raises its cap to ×500 only for a window after Death Defy (oracle traps).
@@ -217,12 +225,16 @@ The author's argument: card masteries and assist modules make glass cannon possi
 | Question | SDK answer |
 |---|---|
 | Is GT/BH synced; what does sync cost in stones? | `uw.statValue` (cooldowns and durations at the account's levels), `uw.stoneCostBetween` |
+| What Multiverse Nexus would do to the trio | `uw.multiverseNexusSync` (SDK 4.4.0): shared cooldown and each uptime at the module's rarity |
+| Stones to perma BH / GT / PS / CF (Orbless wants perma GT/BH; GC perma routes) | `uw.permaStonePath` (SDK 4.4.0); pass the +12 s BH perk and labs as `extraDurationSeconds` |
+| Golden Bot synced to the UW cycle (Krash 120 s against 240 s; GComp drift) | `uw.goldenBotWindowOverlap` (SDK 4.4.0) |
+| When perks fall due in a run (Orbless delays perks; PWR first) | `perks.wavesDue` (SDK 4.4.0) |
 | How much of the field does Spotlight cover at this angle and quantity? | `calc_run spotlight.coverage {quantity, angleDegrees}` (it saturates) |
 | ILM quantity and cooldown at a level (the 2:30 cooldown target) | `ilm.quantity`, `ilm.cooldownSeconds` |
-| Which tier to farm for this build | `coin_bonus {tier}` for the multiplier side; real runs for how far the build gets (`meta-economy.md` § 2) |
+| Which tier to farm for this build | `planning.farmingTiers` (SDK 4.4.0, `savePath`): coins per real hour by tier; give `deathWaves` for the tiers a new build is expected to reach, since it ranks only tiers with a wave. Before 4.4.0, `coin_bonus {tier}` and real runs (`meta-economy.md` § 2) |
 | Coins a run of this build earns per day; whether a build change paid | `plan_spending.forecast` and `coinModel` (spread between runs), over several runs, never one |
 | Workshop levels and labs a gate still needs | `workshop.accountCoinCostBetween`, `lab.coinCostBetween`, `lab.durationDaysBetween`, `next_unlocks` |
 | Assist efficiency, stone cost of assist steps | oracle `assistModule.efficiency`; `calc_list {filter: "assist"}` |
 | Thorns hits to kill at a percentage | `calc_run mechanics.thornsHitsToKill {percentOfMaxHealth, isBoss}` (generated tier); 99% cap, bosses half |
 | Where the Black Hole meets the range line; Golden Bot coverage | `mechanics.blackHoleRangeLineDistance`, `mechanics.goldenBotRangeCoverageFraction` (generated tier: read `calc_describe` first) |
-| Not yet in the SDK | DIY damage slider target, Wall thorn reduction, and the calculators listed in `sdk-calculator-gaps.md` |
+| Not in the SDK | DIY damage slider target, shard split across modules, substat roll odds (`sdk-calculator-gaps.md` § 2) |
