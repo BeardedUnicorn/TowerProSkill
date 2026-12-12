@@ -5,6 +5,7 @@ Verified against game version: v30.0.0 — 2026-11-20, updated 2026-12-08 (v30 i
 Main sources
 - SDK compartments `jargon.ts`, `naming.ts`, `build-targets.ts`, `masteries.ts`, `uw-plus.ts`; `src/data/glossary`; module templates (initials).
 - Community guides cited by the SDK (Evan, DrAudacious) for the shorthand used in practice; Fandom wiki guide pages.
+- Discord forum #player-driven-guides, read 2026-12-11: the build names and shorthand in § 9 marked `[Discord guides]` (sources in `meta-farming-builds.md`). The SDK's `oracle_expand` does not know JFMS, devo, SWS or Krash at 4.3.0; the readings here are the guides' own.
 
 ## Contents
 1. Rule for the coach
@@ -210,7 +211,15 @@ Perks
 - `turtle` – first-days build on defense %, defense absolute and thorns.
 - `eHP` / `health build` – survive on health, regen, defense and lifesteal; the standard New–Mid farming build.
 - `blender` – orbs (and often thorns) kill everything before it touches the tower.
-- `devo` – a deliberately "devolved" (under-developed) tower, classically built around Death Wave health/coin bonuses with low kill speed; variants "Orb Devo", "Reverse Orb devo", "SMAX Devo". `[unverified expansion: sources also write "devourer"; use define_term]`
+- `devo` – a deliberately "devolved" (under-developed) tower: kill stats held low so enemies hoard and die together inside the GT/BH/DW windows. Variants "Orb Devo", "Reverse Orb devo", "SMAX Devo", "Wall Devo", "FUm Devo". The Krash guide (v30) calls devo the legacy name of **Krash**. `[unverified expansion: sources also write "devourer"; the SDK does not know the term]`
+- `Krash` – "Kill Reduction and Sync Hoarding", the Krash guide's name for devo (`meta-farming-builds.md` § 4.2). `Reckless Krash` – its no-FU-mastery variant using the knockback trade-off mid-run. `[Discord guides]`
+- `hoard` / `hoarding` – keeping enemies (ideally tanks) alive near the tower until the coin windows open. `trim` / `trimming` – killing the cheap ones (basics) so the 120-enemy cap fills with tanks. `[Discord guides]`
+- `gOAt` – "OA Orb Devo", an eHP hoard build on the Orbital Augment armor (iKamiKaze, v29.0.1). `Windmill` / `Mines of More OA` – its successor, a hybrid blender on min-range OA and land-mine stuns (Dec 2026). `[Discord guides]`
+- `JFMS` – the gOAt guide's own label for its "max every stat" AFK variant (the guide spells it out crudely); High Range Blender uses it the same way. `[Discord guides]`
+- `SlowJ Devo` – "Slows and Juggling" devo, one Platinum player's build. `High Range Blender` – a blender at 90–100 m range hoarding outside the orb line. `[Discord guides]`
+- `SLIME` – an ILM+ orbless style named in the Orbless guide, which defers to a separate guide not read here. `[Discord guides]`
+- `DIY damage slider` – scaling damage without the Vault slider: workshop Damage set low and free upgrades buy the rest, or Crit Chance locked by FU mastery (GC guide). `[Discord guides]`
+- `SWS` – Shockwave Size (workshop stat), the most-tuned number in hoard builds. `[Discord guides]`
 - `undevelop` / `devolve` – respec stats off before a run on purpose.
 - `GC` / `glass cannon` – no health investment; enemies are stunned and killed before they hit (Space Displacer ILM stuns, Energy Shield, Second Wind, scaled damage).
 - `hybrid` – health plus damage, common in tournaments.

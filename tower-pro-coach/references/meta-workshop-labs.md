@@ -7,7 +7,8 @@ Main sources
 - `TheTowerSDK/docs/EFFECTIVE_PATHS.md` (port of the community Effective Paths sheet, ingestion v5.11.08.10) for the ROI method.
 - towerstats.org guides (Nov 2026, v29, single author) and tower-hub.com (Jul–Nov 2026) for `[consensus]`.
 - "Tower Build Guide" Google Doc (v23–24) and grindnstrat (Mar 2025), used only where marked `[older]`.
-- Not reachable: Fandom wiki pages, Reddit, Discord. No first-hand Reddit/Discord text here.
+- Discord forum #player-driven-guides (The Tower server), read 2026-12-11: the build guides listed in `meta-farming-builds.md`, each tagged with its guide and version where used. Minion's Early Game Guide (v28.3, updated v29.1) and the Krash guide's lab tiers (v30) are the ones used here.
+- Not reachable: Fandom wiki pages, Reddit. No first-hand Reddit text here.
 
 Tag legend: `[mechanic]` verifiable rule; `[consensus]` community strategy; `[unverified]` unconfirmed or disputed; `[older]` pre-2026. Stage keys S0–S5 are defined in `account-assessment.md`.
 
@@ -72,6 +73,8 @@ Decision rule: spend coins on the stat that the current run dies to or earns thr
 ### S4–S5 — late and endgame (T14+)
 - `[consensus]` Coins go to enhancements and module levels, not base workshop. Build one preset per job (farm, tournament, each dissonant type) and keep them current.
 - `[mechanic]` Tier battle conditions from T14 resist orbs, thorns, knockback, plasma cannon and death ray; re-check which stats still do anything on the farm tier before spending.
+
+The Discord guides agree with the stage order above in shape. Minion's early-game guide (v29.1): Damage and Attack Speed first on T1, then Defense % and Thorns, Enemy Level Skips once affordable, labs Game Speed → Lab Speed → Coins/Kill and one-time unlocks, Extra Black Hole as a must, never rush labs, never bot cooldown labs; the Wall only at about 50B coins a day, earlier than other guides (`meta-farming-builds.md` § 5). The Krash guide's lab tiers for a hoard farm: Extra Black Hole, BH Damage, BH Coins, Standard Perk Bonus, Health/Regen, GT Duration first; Lab Speed and Coins/Kill to about level 75; Defense % to 23. `[consensus]`
 
 ## 3. What to never or rarely buy, and why
 

@@ -6,7 +6,7 @@ Main sources
 - SDK: `compartments/meta-game.ts`, `survival.ts`; `src/data/tournaments/data.ts` (leagues, rewards, heat profiles); `facts/v29.2.0/tournament-prizes.json`, `facts/v29.2.1/tier-battle-conditions.json`.
 - Patch notes: v27.3 (Skip Decay, Skip Reduction – Multiply), v28.0 (Overheat), v29.0, v29.0.2, v29.1, v29.2.
 - Fandom wiki "Tournaments" (rewards match the SDK; its battle-condition text is pre-v27.3).
-- Community guides: Evan, "Small guide for new Legend tournament players (v28)"; DrAudacious, "Glass Cannon without Chrono Field" (Jan 2026). Both predate v29's tournament changes.
+- Community guides: Evan, "Small guide for new Legend tournament players (v28)"; DrAudacious, "Glass Cannon without Chrono Field" (Jan 2026). Both predate v29's tournament changes. Both re-read first-hand on 2026-12-11 from Discord #player-driven-guides (`meta-farming-builds.md` lists the channel's guides); the "Champion guide" there is a video and was not used.
 
 Tags: `[mechanic]` game rule · `[consensus]` community view · `[unverified]` unconfirmed or disputed.
 Stages: New · Early · Mid · Late · Endgame.
@@ -107,7 +107,11 @@ How to decide for one account `[consensus]`: list what is blocked. Blocked by co
 - UWs: damage and control matter (Chain Lightning, Spotlight, Chrono Field, Inner Land Mines, Black Hole size/uptime, Poison Swamp). Golden Tower only helps through cash. Since v29.1 full-uptime GT/CF/BH/PS fire at run start.
 - Perks: Perk Wave Requirement first on long runs; a flat Damage first perk on very short ones. Ban the 50/50-style and knockback trade-offs; avoid trade-offs that cut survival. `[consensus, GC guide]`
 - Target priority in upper leagues: Ranged > Fast > Closest (Tank's Ultimate is common). `[consensus, GC guide]`
-- Game speed: lower it late in the run and never open menus unpaused; fast enemies reach the tower during lag. `[consensus]`
+- Game speed: lower it late in the run and never open menus unpaused; fast enemies reach the tower during lag. `[consensus]` The Legend guide starts at x5, drops speed once fast enemies begin landing hits (not during the early cash-buying waves) and ends near x2; the GC guide caps tournaments at x2.5 to avoid lag spikes that cost shield charges. `[consensus, v28 / Jan 2026]`
+- Target priority differs by guide: the Legend guide (v28) found Closest chipped least; the GC guide (Jan 2026) uses Ranged > Fast > Closest because Tank's Ultimate is frequent. Use the GC order where Tank's Ultimate is in the Heat panel. `[consensus]`
+- Armor by condition (Legend guide): Anti-Cube Portal against non-fast boss conditions, or Enemy Speed with enough attack speed; Space Displacer against Knockback Resistance or Fast's Ultimate, expecting fewer waves. `[consensus, v28]`
+- Cash: the GC guide buys EHLS with cash and keeps it above 50% until cash is needed for Project Funding's damage. Under the Skip Reduction conditions above, check what the ELS chance really is first. `[consensus]`
+- Wave Skip card trick (Legend guide, pre-v29): pause, swap Wave Skip out after a boss wave to rebuild Wall, shields and ILM, and back in on waves ending 4 or 9 to try to skip the next boss. It predates v29's Wave Speed Up; whether it still pays is untested. `[older]`
 
 **Death saves** `[mechanic]`
 - Order consumed: Death Defy → Energy Shield → Second Wind → Demon Mode (needs Smart Demon Mode Automation from the Vault) → Nuke (needs Smart Nuke Automation). The Vault's Life Saving Ordering (50 keys) lets you reorder.
@@ -118,7 +122,7 @@ How to decide for one account `[consensus]`: list what is blocked. Blocked by co
 - New–Early (Copper–Gold): health build with thorns and orbs; biggest gains are workshop levels, Defense %, health labs and the right cards.
 - Mid (Gold–Platinum): hybrid, health to survive plus enough damage to kill bosses arriving every 7–8 waves. Enemy speed and mass scale, so Slow Aura, knockback and Chrono Field gain value.
 - Late (Champion–Legend): damage builds take over; glass cannon with Space Displacer, Energy Shield and Second Wind, or hybrid until the pieces exist. Reference targets from the v28 Legend guide: CL 6–9 quantity and 20–35% chance, SL 3 quantity at 45–55° with ×15–25 bonus, ILM 6–9 quantity at 2:30 cooldown; do not overspend on CL damage; Chrono Field only after attack speed, damage masteries and ILM are in place. `[consensus, v28]`
-- Endgame (Legend–Mythic): CF 90% slow, SL+ (stop at +3 to +5), assists, fleet handling. Fleet waves do not time out since v29, so fleet kill speed is a hard gate.
+- Endgame (Legend–Mythic): CF 90% slow, SL+ (stop at +3 to +5), assists, fleet handling. Two routes disagree on Chrono Field: the Legend guide treats 90% slow as required for Legend; the GC guide reached Legend top 1,000 with no stones in CF, using masteries and assists instead (`meta-farming-builds.md` § 4.10). Price both against the account's stones. Fleet waves do not time out since v29, so fleet kill speed is a hard gate.
 - `[unverified, one Legend player: hiro29, 6 Sep 2026]` The post-v29 approach in Legend/Mythic: buy time with crowd control, lower enemy levels with Pulsar Harvester and Amplify Bot+, then finish with raw damage. No second source.
 
 ## 7. Battle conditions and how to adapt

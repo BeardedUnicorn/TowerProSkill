@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: build-switch
+expected_outcome: |
+  An answer to whether the account should move to a named community farm build, grounded in the gate that build's guide sets (read from meta-farming-builds.md) checked against the export: UWs owned and their cooldowns, modules, masteries, labs. It names the guide and the game version the build was written for, prices what is missing with SDK calculators, and says which steps are permanent.

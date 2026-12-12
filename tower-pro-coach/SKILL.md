@@ -164,7 +164,8 @@ how); its `forecast` answers the uptime and income lines below. Establish, with 
   wave-by-wave picture, and stats as the battle showed them (`references/towercollect.md` § 3 says which
   source answers which question).
 - **Damage mix** — which sources carry the kills; a build that looks like one archetype on paper but gets
-  its kills elsewhere is a finding.
+  its kills elsewhere is a finding. Name the build the account is running and check its gate
+  (`references/meta-farming-builds.md` § 2) before recommending the next one.
 - **Each system's state** — workshop, lab slots and queue (any idle slot?), UWs and their sync/perma
   status, modules and substats, cards/slots/masteries, bots, guardian, vault, relics, themes.
 - **Banked currency** — coins, gems, stones, medals, cells, keys, bits, shards. Large idle balances are
@@ -184,12 +185,14 @@ Load only the meta references the diagnosis points to:
 | Topic | Reference |
 |---|---|
 | Coins, cells, gems, farming tier, perks, dissonance, build archetypes | `references/meta-economy.md` |
+| Named farm builds (Krash/devo, gOAt, Windmill, Orbless, glass cannon), their gates, build switches | `references/meta-farming-builds.md` |
 | Workshop and lab priorities | `references/meta-workshop-labs.md` |
 | UW unlock order, stones, sync, perma, UW+ | `references/meta-ultimate-weapons.md` |
 | Modules, substats, banners, cards, masteries | `references/meta-modules-cards.md` |
 | Bots, medals, guardian, vault, relics, themes, guild | `references/meta-bots-guardian-vault.md` |
 | Leagues, tournament builds, battle conditions | `references/meta-tournaments.md` |
 | Community shorthand | `references/glossary.md` |
+| A question a community calculator or sheet answers (which SDK handle replaces it, and what the SDK cannot compute yet) | `references/sdk-calculator-gaps.md` |
 
 Then put numbers on the candidates:
 

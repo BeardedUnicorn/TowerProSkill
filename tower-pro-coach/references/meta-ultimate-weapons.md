@@ -7,7 +7,8 @@ Main sources
 - tower-hub.com fan wiki (tier-specific guide verified 2026-07-29; UW pages and UW tier list verified 2026-11-01, v29.0.5–v29.1.2; the tier list is one Legend farming account).
 - towerstats.org guides (Nov 2026) for common-mistake framing.
 - "Guide to first 5 UWs" Google Doc (game v25.7.2) and "Tower Build Guide" (v23.4): `[older]`.
-- Not reachable: Fandom wiki, Reddit, Discord. No Reddit "consensus" thread was read first-hand.
+- Discord forum #player-driven-guides (The Tower server), read 2026-12-11: the build guides listed in `meta-farming-builds.md`, each tagged with its guide and version where used. Minion's unlock order and the 910-stone natural sync (checked with `uw.stoneCostBetween`); the build guides' sync, BH-size and Spotlight targets are in `meta-farming-builds.md` §§ 2–4, not repeated here.
+- Not reachable: Fandom wiki, Reddit. No Reddit "consensus" thread was read first-hand.
 
 Tag legend: `[mechanic]` verifiable rule; `[consensus]` community strategy; `[unverified]` unconfirmed or disputed; `[older]` pre-2026. Stage keys S0–S5 are defined in `account-assessment.md`.
 

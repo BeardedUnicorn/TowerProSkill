@@ -6,6 +6,7 @@ Main sources
 - SDK: `compartments/modules.ts`, `cards.ts`, `masteries.ts`; `src/data/modules` (templates, substats, costs, banner rules); patch notes v28.3, v29.0, v29.1.
 - Fandom wiki "Epic Module Unique Effect", "Modules", "Guardian", "Gem Guide" (read 2026-11-18/20).
 - Community guides: Evan, "Small guide for new Legend tournament players (v28)"; DrAudacious, "Glass Cannon without Chrono Field" (updated Jan 2026); wiki Gem Guide. All pre-v29, so their module advice predates slot levels and the four v29 modules.
+- Discord forum #player-driven-guides, read 2026-12-11: the module, substat and card loadouts of each named farm build (Krash v30, gOAt v29.0.1, Windmill Dec 2026, Orbless, Reverse Orb Devo, GC without CF) are kept with their build in `meta-farming-builds.md` § 4. Minion's early-game guide: module drop odds and the substat-slot levels.
 
 Tags: `[mechanic]` game rule · `[consensus]` community view · `[unverified]` unconfirmed or disputed.
 Stages: New (no/1 UW) · Early (2–4 UWs) · Mid (5–7 UWs, syncing) · Late (all UWs, legendary+ modules) · Endgame (mythic/ancestral, UW+, Legend/Mythic).

@@ -47,6 +47,8 @@ Placing an account:
 - Account age helps calibrate pace (`readLifetimeFromSaveRoot`): a young account at S2 is on a different
   trajectory from an old one.
 
+Which named farm build fits each stage, and the gate the export must show before recommending it: `meta-farming-builds.md` § 2.
+
 ## 2. What matters most, and classic mistakes
 
 Each line is `[consensus]` unless tagged. Details live in the meta files named in brackets.

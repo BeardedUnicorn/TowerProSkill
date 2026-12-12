@@ -5,7 +5,7 @@ Verified against game version: v30.0.0 — 2026-11-20, updated 2026-12-08 (v30 i
 Main sources
 - SDK: `compartments/footguns.ts` (permanence rules kept apart from opinion), `modules.ts`, `bots.ts`, `vault.ts`, `guardian.ts`, `masteries.ts`; `facts/v29.2.1/vault-upgrades.json`.
 - Fandom wiki "Footguns" (Category:Guides; mixes rules and advice), "Medals Guide", "Gem Guide", "Guardian".
-- Patch notes v29.0–v29.2. Community guides by Evan (Legend, v28) and DrAudacious (glass cannon, Jan 2026).
+- Patch notes v29.0–v29.2. Community guides by Evan (Legend, v28) and DrAudacious (glass cannon, Jan 2026), re-read on Discord #player-driven-guides 2026-12-11 with the other build guides there (`meta-farming-builds.md`).
 
 ## Contents
 1. How to use this file
@@ -113,6 +113,7 @@ All `[consensus]`. Each entry: what, why it hurts, how to word it.
 - Why it hurts: the coin bonus is largest when GT and BH overlap fully. A BH cooldown ahead of GT makes the 1:1 match more expensive to reach. It self-corrects only when GT catches up or both are maxed (BH 50 s, GT 100 s, 2:1).
 - The wiki's advice: head for natural sync, at least 3:20 on both, and keep dropping stones into it even while using Multiverse Nexus. Core-module cooldown substats shift the same numbers.
 - Other UWs matter too: some strategies need Smart Missiles or Death Wave on a specific timing.
+- Every hoard build in `meta-farming-builds.md` (Krash, Orbdevo, gOAt, Orbless) rests on GT/BH overlap; Minion's early guide and the Krash guide both say never to break it with a cooldown level. A Golden Bot synced to the UW cycle (Krash: 120 s bot against 240 s UWs) adds a bot cooldown lab to the same rule (A4).
 - Wording: "Lower is not always better here, and it is permanent. With this level your BH would fire every X s and GT every Y s, so they overlap only every Z. The usual advice is to bring them level first."
 
 ### B3. Multiverse Nexus as "training wheels"
@@ -141,7 +142,7 @@ All `[consensus]`. Each entry: what, why it hurts, how to word it.
 
 ### B8. Unlocking workshop features too early
 - What: the Wall on a health build (older guides say it actively hurts health builds), Land Mines (adds perks to the pool), Rend Armor and Super Crit before they are affordable. Each unlock also adds upgrade lines and perk options.
-- Status: `[consensus, older guides, v23–v27]`; re-check for the player's build. A workshop respec undoes the coin cost but not the unlock's side effects in every case `[unverified]`.
+- Status: `[consensus, older guides, v23–v27]`; re-check for the player's build. 2026 guides still warn about the Wall but disagree on when (50B to 500B coins a day; `meta-farming-builds.md` § 5). A workshop respec undoes the coin cost but not the unlock's side effects in every case `[unverified]`.
 - Wording: "Some unlocks change your perk pool or defence behaviour. For your build the older advice is to wait on X. Let's check that it still applies."
 
 ### B9. Stone sinks in the wrong order

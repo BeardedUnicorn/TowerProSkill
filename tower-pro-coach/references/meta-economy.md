@@ -7,7 +7,8 @@ Main sources
 - towerstats.org guide pages (single-author fan site, pages stamped Oct–Nov 2026, v29). Main 2026 source of `[consensus]`.
 - tower-hub.com fan wiki (verified Jul–Nov 2026, v29.0.5–v29.1.2; compiles Reddit/Discord posts).
 - the-tower.notion.site "Knowledge Hub" (2025-era, stops at v27) and the "Tower Build Guide" Google Doc (v23–24). Marked `[older]` where used.
-- Not reachable during research: Fandom wiki pages, r/TheTowerGame threads, Discord pins. No first-hand Reddit/Discord text is in this file.
+- Discord forum #player-driven-guides (The Tower server), read 2026-12-11: the build guides listed in `meta-farming-builds.md`, each tagged with its guide and version where used.
+- Not reachable during research: Fandom wiki pages, r/TheTowerGame threads. No first-hand Reddit text is in this file.
 
 Tag legend: `[mechanic]` = verifiable game rule. `[consensus]` = community strategy/opinion. `[unverified]` = could not confirm or sources disagree. `[older]` = pre-2026 guidance. Stage keys S0–S5 are defined in `account-assessment.md`.
 
@@ -189,6 +190,9 @@ Rule: a Dissonant Run is an investment run that buys a permanent per-tier multip
 
 ## 12. Farming build archetypes by stage
 
+The named community builds (Krash/devo and its variants, gOAt, Windmill, Orbless, Reverse Orb Devo, glass cannon without Chrono Field), each with its gate, setup and next step, are in `meta-farming-builds.md`. This section keeps the short ladder.
+
+
 Two independent axes `[consensus]`: (a) how you survive: eHP (health/defense/regen/wall) vs hybrid vs glass cannon (kill before contact); (b) how you place kills: blender (everything maxed, AFK-friendly) vs devo ("devolved": some workshop stats left at 0 and some UWs off so enemies die inside BH/GT at minimum range).
 
 | Stage | Typical farm build | Why | Transition trigger |
@@ -210,7 +214,7 @@ Two independent axes `[consensus]`: (a) how you survive: eHP (health/defense/reg
   These are one site's thresholds. Use them to name the next step and its gate, and check the gate against the account (UW cooldowns for sync, workshop levels, the lab) before recommending a switch.
 - `[consensus]` Orbless prerequisites (towerstats; tower-hub Orbless guide, 1 Nov 2026): GT about x16+, BH Coin Bonus lab maxed, a Black Hole wide enough to cover the tower's range, Spotlight 3 beams at about 40 degrees and x20+, runs of 7,000+ waves. Kills happen only inside the Spotlight beam while GT and BH overlap, so tower-hub says it gains little over Orb/SMax Devo below about 50% GT/BH uptime. Survival comes from an eHP Wall, a permanent BH, or a glass cannon with maxed Chrono Field. Compute the account's GT/BH uptime before suggesting it.
 - `[unverified]` No 2026 written source covers glass-cannon farming or the exact eHP-to-GC timing. Old (v23–24) stone/coin thresholds for GC exist but predate UW+, fleets and tiers 19–24; do not quote them.
-- `[consensus]` Wall: unlocking it early is a recognised mistake (costly labs, wants spare lab slots); it becomes core for hybrid in S3–S4.
+- `[consensus]` Wall: unlocking it early is a recognised mistake (costly labs, wants spare lab slots); it becomes core for hybrid in S3–S4. The Discord guides put the threshold anywhere from about 50B coins a day (Minion, v29.1) through 200–300B (Orbdevo) to about 500B (Krash, v30); price it against `plan_spending.forecast` (`meta-farming-builds.md` § 5).
 
 ## 13. What v27–v29 changed that older guides get wrong
 
