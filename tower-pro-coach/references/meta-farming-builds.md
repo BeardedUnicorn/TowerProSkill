@@ -96,6 +96,7 @@ Do not hand the player a follow-the-guide list ("then set Thorns 49%, orbs, Shoc
 - `[mechanic]` Super Tower mastery makes 35% of the Super Tower bonus apply to ultimate weapons. Berserker's mastery raises its cap to ×500 only for a window after Death Defy (oracle traps).
 - `[consensus]` Locking stats needs either Free Upgrades mastery or leaving the stat never-unlocked, which the Krash guide does with the Presets lab level 2 (35M coins, `[mechanic]` in `meta-economy.md` § 10).
 - `[consensus]` Shockwave Size is the most-tuned stat in hoard builds: small enough not to push the hoard into the orbs between windows, big enough to shuffle it. Values differ by build and frame rate: gOAt 1.0–1.05 at 60+ FPS and 0.9–0.95 below 50 FPS; Krash 0.8 pre-Wall and 1.1 post-Wall; Orbdevo about 1.4; Windmill 1.6, locked; Orbless 1.35; Reverse Orb Devo 2.35 with range and shockwave labs at 0. Low frame rates make the shockwave reach further (gOAt, Orbdevo).
+- `[mechanic]` To price a guide's Shockwave Size, turn it into a workshop level: the workshop alone gives 0.6 plus 0.05 a level, to 2.35 at level 35 (`workshop.statValue {stat: "Shockwave Size", level}`). So 0.8 is level 4, 1.1 level 10, 1.35 level 15, 1.6 level 20, and 2.35 is the workshop maximum. The Shockwave Size lab adds on top of that (Krash keeps the workshop at 0.8 and adds lab level 6 for 1.1). Price the levels with `workshop.accountCoinCostBetween`. Thorns go up 1% a level, so 49% is level 49.
 
 ## 4. Build cards
 

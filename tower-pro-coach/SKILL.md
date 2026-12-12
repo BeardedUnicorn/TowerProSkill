@@ -303,7 +303,9 @@ list, say that it is permanent and what it commits the player to. Reversible mov
 medal respec) don't need the warning — adding it everywhere teaches the player to ignore it.
 
 Put the warning on the line that names the purchase, every time it is named as something to buy or save
-for — not once at the end. This applies to short answers as much as to full reports. A quick "which should I buy?" reply that
+for — not once at the end. That means each lab and each UW level: in a table of purchases, every permanent
+row carries its own ⚠ (or the table has a "Permanent" column); in a list, every bullet that names a lab or
+a UW level does. A warning on a block's heading or last line covers only that line. This applies to short answers as much as to full reports. A quick "which should I buy?" reply that
 recommends a UW unlock, a UW stat level or a lab still carries one plain sentence saying the purchase
 cannot be undone or refunded — players asking a quick question are the ones about to spend.
 
@@ -353,11 +355,17 @@ current workshop — that is a respec, so give its price (the Workshop Respec la
 gems, flagged as a community figure) or say it is done in a new preset instead. For a build switch that
 includes the build's workshop set-up: price each stat it raises with `workshop.accountCoinCostBetween`
 (`savePath`) — it is usually cheap, and the player wants to know that. Pass `stat` as the Workshop screen
-names it (`"Orb Speed"`, `"Shockwave Frequency"`, `"Thorn Damage"`); a `null` means the name is wrong, so try
-the screen label before giving up. A lab that `plan_spending` leaves unranked or marks as possibly locked
+names it (`"Orb Speed"`, `"Shockwave Frequency"`, `"Thorn Damage"`). A `null` means the name is wrong or the
+target is past the stat's last level. A guide that gives a value instead of a level ("Shockwave Size 0.8",
+"Thorns 49%") is turned into a level with `workshop.statValue {stat, level}` first
+(`references/meta-farming-builds.md` § 3 has the Shockwave Size ladder). For a `null`: try the screen label, and for "to max" use `workshop.upgradePrice
+{stat, fromLevel, count: 1000}`, which sells only the levels that exist and returns `toLevel` with the coins. A lab that `plan_spending` leaves unranked or marks as possibly locked
 behind a milestone still has a price: `lab.coinCostBetween` and `lab.durationDaysBetween` price any lab
 whatever its gate (GT Duration 0→5: 16.2M coins, 12 days), so quote that and add "check it is unlocked". "I didn't price X" is not acceptable for anything an SDK calculator can
-price; price it.
+price; price it. The same holds for every coin, stone or lab target under "Save toward". "Cheap", "almost nothing" or "under a
+day" is not a price: give the figure ("40 coins for level 1, 262K coins and 6.4 days to level 20"). A workshop
+feature that may still be locked (Orbs, Shockwave, the Wall) is priced from `next_unlocks` (its tab's next
+unlock), not left as "check it is unlocked".
 Three is the ceiling. An optional or conditional extra ("if you'd rather…", "a cheap move to consider")
 is not a fourth entry here: put it under "Save toward" for its currency, marked optional.
 
@@ -385,8 +393,9 @@ answer with the numbers, the reasoning and the permanence sentence from Step 6 �
 When the player asks for a quick answer ("quick q", "no essay", "just tell me"), answer in about 80 words,
 one paragraph, no headings and no bullet lists: open with the pick between the options they named, then its
 price, one line of why, the permanence sentence, and at most one sentence (with its price) for a better move
-if there is one. Do not let the better move replace the pick they asked for. Housekeeping (export date, snapshot or log not saved) shrinks to
-one closing line, or goes unsaid when it changes nothing. A follow-up reuses the data already
+if there is one. Do not let the better move replace or undercut the pick they asked for: add it ("also worth
+knowing: …"), never "do this instead" or "before you level either". Housekeeping (export date, snapshot or log not saved) shrinks to
+at most a few closing words ("not logged: sandbox"), or goes unsaid when it changes nothing. A follow-up reuses the data already
 loaded in this conversation instead of re-reading the export (re-read only if the player says they
 exported again).
 
