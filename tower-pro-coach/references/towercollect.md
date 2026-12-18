@@ -6,7 +6,7 @@ game shows. Its runs are measurements of this account in this build of the game.
 game. Where the two disagree on what *happened*, the measurement wins; the SDK still does every price,
 plan and what-if.
 
-Checked against TowerCollect at 2026-12-08 (`main` 5419620) and TheTowerSDK 4.3.0. The summary script
+Checked against TowerCollect at 2026-12-08 (`main` 5419620) and TheTowerSDK 4.3.0; what it says of the SDK was brought up to 4.6.0 on 2026-12-18. The summary script
 was run on one account's real runs on 2026-12-08: 23 battles, 17 on game build 1301 (v29.2.3) and 6 on
 build 1320 (v30).
 
@@ -55,7 +55,7 @@ with `--snapshot`, how many of the battles the export's run list also holds. Quo
 stand rather than working medians out from the per-battle lines. Death waves count only battles an enemy
 ended; income counts only battles with the game's ROUND STATS.
 
-**Game builds are kept apart** (`gameBuild`: 1301 is v29.2.3, 1320 is v30.0.0), and a note says so when
+**Game builds are kept apart** (`gameBuild`: 1301 is v29.2.3, 1320 is v30.0.0, 1326 is v30.0.1, 1330 is v30.0.2), and a note says so when
 the runs span more than one. An update can change how runs end: v30 doubled Ray's attack on the Wave
 Info panel. So answer "how far do my runs get" from the battles on the player's current build, and use
 older ones only as a comparison, labelled with their version. A build with one or two battles is thin
@@ -179,8 +179,8 @@ Read `workshop.json` directly when a survey exists and the question is what the 
   account's discount, and its current and maximum level. `stat` is the SDK's name for the row.
 - The Ultimate tab's `weapons[]` `{name, slot, stats[{order, label, value, cost, costStones, maxed}]}` and
   `newWeapon.stones`: each stone stat's displayed value and next-level price, and the price of the next
-  weapon. **This is how to price The Dome's levels**, which the SDK cannot: its three boxes show the next
-  level's stones. Quote them as read on that date.
+  weapon. For The Dome, its three boxes show the next level's stones: before SDK 4.6.0 this was the only way to
+  price them, and from 4.6.0 it checks the SDK's ladder, which is from the game files and not yet read on screen.
 - `topBar.before {coins, gems, stones}`; `aborted` or `stopped` set, or `refusals[]` non-empty, means the
   survey did not finish: say which rows are missing (`tabs[].notSeen`).
 

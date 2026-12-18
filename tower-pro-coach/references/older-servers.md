@@ -1,6 +1,6 @@
 # Older and stale SDK servers
 
-Read this only when the server is older than 4.3.0, or answers like a stale build. On 4.3.0 and later
+Read this only when the server is older than 4.6.0, or answers like a stale build. On 4.6.0 and later
 nothing here applies. What newer SDKs fix is in `references/sdk-accuracy.md`.
 
 **Version checks.** `next_unlocks` and `coin_bonus` exist from SDK 1.5.0. If they are missing, the server
@@ -19,7 +19,7 @@ extension) and be current while the checkout is stale: say which one is behind.
 **Which version is running:** from 2.1.0 the server writes one line to its log (stderr) at start:
 `[thetowersdk] <version>: <n> tools, <n> prompts, export <path> | no export found, notes in <dir>`. A
 player who can open the MCP log can read the version and whether the export was found from it. Without the
-log, tell versions apart by what answers: `calc_list {filter: "farmingTiers"}` matches `planning.farmingTiers` from 4.4.0 (before it, the calculators `sdk-calculator-gaps.md` marks *4.4.0* are missing: use the fallback it gives), `list_exports {entry: "save", filter: "PerkPresets"}` matches
+log, tell versions apart by what answers: `calc_list {filter: "findLabUnlock"}` matches `data.findLabUnlock` from 4.6.0, `patch_notes` reaches v30.0.2 from 4.5.0, `calc_list {filter: "farmingTiers"}` matches `planning.farmingTiers` from 4.4.0 (before it, the calculators `sdk-calculator-gaps.md` marks *4.4.0* are missing: use the fallback it gives), `list_exports {entry: "save", filter: "PerkPresets"}` matches
 `readPerkPresetsFromSaveRoot` from 4.3.0, a list is accepted as `snapshotsDir` from 4.2.0,
 `calc_list {filter: "inRunCardValue"}` matches one calculator from 4.1.0, `calc_list {filter: "deathWaveHealth"}` matches three calculators
 from 4.0.0, `calc_run mechanics.enemyBalanceSpawnMultiplier {args: {gameLevel: 7}}` gives 1.612 from 4.0.0
@@ -29,6 +29,25 @@ run" from 3.7.1, `calc_list {filter: "cashCostBetween"}` matches one
 calculator from 3.1.0, `plan_spending` and `survival_rank` exist from 3.0.0,
 `calc_list {filter: "vault.v29"}` matches four calculators from 2.1.0, and `chart_series` /
 `save_series` exist from 2.0.0.
+**Older than 4.6.0:** it was not checked against the v30.0.2 game files. Say which of these bears on the
+advice, and that updating fixes it:
+- The Dome has no stone ladder (`uw.stoneCostBetween` is `null` for it; totals in `meta-ultimate-weapons.md`
+  § 2), and perk 29 is not in `PERK_IMPORT_CATALOG` (it is "The Dome Cooldown -20%").
+- First Perk Choice 2–3, Ban Perks 9 and Presets 6 return `null` from `lab.coinCostBetween`, and
+  `plan_spending` cannot rank them: prices in `meta-economy.md` § 9. Generator Effect Bans 2 reads 162.5 days
+  where the game takes 125.
+- Tournament heat: every random condition follows one wrong curve, and thorns are off in Silver, Gold and
+  Platinum. Use the table in `meta-tournaments.md` § 7 or the Heat panel.
+- Enemies: Tiers 22–24 are far too weak (100 to a million times), and the Wave Info mix, speed and mass are
+  wrong above Tier 14 and in every tournament league but Gold.
+- Several module substats (`meta-modules-cards.md` § 4), Knockback Force from level 30, and Bot Range from
+  relics.
+**Older than 4.5.0:** an export from build 1326 or 1330 reads `checked: false`, "newer than 1320"; the readers
+still answer. The lab-speed relic Polar Village (+4%, the Tower's Workshop event, 2026-12-08) is left out of lab
+speed, so `plan_spending` and `readLabCostModifiersFromSaveRoot` run labs slow for an account that owns it
+(x2.247 against x2.333 on one account). `workshop.relicBenefitByStat` and `coin_bonus` count it and the
+event's other relics correctly.
+`patch_notes` ends at the v30 preview.
 **Older than 4.3.0:** a game v30 export (build 1320, data version 37) reads `checked: false`, "Game build
 1320 is newer than 1301". The readers still answer, but The Dome's slot draws a slot-count warning, the
 perk presets and the second and third first-perk slots are not read, the unlock ladders stop at nine

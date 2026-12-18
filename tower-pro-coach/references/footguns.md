@@ -177,4 +177,4 @@ Do not stack warnings. One footgun per recommendation, the one that applies. Nev
 2. Does it change any cooldown (UW stat, core substat, bot, Summon chip)? → compute the resulting pair with `uw.statValue` and state the sync before and after.
 3. Is the source respeccable (section 3)? → say so; a respeccable choice needs no warning.
 4. Is the claim opinion (List B)? → attribute it and explain why.
-5. Is the export newer than v30.0 (build 1320)? → follow `version.md` before asserting permanence rules that a patch may have changed.
+5. Is the export newer than v30.0.2 (build 1330)? → follow `version.md` before asserting permanence rules that a patch may have changed.

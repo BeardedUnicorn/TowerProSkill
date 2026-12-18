@@ -16,7 +16,7 @@ reads those files and prints, per battle, the figures the game itself showed: no
                                                       # and mark battles the export's run list holds
     python3 towercollect_runs.py --export-dirs        # the export-copy folders, for snapshotsDir
 
-Battles are kept apart by game build (1301 is v29.2.3, 1320 is v30.0.0), and a Workshop survey
+Battles are kept apart by game build (1301 is v29.2.3, 1320 is v30.0.0, 1330 is v30.0.2), and a Workshop survey
 (out/workshop-<time>/workshop.json), when there is one, is named with the summary.
 
 A run TowerCollect's `--mend` has corrected is read from its *.mended.jsonl files.
@@ -154,7 +154,7 @@ def survey_note(folder):
 
 
 def run_build(run):
-    """The game build a run was captured on (run.json's gameVersion: 1301 is v29.2.3, 1320 v30.0.0)."""
+    """The game build a run was captured on (run.json's gameVersion: 1301 is v29.2.3, 1320 v30.0.0, 1330 v30.0.2)."""
     try:
         with open(os.path.join(run, 'run.json')) as handle:
             build = json.load(handle).get('gameVersion')

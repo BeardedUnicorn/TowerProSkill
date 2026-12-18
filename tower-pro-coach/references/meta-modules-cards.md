@@ -1,6 +1,6 @@
 # Modules and cards: mechanics and current meta
 
-Verified against game version: v30.0.0 — 2026-11-20, updated 2026-12-08 (v30 items added from the SDK's v30 facts and the patch-note preview; the rest as last checked on v29.2.3)
+Verified against game version: v30.0.2 — 2026-11-20, updated 2026-12-18 (module, substat, card and mastery tables agree with the v30.0.2 game files as SDK 4.6.0 reads them; other v30 items from the patch-note preview; strategy as last checked on v29.2.3)
 
 Main sources
 - SDK: `compartments/modules.ts`, `cards.ts`, `masteries.ts`; `src/data/modules` (templates, substats, costs, banner rules); patch notes v28.3, v29.0, v29.1.
@@ -132,12 +132,13 @@ Values are Epic / Legendary / Mythic / Ancestral, from the wiki table read 2026-
 
 **Mechanics** `[mechanic]`
 - Substat rarities: Common, Rare, Epic, Legendary, Mythic, Ancestral. A roll's rarity is capped by the module's rarity, so an Epic module cannot roll Legendary substats.
-- Pool sizes differ: Core 27, Cannon 17, Armor 17, Generator 13. Core rerolls are the least predictable.
+- Pool sizes differ: Core 29 (26 before The Dome's three), Cannon 17, Armor 17, Generator 13 (counted in the v30.0.2 game files). Core rerolls are the least predictable.
 - Reroll cost in reroll shards by number of locked substats: **40 / 160 / 500 / 1,000 / 1,600 / 2,250 / 3,000**. Shards are never refunded.
 - Effect Bans labs (one per slot type) remove a substat from the pool entirely; each extra ban is worth more than the last.
 - Vault ▸ Harmony ▸ Modules: Module Reroll Discount, 2.5% per level to 20%.
-- Quantity substats floor. On an assist, +4 DW quantity needs 34% substat efficiency to give +1; CL quantity needs 25%.
-- Value tables: look up with `oracle_get` rather than quoting.
+- Quantity substats floor. On an assist, an Ancestral DW quantity (+3, the most it rolls) needs 34% substat efficiency to give +1; CL quantity (+4) needs 25%.
+- Value tables: look up with `oracle_get` rather than quoting. SDKs before 4.6.0 had several substat values wrong (from a community chart): Critical Chance, Damage / Meter, Wall Rebuild Mythic (−80 s, not −60), GT Cooldown Legendary (−5 s, not −6), Inner Land Mines and Poison Swamp Damage (up to +250x at Ancestral, not +150x and +20x), Poison Swamp Duration (+2 / +5 / +10 s), and Death Wave Quantity (+1 / +2 / +3 from Legendary, no Epic roll). On an older server read those on the module in game.
+- The Dome's substats: Block +5% (Ancestral only), Amplification +1% / +1.5% and Cooldown −5 s / −10 s (Mythic / Ancestral). Dead weight for an account without The Dome: candidates for the Core effect bans.
 
 **When to reroll** `[consensus]`
 - Rule: reroll only modules you will keep, and only once they are at the rarity where the substats you want can roll at a worthwhile tier (Legendary at least, Mythic/Ancestral for end builds).
@@ -180,6 +181,7 @@ Caps a substat cannot pass `[mechanic]`: Defense % 98, CF slow 90%, wall rebuild
 - Within Epic, each module has a Chance share. A featured banner fixes the featured share (50% for a single new module; 12.5% each when four were featured together) and splits the rest evenly.
 - A non-featured epic you own at Ancestral 5★ keeps 0.25× its share; the freed share goes to your unmaxed non-featured epics. A lone unmaxed module is capped at 50%. The in-game drop-rate panel shows your real odds.
 - The four v29 modules: featured Aug 31 – Nov 9, 2026. Whether each is now in the standard pool is `[unverified]` (patch note says each joins after its banner; the SDK owner reports they join only once all four are out). Check the panel.
+- Acceleration Augment, a Cannon (Rapid Fire 1.5 s longer; consecutive hits on one target during it raise the Rend Armor multiplier by 0.05 / 0.075 / 0.1 / 0.125%), is complete in the v30.0.2 game files, but no patch note announces it and nothing says when it comes. Do not plan gems around it.
 - Planned: type-exclusive banners in January 2027 (developer statement, Nov 9).
 
 **How to spend** `[consensus]`
@@ -216,7 +218,7 @@ Caps a substat cannot pass `[mechanic]`: Defense % 98, CF slow 90%, wall rebuild
 - A card does nothing unless slotted. 22 slots are bought with gems (58,400 total); the Vault adds up to 6 more (28).
 - Milestone-gated cards: Recovery Package Chance (T2 W750), Cells (T4 W40), Land Mine Stun (T7 W250), Nuke (T11 W10), Ultimate Crit (T14 W50), Area of Effect (T20 W80). A gated card cannot be drawn until its milestone reward is **claimed**, and a card at 7★ leaves the pool.
 - `readCardDrawOddsFromSaveRoot` gives this account's real chance per card, as the in-game Card Chances panel shows it (`pool[]` with `drawable` and `gatedBy`, `odds.cards[]`). Read it before recommending gems on cards: it shows whether the cards the build is waiting for can be drawn at all, and at what chance.
-- `[mechanic, as announced]` v30: modules can no longer be pulled once the inventory is at the 350 limit (shatter or merge first); locked substats cannot be rerolled; the merge screen shows the required modules more clearly; a card slot purchase asks for confirmation; the card drop-rates menu shows each card's stats. The Dome takes Core substats (which ones is not read).
+- `[mechanic, as announced]` v30: modules can no longer be pulled once the inventory is at the 350 limit (shatter or merge first); locked substats cannot be rerolled; the merge screen shows the required modules more clearly; a card slot purchase asks for confirmation; the card drop-rates menu shows each card's stats. The Dome takes three Core substats (§ 4).
 - Cards lock while a boss or fleet is alive; a preset that differs in a locked card cannot be selected mid-run.
 - Energy Shield's value falls with level because it is a recharge time (lower is better).
 

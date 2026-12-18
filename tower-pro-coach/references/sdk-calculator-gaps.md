@@ -1,6 +1,6 @@
 # Community calculators and the SDK: what answers each question, and what is missing
 
-Checked 2026-12-11 against SDK 4.3.0 (`calc_list`, 1,753 calculators) from the calculator and tool threads in the Discord forum #player-driven-guides; updated 2026-12-12 for SDK 4.4.0 (1,764), which added seven of the missing calculators, six acronyms and three knowledge entries.
+Checked 2026-12-11 against SDK 4.3.0 (`calc_list`, 1,753 calculators) from the calculator and tool threads in the Discord forum #player-driven-guides; updated 2026-12-12 for SDK 4.4.0 (1,764), which added seven of the missing calculators, six acronyms and three knowledge entries, and 2026-12-18 for SDK 4.6.0 (1,771), which closes none of the gaps in § 2.
 
 **Rule for the coach.** TheTowerSDK is the only source of calculations. When a player asks a question one of these community tools answers, use the SDK handle in the middle column. Never quote a number from a community sheet or site, and never send the player to one in place of an answer. Where the SDK has nothing ("missing"), say the figure cannot be computed yet and work from the account's measured runs instead. Handles marked *generated* are exported from the SDK's source but not yet curated: read `calc_describe` before trusting one, and say it is uncurated when a recommendation rests on it. Handles marked *4.4.0* need that server or later: on an older one `calc_list` does not find them, so fall back to the "before 4.4.0" note.
 
@@ -33,6 +33,8 @@ Checked 2026-12-11 against SDK 4.3.0 (`calc_list`, 1,753 calculators) from the c
 | Community shorthand from the build guides | *4.4.0* `oracle_expand` knows `JFMS`, `devo`, `Krash`, `SWS`, `gOAt`, `Windmill` |
 
 Also exported by 4.4.0, uncurated: `mechanics.perkWaveInterval`, `mechanics.multiverseNexusOffsetSeconds`, `mechanics.recoveryPackagesPerWave`, `mechanics.galaxyCompressorSecondsPerPackage`.
+
+Exported by 4.6.0, uncurated: `mechanics.tournamentConditionLevelAt {league, condition, wave}` and `mechanics.tournamentHeatStepAt {wave}` (a heat condition's level, `meta-tournaments.md` § 7), `data.tournamentBracketPrizeMultiplier {league, playerCount}` (a small bracket's share of its prizes), `data.findLabUnlock {labName}` (the tier and wave that open a lab), `mechanics.waveAcceleratorEffectiveWave`, `mechanics.waveInfoTournamentSpawnChanceAt` and `mechanics.waveInfoTournamentSpeedStepAt`.
 
 ## 2. Still missing
 

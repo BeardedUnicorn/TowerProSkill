@@ -61,12 +61,14 @@ distinction in its advice.
 
 ### 1. Install the TheTowerSDK MCP server
 
-Use 4.3.0 or later if your game is on v30 (build 1320): it is the first release that reads a v30
-export, The Dome's unlock price and perk presets. The skill is checked against 4.0.0 to 4.4.0: 4.0.0
+Use 4.6.0 or later if your game is on v30.0.1 or v30.0.2 (builds 1326 and 1330): it has The Dome's stone
+prices, the new perk lab levels and a lab-speed relic older releases miss. 4.3.0 is the first release that
+reads a v30 export at all. The skill is checked against 4.0.0 to 4.6.0: 4.0.0
 grows the Death Wave health bonus through a battle and counts Enemy Balance as about 1.6 times the
 enemies; 4.0.1 leaves runs you ended yourself out of the survival fit; 4.1.0 gives the number an in-run
 upgrade card shows; 4.2.0 fits survival from every export copy you keep; 4.4.0 adds the calculators the community build guides
-call for (which tier to farm, perma stone paths, Multiverse Nexus and Golden Bot sync, perks by wave). Older servers still work with
+call for (which tier to farm, perma stone paths, Multiverse Nexus and Golden Bot sync, perks by wave); 4.5.0 reads build 1330 exports as
+checked; 4.6.0 checks its tables against the v30.0.2 game files. Older servers still work with
 less, and the coach says which of their figures are off.
 
 **Claude desktop app:** download `thetowersdk.mcpb` from the SDK's

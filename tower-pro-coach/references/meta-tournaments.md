@@ -1,9 +1,9 @@
 # Tournaments: leagues, rewards, builds and v29 changes
 
-Verified against game version: v30.0.0 — 2026-11-20, updated 2026-12-08 (v30 items added from the SDK's v30 facts and the patch-note preview; the rest as last checked on v29.2.3)
+Verified against game version: v30.0.2 — 2026-11-20, updated 2026-12-18 (prizes, heat, conditions and tournament waves from the v30.0.2 game files in SDK 4.6.0; other v30 items from the patch-note preview; strategy as last checked on v29.2.3)
 
 Main sources
-- SDK: `compartments/meta-game.ts`, `survival.ts`; `src/data/tournaments/data.ts` (leagues, rewards, heat profiles); `facts/v29.2.0/tournament-prizes.json`, `facts/v29.2.1/tier-battle-conditions.json`.
+- SDK: `compartments/meta-game.ts`, `survival.ts`; `src/data/tournaments/data.ts` (leagues, rewards, heat profiles); `facts/v30.0.2/` (`tournament-prizes.json`, `battle-conditions.json`, `tournament-waves.json`, `elite-spawns.json`).
 - Patch notes: v27.3 (Skip Decay, Skip Reduction – Multiply), v28.0 (Overheat), v29.0, v29.0.2, v29.1, v29.2.
 - Fandom wiki "Tournaments" (rewards match the SDK; its battle-condition text is pre-v27.3).
 - Community guides: Evan, "Small guide for new Legend tournament players (v28)"; DrAudacious, "Glass Cannon without Chrono Field" (Jan 2026). Both predate v29's tournament changes. Both re-read first-hand on 2026-12-11 from Discord #player-driven-guides (`meta-farming-builds.md` lists the channel's guides); the "Champion guide" there is a video and was not used.
@@ -72,6 +72,7 @@ Stones (and keys) by rank `[mechanic]`
 | Mythic | 475 (50) | 450 (45) | 425 (40) | 400 (37) | 385 (34) | 370 (31) | 355 (28) | 340 (25) | 325 (20) | 225 (8) |
 
 - "16–22/24" is ranks 16–22 up to Gold and 16–24 from Platinum; "bottom" is ranks 23–30 up to Gold and 25–30 from Platinum. Gems also rise with league (Copper 10–100, Mythic 335–900).
+- **A small bracket pays less, from Platinum up** (v30.0.2 game files; SDK 4.6.0): with 1 to 8 players every prize is multiplied by 0.1 / 0.7 / 0.8 / 0.8 / 0.9 / 0.9 / 0.95 / 0.95 and rounded down. A bracket of 9 or more, and any bracket below Platinum, pays the table. Pass `options: {playerCount}` to `data.getTournamentRewardsForLeague` when a player reports a short bracket.
 - `[consensus]` towerstats (Nov 2026): in Mythic the first goal is to stay in. Its bottom ranks still pay 225 stones and 8 keys, more than Legend's ranks 16–24.
 - Reading the table: a safe mid-table finish one league up beats a podium below it (Platinum 16–24 pays 50, Gold 5–6 pays 40; Champion 16–24 pays 100, Platinum 5–6 pays 80; Legend 16–24 pays 200 plus a key, Champion 5–6 pays 180). The bottom six from Platinum to Champion pay 20, so yo-yoing between leagues roughly breaks even at best. v29 rebuilt the tables so deliberate demotion does not pay. `[mechanic-derived]`
 
@@ -128,14 +129,25 @@ How to decide for one account `[consensus]`: list what is blocked. Blocked by co
 ## 7. Battle conditions and how to adapt
 
 `[mechanic]`
-- Copper has none. Above it, **heat** ramps with wave: your resistance to a condition is 95% effective at wave 0 and falls to 5% by wave 1000, so conditions bite hardest late. Silver uses a gentler ramp column than Gold and up.
+- Copper has none. Above it, **heat** ramps in 19 steps, at waves 0, 20, 40, 60, 80, 100, then every 50 to wave 500 and every 100 to wave 1000, and holds from there, so conditions bite hardest late. **Each condition has its own levels, by league** (v30.0.2 game files; SDK 4.6.0). The one curve from 95% to 5% that older SDKs and guides use for everything is the thorns figure for Champion and up only.
+
+| Condition | What the level is | Level at wave 100 / 500 / 1000 |
+|---|---|---|
+| Thorns, Knockback and Plasma Cannon Resistance | % of it lost (70 = thorns deal 30%) | Silver 15 / 34 / 60 · Gold 25 / 44 / 70 · Platinum 35 / 54 / 80 · Champion up 35 / 65 / 95 |
+| Orb Resistance | % | Silver and Gold 45 / 82 / 95 · Platinum 70 / 91 / 96 · Champion up 80 / 94 / 99 |
+| Death Ray Resistance, Enemy Speed | % | to Platinum 35 / 75 / 99 · Champion up 45 / 85 / 99 |
+| Armored Enemies | hits blocked | Silver 3 / 9 / 20 · Gold 6 / 18 / 50 · Platinum 6 / 30 / 60 · Champion up 15 / 65 / 100 |
+| Ultimate Weapon Durations | seconds off CF, GT, PS and BH | 3 / 7 / 10 in every league |
+| Death Defy Down | points | 6 / 20 / 30 in every league |
+
+  A level is the number the game sets; a counter lab lowers what it does. Any other condition or wave: `calc_run mechanics.tournamentConditionLevelAt {args: {league, condition, wave}}` (SDK 4.6.0, uncurated; 0 means the league does not have it). On an older server read the Heat panel instead.
 - **More Bosses** is fixed by league (table above), no ramp.
 - **Skip Decay** (v27.3, Gold up, fixed by league): enemy level skip chances lose 1% every 80 / 60 / 40 / 20 waves in Gold / Platinum / Champion / Legend.
-- **Skip Reduction – Multiply** (v27.3): ELS chances × 0.9 / 0.75 / 0.6 / 0.45 in Gold / Platinum / Champion / Legend, reduced by the Skip Reduction lab and the general Battle Condition Reduction lab. Mythic's value: look up. `[unverified here]`
+- **Skip Reduction – Multiply** (v27.3): ELS chances × 0.9 / 0.75 / 0.6 / 0.45 in Gold / Platinum / Champion / Legend, reduced by the Skip Reduction lab and the general Battle Condition Reduction lab. Mythic's level is 70 in the game files, where Legend's 55 is × 0.45, so × 0.30 by the same rule; its Skip Decay is level 85 to Legend's 80.
 - **Skip Reduction – Subtract** (the old "ELS reduction 10/20/30/50%") is **not** in tournaments since v27.3. The wiki's Tournaments page and some guides still state it.
-- Overheat conditions that can appear in tournaments (v28): More Fleets, More Elites, Damage Decay, Health Decay. Damage and Health Decay were removed from Legend and Mythic in 29.0.2. towerstats (19 Nov 2026) notes the wiki table still lists them; the patch note is the authority, and the day's Heat panel in game settles it.
+- Overheat conditions that can appear in tournaments (v28): More Fleets, More Elites, Damage Decay, Health Decay. Damage and Health Decay were removed from Legend and Mythic in 29.0.2, and the v30.0.2 game files list them in no league; the wiki table still shows them. More Fleets starts at wave 1000 in Legend and 500 in Mythic, More Elites at 2000 and 1000; no other league has either.
 - Legend guide note: UW Durations is a possible condition; Chrono Field duration at the higher breakpoint is described as making it immune. `[consensus, numbers in the guide]`
-- Condition pool (game names): Orb, Death Ray, Thorns, Knockback and Plasma Cannon Resistance; Enemy Speed; Enemy Attack Speed; Armored Enemies; More Enemies; One Enemy Type; Wave Jumps; Mass Enforcement; Ultimate Weapon Durations; the enemy Ultimates (Basic's, Fast's, Tank's, Ranged, Boss's, Protector's, Elite's, Ray's, Scatter's, Vampire's, and the fleet ones). Which are in the random pool per league: check the Heat button; do not assume.
+- Condition pool (game names): Orb, Death Ray, Thorns, Knockback and Plasma Cannon Resistance; Enemy Speed; Enemy Attack Speed; Armored Enemies; More Enemies; One Enemy Type; Wave Jumps; Mass Enforcement; Ultimate Weapon Durations; the enemy Ultimates (Basic's, Fast's, Tank's, Ranged, Boss's, Protector's, Elite's, Ray's, Scatter's, Vampire's, and the fleet ones). From the v30.0.2 game files, the random pool is the same 18 from Silver to Champion: the five resistances, Enemy Speed, Enemy Attack Speed, Armored Enemies, More Enemies, Ultimate Weapon Durations, Energy Shields Down, Death Defy Down, and the Basic's, Fast's, Tank's, Ranged, Boss's and Protector's Ultimates. Legend and Mythic add Mass Enforcement. One Enemy Type, Wave Jumps and the elite and fleet Ultimates are in no tournament league. Which ones a given tournament rolled: check the Heat button.
 
 **Adapting** `[consensus]`
 | Condition | Adjustment |
@@ -168,6 +180,7 @@ Long-term counters: the per-condition reduction labs and Battle Condition Reduct
 - **Decay conditions** removed from Legend and Mythic (29.0.2).
 - **Presets**: Global Presets can bind a tournament loadout (cards, workshop, bots, modules, guardian, and since v30 perks).
 - **v30** `[mechanic, as announced]`: entering a tournament beside a paused run (above); Heat's level is calculated after Intro Sprint or Wave Skip, so each Heat step comes one wave earlier during Intro Sprint (the notes say total difficulty is unchanged and it applies to everyone); a fleet enemy's mass stops growing at 10x its starting mass; Enemy Attack Speed slow holds an Overcharge only until its first shot, after which it clears all attack-speed reduction and is immune to slows, so slow-based fleet handling buys one delayed shot per Overcharge, not a stall; damage cap sliders are locked during Intro Sprint; The Dome, a defensive tenth UW whose block stacks reset on any hit (`meta-ultimate-weapons.md` § 2), untested in tournaments.
+- **v30.0.1 and 30.0.2**: game speed is kept apart for the tier run and the tournament. Playing a tournament beside a paused run desynced the Summon chip on 30.0.1; 30.0.2 fixes it, so a player still on 30.0.1 should end the farm run first if it uses Summon.
 - **Full-uptime UWs fire at run start** (29.1).
 - **29.2**: Defense % perk no longer offered at 98%; Scatter splits are tankier; CL+ Smite capped at 100; a practice pseudo-tournament for new players.
 - Ban waves and anti-cheat work in 29.1 changed some leaderboards.
@@ -193,6 +206,6 @@ What this means for old advice `[consensus]`
 
 - League, rank history and tickets for the account: the save readers (`run_extractor` / `read_save_field`, see `data-access.md`).
 - Reward rows: `TOURNAMENT_REWARD_ROWS` via `find_rows`, or `calc_run data.getTournamentRewardsForLeague {args: {league}}`. Heat profiles and battle-condition definitions: `oracle_map {family: "meta-game"}` (tournaments and events), `oracle_get` on a `tournament…` entity id, and the tables `TOURNAMENT_HEAT_PROFILES`, `TOURNAMENT_BATTLE_CONDITION_DEFINITIONS`.
-- Enemy scaling at a wave: `calc_run` `enemy.healthWave100Multiplier`, `enemy.damageWave100Multiplier` (with the tournament flag), `enemy.bossWaveInterval`. Elite spawn chance and the diminishing curve on enemy level reductions: `mechanics.eliteSpawnSinglePercentAtRow`, `mechanics.eliteSpawnDoublePercentAtRow`, `mechanics.diminishedLevelReductions` (SDK 1.7.0+; read `calc_describe` for the inputs first).
+- Enemy scaling at a wave: `calc_run` `enemy.healthWave100Multiplier`, `enemy.damageWave100Multiplier` (with the tournament flag), `enemy.bossWaveInterval`. Elite spawn chance and the diminishing curve on enemy level reductions: `mechanics.eliteSpawnSinglePercentAtRow`, `mechanics.eliteSpawnDoublePercentAtRow`, `mechanics.diminishedLevelReductions` (SDK 1.7.0+; read `calc_describe` for the inputs first). In a tournament elites spawn by the **league's** own thresholds (first elites at wave 215 in Gold, 103 in Legend and Mythic), while the Wave Info panel still shows the tier's chance: read `ELITE_SPAWN_SETUPS_BY_LEAGUE` (SDK 4.6.0), not the panel. The enemy mix by league: `mechanics.waveInfoSpawnChances {tier, wave, options: {tournament: true, league}}`.
 - Stone prices for targets: `calc_run uw.stoneCostBetween` or `form_calc uw.stones` (current → target level), `uw.stoneCost` (one level), `uw.statValue`, `uw.maxLevel`. Placings over time: `save_series {series: "save:tournament:rank"}`.
 - Patch changes since the pin: `patch_notes` (see `version.md`).

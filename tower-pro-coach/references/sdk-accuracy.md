@@ -5,7 +5,7 @@ its models are known to be off for real accounts. A player who quotes one of tho
 decision deserves to know, whether or not they record their battles.
 
 Written 2026-12-07 from comparing one account's recorded battles (TowerCollect, Tier 7 farming, 17 runs)
-with SDK 4.0.0 and 4.0.1, and updated 2026-12-08 for SDK 4.1.0–4.3.0 and game v30. It holds for that
+with SDK 4.0.0 and 4.0.1, and updated 2026-12-08 for SDK 4.1.0–4.3.0 and game v30, and 2026-12-18 for SDK 4.5.0 and 4.6.0. It holds for that
 account; the SDK's own `oracle_traps` is the live list.
 
 ## Contents
@@ -24,8 +24,12 @@ The server does not report its version through a tool. Find it, in order:
    MCP config starts. If the player runs the `.mcpb` extension instead, the app shows its version.
 2. Otherwise tell versions apart by what answers (`references/older-servers.md` lists the tells for
    older builds). For the fixes below:
+   - **4.6.0 or later**: tables checked against the v30.0.2 game files. Tell: `calc_list {filter:
+     "findLabUnlock"}` matches `data.findLabUnlock`; 1,771 calculators in all.
+   - **4.5.0 or later**: a build 1330 export reads `checked: true`, and the patch-note archive reaches
+     v30.0.2 (`patch_notes`).
    - **4.4.0 or later**: the build-guide calculators (`references/sdk-calculator-gaps.md`). Tell:
-     `calc_list {filter: "farmingTiers"}` matches `planning.farmingTiers`; 1,764 calculators in all.
+     `calc_list {filter: "farmingTiers"}` matches `planning.farmingTiers`; 1,764 calculators in 4.4.0 and 4.5.0.
    - **4.3.0 or later**: reads game v30. Tell: `list_exports {entry: "save", filter: "PerkPresets"}`
      matches `readPerkPresetsFromSaveRoot`, and `calc_run uw.unlockStonesBetween {args: {ownedFrom: 0,
      ownedTo: 10}}` gives 13,355 (`null` before).
@@ -54,15 +58,18 @@ and, if the player has one, what their measurement says. Do not average a model 
 | **Game speed in tournaments** | Farm battles ran 3.92–3.97 game seconds per real second at x5, Gold tournaments 3.49–3.58: about 13% below the SDK's x4 | all at 2026-12-07 (the other thread left farm speed at x4) | Convert a tournament's game time with that battle's own clocks (`realGameSpeed`, or the Battle Report's Game Time ÷ Real Time). Never divide by the displayed x5. |
 | **First enemy attack level skip** | The game counts its first attack skip one skip earlier than `simulateEnemyLevelSkips`, before wave 200 | all | Treat a low attack count early in a battle as off by one, not as a different chance. |
 
-**Game v30 (build 1320): what no model has yet.** Say these once when they bear on the advice.
+**Game v30 (builds 1320 to 1330): what no model has yet.** Say these once when they bear on the advice.
 
-| Area | State at SDK 4.3.0 | What to say |
+| Area | State at SDK 4.6.0 | What to say |
 | --- | --- | --- |
-| **The Dome** | In no model: eHP (`epaths.effectiveHealth`, `plan_effective_path` health), `survival_rank` and `survival.simulateRun` ignore its block, and no calculator prices or values its levels | For an account that owns it, survival figures are understated by an unknown amount. Quote the player's own death waves, and read its level prices in game. |
-| **Ray's attack** | The SDK has no Ray attack figure; TowerCollect read it at twice Basic's on build 1320 (equal on build 1301) | A survival fit made from v29 runs may flatter v30 runs that die to Rays. Compare death waves and killers before and after the update; do not pool them without saying so. |
-| **Perk labs and perk 29** | First Perk Choice levels 2–3, Ban Perks level 9 and the Presets lab's level 6 are not in the lab catalog; the Dome perk is not in `PERK_IMPORT_CATALOG` | `lab.coinCostBetween` returns `null` for them and `plan_spending` cannot rank them: the player reads the price on the Labs screen. |
-| **UW+ gate** | `next_unlocks` and `uw.plusUnlockStonesBetween` still describe "all nine" | Unknown whether The Dome is required first. Do not state a count. |
-| **A v29 export** | One ten-rung ladder for every export | `data-access.md` § 7, "An older export on SDK 4.3.0". |
+| **The Dome** | In no model: eHP (`epaths.effectiveHealth`, `plan_effective_path` health), `survival_rank` and `survival.simulateRun` ignore its block. Its levels are priced and valued from 4.6.0 (`null` before) | For an account that owns it, survival figures are understated by an unknown amount. Quote the player's own death waves. |
+| **Ray's attack** | SDK 4.6.0 takes Ray's attack as equal to Basic's, from the v30.0.2 game files; TowerCollect read it on the Wave Info panel at twice Basic's on build 1320 (equal on build 1301). Why they differ is not known | A survival fit made from v29 runs may flatter v30 runs that die to Rays. Compare death waves and killers before and after the update; do not pool them without saying so. |
+| **UW+ gate** | `next_unlocks` and `uw.nextPlusUnlockStoneCost` still say "all nine", wording from before v30 | Unknown whether The Dome is required first. Do not state a count. |
+| **A v29 export** | One ten-rung ladder for every export | `data-access.md` § 7, "An older export on SDK 4.3.0 or later". |
+
+**Fixed in 4.6.0: what an older server gets wrong on v30.** `older-servers.md`, "Older than 4.6.0", has the list
+(tournament heat, the new perk labs, The Dome's prices, lab speed short of one relic, several substats). On
+4.6.0 repeat none of it.
 
 **Not an SDK error: enemies per wave late in a run.** Past wave 2,000 STATS shows 5–22% fewer enemies per
 wave than the SDK's spawn model (141–166 against 171–179). Those are enemies *destroyed*; as a tower starts
@@ -88,7 +95,8 @@ Quote these as models without a caveat:
 
 The SDK records each known modelling gap as a trap in its knowledge base, and newer releases add and
 retire them. From SDK 4.0.1 the wave skip, attack level skip and late enemy count findings above are there;
-from 4.3.0 so are The Dome's missing stone ladder, the tenth weapon and the v30 perk and tournament rules.
+from 4.3.0 so are the tenth weapon and the v30 perk and tournament rules, and 4.6.0 retires The Dome's missing
+stone ladder.
 Call `oracle_traps {id: "<area>"}` with a plain name (`"wave skip"`, `"enemy level skip"`,
 `"in-run upgrades"`, `"survival"`, `"game speed"`, `"ultimate weapon"`, `"perks"`) when:
 

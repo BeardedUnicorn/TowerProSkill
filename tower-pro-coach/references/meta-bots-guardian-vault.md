@@ -1,6 +1,6 @@
 # Bots, medals, Guardian, Vault, relics, themes, guild and daily missions
 
-Verified against game version: v30.0.0 — 2026-11-20, updated 2026-12-08 (v30 items added from the SDK's v30 facts and the patch-note preview; the rest as last checked on v29.2.3)
+Verified against game version: v30.0.2 — 2026-11-20, updated 2026-12-18 (bot, guardian chip, vault, relic and daily-mission tables agree with the v30.0.2 game files as SDK 4.6.0 reads them; strategy as last checked on v29.2.3)
 
 Main sources
 - SDK: `compartments/bots.ts`, `guardian.ts`, `guild.ts`, `vault.ts`, `themes.ts`, `daily-missions.ts`, `progression.ts` (relics), `meta-game.ts` (events), `footguns.ts`; `facts/v29.2.1/vault-upgrades.json`; `src/data/bots`, `guild`, `themes`.
@@ -73,7 +73,7 @@ Adjustments for the current game `[consensus]`
 
 - Bought and levelled with medals. Unlock price depends on how many bots you already own (positional ladder in the SDK table `BOT_BASE_UNLOCK_COSTS`, read by `calc_run data.getBotUnlockCost {args: {unlockedBotCount}}`; confirm one price on screen before quoting, since that calculator is generated, not curated). Level costs and stat ladders per bot: `BOT_UPGRADES_DATA` or `form_calc bot.upgrade`; medals for a run of levels in one call: `calc_run bot.statCostBetween {args: {botLabel, statName, fromLevel, toLevel}}` (SDK 2.0.0; `null` past the stat's cap, not a clamped total).
 - Level cost: 100 medals for the first level of a stat, +40 for each level after. Each stat has its own maximum: Cooldown 15 on every bot; Duration and Bonus 30 on Golden and Amplify; Range 15–20 by bot; Bot Bot Bonus 19; Flame Bot Damage 30. Never assume one "bot level".
-- Tower range amplifies bot range. Relics and the Vault add more.
+- Tower range amplifies bot range. Singularity Harness, the Vault's Bot Range and Bot Range relics each add metres to **every** bot's Range, the Bot Bot's included (SDK 4.6.0; older calculators left the relics out, and the Bot Bot altogether).
 - Bots can be switched off individually.
 
 **Cooldowns and why they are a trap** `[mechanic]`
@@ -129,7 +129,7 @@ Which first `[consensus, thin]`: Bonus Cells for lab speed if cells are the bott
 
 **Mechanics** `[mechanic]`
 - Unlock: 200 bits, one chip slot, two chips (Ally, Attack). Second slot 200 bits, third 300. A fourth is listed as unavailable.
-- Shop chips, 200 tokens each: Bounty, Fetch, Summon (season 5), Scout (season 7).
+- Shop chips, 200 tokens each: Bounty, Fetch, Summon (season 5), Scout (season 7). A tenth chip, Repair, is in the v30.0.2 game files but not released: do not save bits or tokens for it.
 - Each chip has three separately levelled tracks (cooldown plus two stats), each with its own maximum. Level 1 is free. Maxing one chip costs roughly 13,000–14,500 bits.
 - Chips cannot be changed during a run. It only fights with at least one chip equipped and while in a guild.
 - Respec: 150 gems, once a week, refunds chip and slot bits (not the 200 unlock). The Vault lowers the price and, with Guardian Presets, removes the limit.

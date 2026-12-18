@@ -1,6 +1,6 @@
 # Meta: Workshop and Labs
 
-Verified against game version: v30.0.0 — 2026-11-20, updated 2026-12-08 (v30 items added from the SDK's v30 facts and the patch-note preview; the rest as last checked on v29.2.3)
+Verified against game version: v30.0.2 — 2026-11-20, updated 2026-12-18 (workshop values and prices, lab ladders, lab gates and milestones agree with the v30.0.2 game files as SDK 4.6.0 reads them; strategy as last checked on v29.2.3)
 
 Main sources
 - SDK knowledge base (`TheTowerSDK/src/knowledge/compartments`: workshop, labs, tower, combat, survival, attack, footguns; `LAB_CATALOG`, `LAB_UNLOCKS`, `facts/v29.2.0/workshop-enhancement-caps.json`, `facts/v29.2.1/labs.json`; official patch notes to 2026-11-19). Source of every `[mechanic]`.
@@ -38,7 +38,7 @@ Costs and durations: never quote from a table in this file. Compute with the MCP
 - What follows from that (the coach's reasoning, not tested community advice): Workshop levels never make in-run levels dearer, and the first in-run levels of any stat are cheap (Health rows 0–100 total about 148K cash). Late in a long run the free upgrades have already moved every row they landed on, so the next cash level of a stat with many free levels costs far more than it did at wave 1.
 - `[mechanic]` Upgrades unlock in chains; affordable does not mean available.
 - `[mechanic]` Workshop maximum is not the stat's cap. Defense % reaches 49.5% from the workshop against a 98% hard cap; Orbs 4 of 14; labs, cards, modules, relics and vault add on top. Thorns is the exception: 99% from the workshop alone.
-- `[mechanic]` Two upgrades improve downward (Shockwave Frequency, Wall Rebuild) and Knockback Force dips at level 30. "More levels = bigger number" is wrong for those three.
+- `[mechanic]` Two upgrades improve downward (Shockwave Frequency, Wall Rebuild): "more levels = bigger number" is wrong for those. Knockback Force always rises, but more slowly above 5 (4.75 at level 29, 4.90 at 30, 6.13 at its cap of 40). The dip at level 30 that the wiki and SDKs before 4.6.0 show is not in the game, so no level of it is a downgrade.
 - `[mechanic]` Free upgrades (three separate per-wave chances, up to 49.5% each from workshop, 90.75% with card and perk) level in-run cash stats for free. This is why a build that wants a stat at 0 during a run must also zero the matching free-upgrade chance. Each free level also moves that stat's cash price one row up, as a bought level does.
 - `[mechanic]` Section discounts: Workshop Attack/Defense/Utility Discount labs, 99 levels each, to 49.5%. They discount upgrade levels only. The "Unlock…" buttons that open new workshop rows (the Wall at 500M, Rend Armor at 500B, and so on) are always full price. `next_unlocks` gives the next unlock on each tab, what it opens and its price beside the coin balance.
 - Coaching consequence: workshop advice is always build-relative. Ask (or infer from the save) whether the player farms eHP, devo or hybrid before saying "max X".
@@ -104,7 +104,7 @@ General reason behind most "don't": a workshop coin spent on a stat the farm bui
 - Formulas that explain priorities: eHP = (Health + Defense Absolute) / (1 - Defense %), with Health
   including the Death Wave health bonus, which starts each battle at x1 and grows to the Death Wave Health
   lab's cap with tagged kills (SDK 4.0.0; see meta-ultimate-weapons.md). The Effective Paths sheet takes
-  the cap from wave 1, so an eHP figure quoted from it is the late-run value; damage taken = damage x (1 - Def%) - Def Abs; each enemy hit that lands multiplies that enemy's damage by x1.04 (heat-up). Near the 98% cap, each Defense % point is worth far more than the previous one; flat defense matters only while hits are small.
+  the cap from wave 1, so an eHP figure quoted from it is the late-run value; damage taken = damage x (1 - Def%) - Def Abs. Chrono Field's damage reduction sits outside the 98% cap and applies before Defense Absolute (the developers corrected the in-game text in v30.0.1; the wiki still says after). Each enemy hit that lands multiplies that enemy's damage by x1.04 (heat-up). Near the 98% cap, each Defense % point is worth far more than the previous one; flat defense matters only while hits are small.
 
 ## 5. Workshop Enhancements
 
@@ -121,7 +121,7 @@ Rule: enhancements are a late coin sink with a brutal curve. Open them when the 
 ## 6. Presets and respec
 
 - `[mechanic]` Workshop Respec lab: one level, T4 W30, 3M coins. Respec refunds coin upgrades. `[consensus]` Respec costs 150 gems, refunds the undiscounted price, and does not touch UWs; the Vault can discount it.
-- `[mechanic]` v29 Presets lab (renamed from Card Presets; T1 W400): level 1 Card presets 350K, level 2 Workshop presets 35M, level 3 Bot presets 3.5B, level 4 Module presets 350B, level 5 Guardian presets 35T, level 6 Perk presets 350T (v30, as announced; research time not read). Two slots each on unlock, more through the Vault. Switching presets is free; respeccing a preset still costs gems.
+- `[mechanic]` v29 Presets lab (renamed from Card Presets; T1 W400): level 1 Card presets 350K, level 2 Workshop presets 35M, level 3 Bot presets 3.5B, level 4 Module presets 350B, level 5 Guardian presets 35T, level 6 Perk presets 350T (v30; 18 days before lab speed). Two slots each on unlock, more through the Vault. Switching presets is free; respeccing a preset still costs gems.
 - `[mechanic]` Global Presets lab: T11 W60, one level, 100T coins, long research. Binds a set of presets to a battle type (farm, tournament).
 - Use `[consensus]`: a Farm preset and a Tournament/Push preset at minimum; one preset per Dissonant type once the player runs them (a preset with the disabled tab's spend moved elsewhere is not required, but a devo farm preset and a full-stat push preset are). Recommend a gem respec only to fix a preset that is structurally wrong (for example attack stats bought on a devo farm, or an early Wall); never as a routine swap, since switching is now free.
 
@@ -130,7 +130,7 @@ Rule: enhancements are a late coin sink with a brutal curve. Open them when the 
 - `[mechanic]` Labs cost coins and real time, are permanent, and cannot be turned off (the wiki states "range" as the one exception; which Range lab is `[unverified]`, see `footguns.md`). Most must be unlocked by a milestone: of 236 named labs only 58 are open from the start; gates run T1–T23. A recommended lab must be checked against the account's per-tier best waves (`LAB_UNLOCKS`, SDK `isLabUnlockedAt`).
 - `[mechanic]` Slots: first free at T1 W30; slots 2–5 cost 100 / 400 / 1,400 / 3,000 gems; five is the maximum.
 - `[mechanic]` Stopping a lab refunds the coins in full and keeps accrued progress; resuming charges the full cost again. Switching labs therefore costs slot time, not coins. A coin-starved player can pull coins out of a long lab temporarily.
-- `[mechanic]` Cost and time mostly rise together; three labs are cheap but slow (Chain Lightning Shock, Missile Barrage, Common Drop Chance); none is expensive and fast. 22 labs are one-shot unlocks (Unlock Perks, Workshop Respec, Auto Pick Perks, First Perk Choice, Package After Boss...).
+- `[mechanic]` Cost and time mostly rise together; three labs are cheap but slow (Chain Lightning Shock, Missile Barrage, Common Drop Chance); none is expensive and fast. 21 labs are one-shot unlocks (Unlock Perks, Workshop Respec, Auto Pick Perks, Package After Boss...); First Perk Choice was one until v30 gave it three levels.
 - `[mechanic]` Labs Coin Discount: 99 levels x 0.3% = 29.7%. Labs Speed: 99 levels to x2.98, plus relic and milestone lab speed. Labs Speed applies to its own research, so its next level takes about half the time a model without that would say at level 54 (239.75 h on screen against 498.68 h). For a running lab quote `activeQueue[].remainingSecondsWithSpeedUp`, which also counts the slot's cell boost. Cell boosts 1.5x–8x (see `meta-economy.md` section 6). Gem rush skips the whole remainder only; gold-boxing (maxing) a lab improves rush efficiency by 0.015x each.
 
 ## 8. Lab priorities by stage
@@ -193,7 +193,7 @@ How to tell which: compare coins on hand and daily income with the summed cost o
 `[mechanic]` (levels; use `lab.maxLevel` to confirm, `lab.valueAtLevel` for values)
 - Game Speed 7 (x5.0). Labs Speed 99 (x2.98). Labs Coin Discount 99 (29.7%). Workshop discounts 99 each (49.5%).
 - Damage, Health, Health Regen, Defense Absolute 100; Attack Speed, Critical Factor, Coins/Kill, Cash Bonus 99; Defense % 50 (+10%); Super Crit Chance 50, Super Crit Mult 40; Range 80.
-- Perks: Standard Perks Bonus 25, Waves Required 100, Improve Trade-off 10, Ban Perks 9 (8 before v30), First Perk Choice 3 (1 before v30), Perk Option Quantity 2, Auto Pick Ranking 32. The SDK's lab catalog still ends at Ban Perks 8 and First Perk Choice 1 at 4.3.0, so `lab.coinCostBetween` returns `null` for the new levels: read their price on the Labs screen.
+- Perks: Standard Perks Bonus 25, Waves Required 100, Improve Trade-off 10, Ban Perks 9 (8 before v30), First Perk Choice 3 (1 before v30), Perk Option Quantity 2, Auto Pick Ranking 32. The levels v30 added are priced from SDK 4.6.0 (`lab.coinCostBetween`; `null` before): First Perk Choice 2 and 3 cost 1T and 1q coins, Ban Perks 9 costs 10q. See `meta-economy.md` § 9 for their research times.
 - UW labs: GT Bonus 25 (+3.75), GT Duration 20 (+20s), BH Coin Bonus 20 (x11), DW Coin Bonus 20 (x2.5), DW Cells Bonus 20 (x3), SL Coin Bonus 20 (x3), CF Duration 30 (+30s), CF Reduction % 30, CF Range 20, Missile Amplifier 25, Spotlight Missiles 18.
 - Modules: Module Shard Cost 30, Module Coin Cost 30, Reroll Shards 100, Daily Mission Shards 50, Shatter Shards 5.
 - Late: Dissonant Echo 21 each, Enhancement discounts 100 each, Assist Module labs 30 each, Primary Module Bonus 30 each, Card Mastery labs 9 per card.
@@ -210,5 +210,5 @@ How to tell which: compare coins on hand and daily income with the summed cost o
 ## 13. What v27–v29 changed
 
 - `[mechanic]` v27: fleets from T14, assist modules, enhancement coin-discount labs. v28: Dissonant Echo labs, Bot+ (stones + medals), Overheat. v28.3: tiers 22–24, fleet labs, enhancement caps raised (600/300/250/150/100/60). v29: Presets lab with Workshop/Bot/Module/Guardian presets and free switching, Global Presets lab, Wall Regen shown on Wall Health, module levels moved to slots (old coin/shard spend refunded), Vault rework, three new fleet labs. v29.1: Primary Module Bonus labs. v29.2: Defense % perk hidden at 98%; no ranged enemies on T1 waves 1–20.
-- `[mechanic, as announced]` v30: Presets lab level 6 (Perk presets), two more First Perk Choice levels and one more Ban Perks level; Protector Damage Reduction research fixed to apply its stated values; no labs yet for The Dome.
+- `[mechanic]` v30: Presets lab level 6 (Perk presets), two more First Perk Choice levels and one more Ban Perks level. `[mechanic, as announced]` Protector Damage Reduction research fixed to apply its stated values; no labs yet for The Dome.
 - Older guides that say "respec to change build", "enhancements cap at 200/400", "Defense % caps at 90%", or that omit presets and Dissonance are out of date.

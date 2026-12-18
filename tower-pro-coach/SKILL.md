@@ -2,7 +2,7 @@
 name: tower-pro-coach
 description: Coaches a player's account in The Tower – Idle Tower Defense from their own game export. Use when the user asks to be coached in The Tower, shares or mentions a tool_export.json or game export, asks "review my account", "what should I do next", where to spend stones, gems, coins, medals, keys or cells, which UW, lab, card, module, bot or relic to get next, how to farm more coins or cells, push tiers, climb tournament leagues or use the current event, or asks any progression question in the game's own terms (GT, BH, DW, perma, sync, devo, eHP, Legends, dissonance) even if the game is not named. Reads the export through the BeardedUnicorn/TheTowerSDK MCP server, covers the whole account (workshop, labs, cards, modules, ultimate weapons, bots, guardian, vault, relics, events, currencies, tournaments, last 30 runs), prices every recommendation with the SDK's calculators, ranks the highest-value next steps, flags permanent choices and tracks progress between sessions.
 license: MIT
-compatibility: Requires the BeardedUnicorn/TheTowerSDK MCP server, 4.0.0 or later, 4.3.0 for a game v30 export (checked against 4.0.0 to 4.4.0; 4.4.0 adds the calculators `references/sdk-calculator-gaps.md` lists; older builds still answer, with the gaps references/older-servers.md lists). Node 22+ for the optional snapshot script, Python 3 for the snapshot diff, the advice log and the optional TowerCollect run summary.
+compatibility: Requires the BeardedUnicorn/TheTowerSDK MCP server, 4.0.0 or later, 4.6.0 for a game v30 export (checked against 4.0.0 to 4.6.0; 4.3.0 is the first that reads v30, 4.4.0 adds the calculators `references/sdk-calculator-gaps.md` lists, 4.6.0 prices The Dome and the new perk lab levels; older builds still answer, with the gaps references/older-servers.md lists). Node 22+ for the optional snapshot script, Python 3 for the snapshot diff, the advice log and the optional TowerCollect run summary.
 ---
 
 # Tower Pro Coach
@@ -45,7 +45,9 @@ there, say once which figures it gets wrong and that updating fixes them, and us
 `references/older-servers.md`, which lists every older build's tells and gaps. In short: before 4.0.0
 eHP and kill counts run too high; before 3.0.0 there is no spending plan. A server from 4.0.0 to 4.2.0
 is fine for a v29 export but predates game v30: on a v30 export it warns that the build is newer, and
-misses the tenth weapon's unlock price and the perk presets (same file, "Older than 4.3.0"). A server that answers without
+misses the tenth weapon's unlock price and the perk presets (same file, "Older than 4.3.0"). One from 4.3.0 to
+4.5.0 reads v30 but cannot price The Dome's levels or the new perk lab levels, and has tournament heat wrong
+(same file, "Older than 4.6.0"). A server that answers without
 prices was updated but not rebuilt or restarted (same file, "Stale build").
 
 Tool arguments are checked strictly: a misspelt or misplaced argument is refused, not ignored. The export
@@ -131,7 +133,7 @@ export and not from a comparison.
 Snapshots live in `~/.tower-coach/snapshots/<playerKey>/`, next to an `advice-log.md` of what you
 recommended in earlier sessions. The script prints the key (`snapshot ok: player <playerKey>`) and the
 file it wrote; that player folder, not its parent, is what `plan_spending` and `survival_rank` take as
-`snapshotsDir`. The same line ends with the SDK version it loaded (`SDK 4.4.0`): note it for Step 7.
+`snapshotsDir`. The same line ends with the SDK version it loaded (`SDK 4.6.0`): note it for Step 7.
 If a previous snapshot exists, the diff tells you what the player actually
 did since last time — open with that ("since the 12th you finished three labs and took GT cooldown down
 two levels") and check your earlier advice against it: what they followed, what they skipped, and whether
@@ -313,7 +315,7 @@ cannot be undone or refunded — players asking a quick question are the ones ab
 
 The export carries a build number rather than a version string (`readExportInfoFromSaveRoot` →
 `versionNumber`; the snapshot's `meta.gameVersion` translates it when the SDK knows the build). Compare it
-with the pin in `references/version.md` (v30.0.0, build 1320). If the player's game is newer,
+with the pin in `references/version.md` (v30.0.2, build 1330). If the player's game is newer,
 follow the freshness protocol there (`patch_notes` first, then the official blog/wiki/subreddit via web
 search if you have it) and adjust before advising. If it is older, the player has not updated: leave
 out what their version does not have (on v29: The Dome, perk presets, a tournament beside a paused run)
