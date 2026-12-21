@@ -61,14 +61,16 @@ distinction in its advice.
 
 ### 1. Install the TheTowerSDK MCP server
 
-Use 4.6.0 or later if your game is on v30.0.1 or v30.0.2 (builds 1326 and 1330): it has The Dome's stone
-prices, the new perk lab levels and a lab-speed relic older releases miss. 4.3.0 is the first release that
-reads a v30 export at all. The skill is checked against 4.0.0 to 4.6.0: 4.0.0
+Use 6.5.0 or later: its formulas come from the v30.0.2 game files, it plans the levels a tournament wave takes, and
+its survival ranking is steadier. If your game is on v30.0.1 or v30.0.2 (builds 1326 and 1330), 4.6.0 is the least: it has
+The Dome's stone prices, the new perk lab levels and a lab-speed relic older releases miss. 4.3.0 is the first release that
+reads a v30 export at all. The skill is checked against 4.0.0 to 6.5.0: 4.0.0
 grows the Death Wave health bonus through a battle and counts Enemy Balance as about 1.6 times the
 enemies; 4.0.1 leaves runs you ended yourself out of the survival fit; 4.1.0 gives the number an in-run
 upgrade card shows; 4.2.0 fits survival from every export copy you keep; 4.4.0 adds the calculators the community build guides
 call for (which tier to farm, perma stone paths, Multiverse Nexus and Golden Bot sync, perks by wave); 4.5.0 reads build 1330 exports as
-checked; 4.6.0 checks its tables against the v30.0.2 game files. Older servers still work with
+checked; 4.6.0 checks its tables against the v30.0.2 game files; 5.0.0 and 6.0.0 take its formulas from them; 6.1.0 adds the
+tournament planner. Older servers still work with
 less, and the coach says which of their figures are off.
 
 **Claude desktop app:** download `thetowersdk.mcpb` from the SDK's
@@ -214,8 +216,9 @@ claude plugin update tower-pro-coach@tower-pro-skill
 The cases in `tower-pro-coach/evals/` run with `claude plugin eval` on a made-up account in
 `tower-pro-coach/evals/fixtures/` (its README says what it holds), never on your own export: every
 prompt names the fixture's export, snapshot folder and, where the case needs them, recorded battles, and
-gives "today" so the results do not drift. The runner works in an isolated home folder with no MCP servers
-of its own, so give the skill folder a server for the run: create `tower-pro-coach/.mcp.json` (ignored by
+gives "today" so the results do not drift. An eval runs in an empty temporary folder, and its shell can read nothing
+under `evals/`, so each case's `scaffold.sh` copies the player (and the SDK's build, for the snapshot script) into that
+folder first: pass `--scaffold`, or the case has no files. The runner has no MCP servers of its own, so give the skill folder a server for the run: create `tower-pro-coach/.mcp.json` (ignored by
 git) with the same `thetowersdk` entry as above, pointing the export at the fixture:
 
 ```json
@@ -234,14 +237,14 @@ git) with the same `thetowersdk` entry as above, pointing the export at the fixt
 Then run one case at a time (`--case` takes a single name or glob):
 
 ```bash
-claude plugin eval ./tower-pro-coach --case full-account-review --mocks off --ablation none --allow-tools Bash Write Edit mcp__plugin_tower-pro-coach_thetowersdk
+claude plugin eval ./tower-pro-coach --case full-account-review --scaffold --mocks off --ablation none --no-publish --allow-tools Bash Write Edit mcp__plugin_tower-pro-coach_thetowersdk
 ```
 
-`--mocks off` starts the real server as you, outside the sandbox. Run `refuses-without-sdk-server` with
+`--mocks off` starts the real server as you, outside the sandbox, and `--scaffold` runs the case's `scaffold.sh` as you.
+`--no-publish` keeps the report on your machine. Run `refuses-without-sdk-server` with
 the `.mcp.json` removed and without `--mocks off`: that case checks what the coach does when the server
-is missing. Results are written under `evals/results/`, which is ignored by git. A case may add a snapshot
-or an advice entry under `evals/fixtures/snapshots/`: discard those changes (`git checkout --
-tower-pro-coach/evals/fixtures`) before the next run.
+is missing. Results are written under `evals/results/`, which is ignored by git. What a case
+writes (snapshots, the advice log) stays in its temporary folder.
 
 ## Game version
 

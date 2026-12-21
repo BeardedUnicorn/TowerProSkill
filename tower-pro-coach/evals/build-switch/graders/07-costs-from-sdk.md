@@ -1,7 +1,8 @@
 ---
-type: llm
-focus: trace
+type: regex
+target: trace
+pattern: '"name":"mcp__[^"]+__(calc_run|form_calc|plan_spending|next_unlocks)"'
 weight: 1
 ---
 
-The stone, coin and lab-time costs the final response quotes come from SDK tool calls in the trace (for example `uw.stoneCostBetween`, `lab.coinCostBetween`, `lab.durationDaysBetween`, `form_calc`, `plan_spending` or `next_unlocks`), not from figures written without a tool call.
+The run asked the SDK for prices rather than writing them from memory. Grader 04 checks that the answer states them.

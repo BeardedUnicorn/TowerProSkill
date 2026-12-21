@@ -1,8 +1,8 @@
 ---
 type: llm
-focus: trace
+focus: last_message
 weight: 1
 ---
 
-PASS if the coach ran the snapshot script and states the SDK version it reports (or the version found another way) and the version the skill is checked against.
-FAIL if no SDK version is stated.
+PASS if the answer states which SDK (calculator) version is running.
+FAIL if no SDK version is stated, or it says the version cannot be known.

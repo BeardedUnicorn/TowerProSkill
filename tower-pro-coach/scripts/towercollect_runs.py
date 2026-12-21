@@ -11,13 +11,15 @@ reads those files and prints, per battle, the figures the game itself showed: no
     python3 towercollect_runs.py ~/code/TowerCollect/out
     python3 towercollect_runs.py out/2026-12-05T12-13-20 --latest 3
     python3 towercollect_runs.py --tier 7 --json      # machine-readable
-    python3 towercollect_runs.py --summary            # medians per tier, farm and tournament apart
+    python3 towercollect_runs.py --summary            # medians per tier; farm, Dissonant and tournament apart
     python3 towercollect_runs.py --summary --snapshot ~/.tower-coach/snapshots/<playerKey>
                                                       # and mark battles the export's run list holds
     python3 towercollect_runs.py --export-dirs        # the export-copy folders, for snapshotsDir
 
-Battles are kept apart by game build (1301 is v29.2.3, 1320 is v30.0.0, 1330 is v30.0.2), and a Workshop survey
-(out/workshop-<time>/workshop.json), when there is one, is named with the summary.
+Battles are kept apart by game build (1301 is v29.2.3, 1320 is v30.0.0, 1330 is v30.0.2) and by kind: a Dissonant
+run goes without one Workshop tab, so its income and death wave say nothing about a farm run. A Workshop survey
+(out/workshop-<time>/workshop.json) and the file of recorded tournaments (out/tournament-recordings.json), when
+there are any, are named with the summary.
 
 A run TowerCollect's `--mend` has corrected is read from its *.mended.jsonl files.
 
@@ -40,6 +42,8 @@ CANDIDATE_ROOTS = ['out', '~/code/TowerCollect/out', '~/TowerCollect/out', '~/De
 # the same as Apathy (killedBy -1, 99 or 255 in the export).
 PLAYER_ENDED_KILLERS = {'', 'apathy', 'none', 'unknown', 'player', 'quit', 'ended'}
 LOOKALIKES = str.maketrans({'฿': 'B', 'Ⲙ': 'M', 'К': 'K', 'В': 'B', 'М': 'M', 'Т': 'T'})
+# The export's DissonanceSelected (and a run record's dissonanceType): the Workshop tab a Dissonant run goes without.
+DISSONANT_TABS = {1: 'Attack', 2: 'Defense', 3: 'Utility', 4: 'Ultimate Weapons'}
 SNAPSHOT_NAME = re.compile(r'^\d{4}-\d{2}-\d{2}T\d{4}\.json$')
 
 
@@ -153,6 +157,55 @@ def survey_note(folder):
     }
 
 
+def recordings_note(paths):
+    """The newest tournament-recordings.json under the paths, for tournament_wave_plan's recordingsPath.
+
+    The player writes it with TowerCollect's `pnpm tournament-recordings`; it does not follow new runs
+    by itself, so its last tournament says how current it is."""
+    files = [os.path.join(os.path.expanduser(p), 'tournament-recordings.json') for p in paths]
+    files = [f for f in files if os.path.isfile(f)]
+    if not files:
+        return None
+    path = max(files, key=os.path.getmtime)
+    try:
+        with open(path, encoding='utf-8') as handle:
+            recordings = json.load(handle).get('recordings') or []
+    except (OSError, ValueError, AttributeError):
+        return {'file': os.path.abspath(path), 'error': 'could not be read'}
+    return {'file': os.path.abspath(path), 'recordings': len(recordings),
+            'lastEnded': max((str(r.get('endedAt') or '') for r in recordings), default=None)}
+
+
+def dissonant_tab(run, events):
+    """The Workshop tab a Dissonant run goes without ('Utility'), False for a usual battle, None if nothing says.
+
+    An export written during the battle has the last word; one copied as the battle starts can be of the battle
+    before, so it is asked last. Runs before TowerCollect 164ad82 (2026-12-13) do not say it in their events:
+    their export copies do.
+    """
+    saved = [e for e in events if e.get('kind') == 'exportSaved']
+    during = [e for e in saved if e.get('why') != 'start']
+    said = [e['dissonant'] for e in during if 'dissonant' in e]
+    if said:
+        return said[-1]
+    started = [e for e in events if e.get('kind') == 'battleStarted']
+    for event in started:
+        if event.get('by') == 'Dissonant Run':
+            return re.sub(r'\s*disabled$', '', str(event.get('disabled') or '')) or 'tab not said'
+    for event in during:
+        try:
+            with open(os.path.join(run, str(event.get('file'))), encoding='utf-8') as handle:
+                export = json.load(handle)
+        except (OSError, ValueError):
+            continue
+        if export.get('RoundActiveBool') and 'DissonanceActive' in export:
+            return DISSONANT_TABS.get(export.get('DissonanceSelected'), 'tab not said') if export['DissonanceActive'] else False
+    said = [e['dissonant'] for e in saved if 'dissonant' in e]
+    if said:
+        return said[-1]
+    return False if any(e.get('by') for e in started) else None
+
+
 def run_build(run):
     """The game build a run was captured on (run.json's gameVersion: 1301 is v29.2.3, 1320 v30.0.0, 1330 v30.0.2)."""
     try:
@@ -184,7 +237,7 @@ def section_row(sections, section, row):
     return ((sections or {}).get(section) or {}).get(row)
 
 
-def summarise_battle(run, battle, rows, events, sweeps):
+def summarise_battle(run, battle, rows, events, sweeps, dissonant=None):
     warnings = []
     waves = sorted({r['panelWave'] for r in rows if isinstance(r.get('panelWave'), int)})
     tiers = [r.get('tier') for r in rows if r.get('tier') is not None]
@@ -195,6 +248,7 @@ def summarise_battle(run, battle, rows, events, sweeps):
         'battle': battle,
         'tier': tier,
         'tournament': tournament,
+        'dissonant': False if tournament else dissonant,
         'firstWave': waves[0] if waves else None,
         'lastWaveRead': waves[-1] if waves else None,
         'wavesRead': len(waves),
@@ -309,12 +363,16 @@ def summarise_battle(run, battle, rows, events, sweeps):
         out['bonusHealthFromDeathWave'] = section_row(last_sections, 'Bonus Health Gained', 'From Death Wave')
 
     # Enemies per played wave from the STATS count each wave ended on.
-    counts = {}
+    # A row that also stands for waves the tool let by (lean filming, x6) is not one wave's gain.
+    counts, several = {}, set()
     for r in rows:
+        if r.get('wavesPassedOver'):
+            several.add(r.get('panelWave'))
         total = amount((r.get('stats') or {}).get('Total Enemies'))
         if isinstance(r.get('panelWave'), int) and total is not None and r.get('statsAt') == 'end':
             counts[r['panelWave']] = total
-    gains = [counts[w] - counts[w - 1] for w in counts if w - 1 in counts and counts[w] >= counts[w - 1]]
+    gains = [counts[w] - counts[w - 1] for w in counts
+             if w not in several and w - 1 in counts and counts[w] >= counts[w - 1]]
     out['enemiesPerWave'] = {'median': statistics.median(gains), 'waves': len(gains)} if gains else None
 
     # The upgrade cards as the game showed them: in-run values, every card, module and lab applied.
@@ -380,6 +438,7 @@ def run_parts(run):
             'sweeps': [x for x in sweeps if x.get('battle', 1) == battle],
             'tier': statistics.mode(tiers) if tiers else None,
             'tournament': any(r.get('tournament') for r in b_rows) or any(e.get('kind') == 'tournament' for e in b_events),
+            'dissonant': dissonant_tab(run, b_events),
             'first': min(waves) if waves else None, 'last': max(waves) if waves else None,
             'metPartWay': i == 0 and bool(continues or (waves and min(waves) > 1 and not started)),
             'ended': any(e.get('kind') == 'battleEnded' for e in b_events),
@@ -398,7 +457,9 @@ def join_battles(parts):
     for part in parts:
         before = battles[-1][-1] if battles else None
         if (before and part['metPartWay'] and not before['ended'] and part['tier'] == before['tier']
-                and part['tournament'] == before['tournament'] and part['first'] is not None
+                and part['tournament'] == before['tournament']
+                and (part['dissonant'] is None or before['dissonant'] is None or part['dissonant'] == before['dissonant'])
+                and part['first'] is not None
                 and before['last'] is not None and part['first'] >= before['last']):
             battles[-1].append(part)
         else:
@@ -411,7 +472,8 @@ def summarise(battle_parts):
     rows = [r for p in battle_parts for r in p['rows']]
     events = [e for p in battle_parts for e in p['events']]
     sweeps = [x for p in battle_parts for x in p['sweeps']]
-    out = summarise_battle(first['run'], first['battle'], rows, events, sweeps)
+    said = [p['dissonant'] for p in battle_parts if p['dissonant'] is not None]
+    out = summarise_battle(first['run'], first['battle'], rows, events, sweeps, said[-1] if said else None)
     if len(battle_parts) > 1:
         out['runs'] = [f"{os.path.basename(p['run'].rstrip('/'))} #{p['battle']}" for p in battle_parts]
     if first['metPartWay']:
@@ -430,7 +492,7 @@ def text_line(b):
     dw = sorted((d for d in b.get('deathWaveHealth') or [] if d.get('wave') is not None), key=lambda d: d['wave'])
     parts = [
         f"{b['run']} #{b['battle']}",
-        ('Tournament ' if b['tournament'] else '') + f"T{b['tier']}",
+        ('Tournament ' if b['tournament'] else '') + f"T{b['tier']}" + (f" Dissonant ({b['dissonant']} off)" if b.get('dissonant') else ''),
         f"waves {b['firstWave']}-{end.get('wave') or b['lastWaveRead']}" + (f" over {len(b['runs'])} runs" if b.get('runs') else ''),
         ('ended by the player' if end.get('playerEnded') else f"killed by {end.get('killedBy')}") if end else 'end not seen',
         'in export' if b.get('inExport') else None,
@@ -465,7 +527,8 @@ def snapshot_runs(path):
 
 
 def mark_in_export(battles, runs):
-    """Marks each ended battle that the export's run list also holds: same tier, kind and end wave.
+    """Marks each ended battle that the export's run list also holds: same tier, kind (a Dissonant run's tab
+    included, where the recording says it) and end wave.
 
     A battle and an export run that agree on all three are the same battle; the export keeps the
     last 30, so older battles are TowerCollect's alone. Counting both would count a battle twice.
@@ -475,11 +538,13 @@ def mark_in_export(battles, runs):
         if not isinstance(run, dict) or not isinstance(run.get('wave'), (int, float)):
             continue
         key = (run.get('tier'), bool(run.get('isTournament')), int(run['wave']))
-        keys[key] = keys.get(key, 0) + 1
+        keys.setdefault(key, set()).add(DISSONANT_TABS.get(run.get('dissonanceType'), False))
     for b in battles:
         end = b.get('end') or {}
         key = (b.get('tier'), bool(b.get('tournament')), end.get('wave'))
-        b['inExport'] = bool(end.get('wave') is not None and keys.get(key))
+        kinds = keys.get(key) or set()
+        b['inExport'] = bool(end.get('wave') is not None and kinds
+                             and (b.get('dissonant') in (None, 'tab not said') or b['dissonant'] in kinds))
 
 
 def spread(values):
@@ -497,7 +562,10 @@ def spread(values):
 
 
 def summary(battles):
-    """Per tier, kind (farm or tournament) and game build: what the recorded battles show, as medians.
+    """Per tier, kind (farm, Dissonant by its tab, or tournament) and game build: what the recorded battles
+    show, as medians.
+
+    A battle whose kind nothing says is put with the farm runs and counted as `kindNotSaid`.
 
     Battles on different game builds are kept apart: an update can change how runs end (v30 doubled
     Ray's attack), so a death wave from before it is not evidence about runs after it.
@@ -508,9 +576,9 @@ def summary(battles):
     """
     groups = {}
     for b in battles:
-        groups.setdefault((b.get('tier'), bool(b.get('tournament')), b.get('gameBuild')), []).append(b)
+        groups.setdefault((b.get('tier'), bool(b.get('tournament')), b.get('dissonant') or '', b.get('gameBuild')), []).append(b)
     out = []
-    for (tier, tournament, build), rows in sorted(groups.items(), key=lambda item: (item[0][0] is None, item[0][0] or 0, item[0][1], item[0][2] or 0)):
+    for (tier, tournament, tab, build), rows in sorted(groups.items(), key=lambda item: (item[0][0] is None, item[0][0] or 0, item[0][1], item[0][2], item[0][3] or 0)):
         died = [b for b in rows if b.get('end') and not b['end'].get('playerEnded') and b['end'].get('wave') is not None]
         ended = [b for b in rows if b.get('end') and b['end'].get('playerEnded')]
         reports = [b['report'] for b in rows if b.get('report') and b['report'].get('source') == 'roundStats']
@@ -518,7 +586,8 @@ def summary(battles):
                   if (b.get('realGameSpeed') or {}).get('from') == 'export clocks']
         group = {
             'tier': tier,
-            'kind': 'tournament' if tournament else 'farm',
+            'kind': 'tournament' if tournament else 'dissonant' if tab else 'farm',
+            'dissonant': tab or None,
             'gameBuild': build,
             'battles': len(rows),
             'killedByEnemy': len(died),
@@ -536,6 +605,9 @@ def summary(battles):
             'cashPerMinute': spread([(b.get('cash') or {}).get('perMinute') for b in rows]),
             'firstBattle': rows[0]['run'], 'lastBattle': rows[-1]['run'],
         }
+        unsaid = sum(1 for b in rows if b.get('dissonant') is None)
+        if unsaid:
+            group['kindNotSaid'] = unsaid
         if any('inExport' in b for b in rows):
             group['alsoInExport'] = sum(1 for b in rows if b.get('inExport'))
         out.append(group)
@@ -562,7 +634,7 @@ def summary_line(g):
             return f"{s['median']:.1%} ({s['p25']:.1%}-{s['p75']:.1%})"
         return f"{fmt(s['median'])} ({fmt(s['p25'])}-{fmt(s['p75'])}, n={s['n']})"
     parts = [
-        f"T{g['tier']} {g['kind']}" + (f" build {g['gameBuild']}" if g.get('gameBuild') else '') + f": {g['battles']} battles",
+        f"T{g['tier']} {g['kind']}" + (f" ({g['dissonant']} off)" if g.get('dissonant') else '') + (f" build {g['gameBuild']}" if g.get('gameBuild') else '') + f": {g['battles']} battles",
         f"{g['killedByEnemy']} killed, {g['endedByPlayer']} ended by player, {g['endNotSeen']} end not seen",
         f"death wave {band('deathWave')}" if g.get('deathWave') else 'no death wave seen',
         f"coins/h {band('coinsPerHour')}" if g.get('coinsPerHour') else None,
@@ -570,6 +642,7 @@ def summary_line(g):
         f"real speed x{g['realGameSpeed']['median']:.2f}" if g.get('realGameSpeed') else None,
         f"wave skip {band('waveSkipShare', pct=True)}" if g.get('waveSkipShare') else None,
         f"cash/min {band('cashPerMinute')}" if g.get('cashPerMinute') else None,
+        f"{g['kindNotSaid']} may be Dissonant (not recorded)" if g.get('kindNotSaid') else None,
         f"{g['alsoInExport']} also in the export" if 'alsoInExport' in g else None,
     ]
     return ' | '.join(p for p in parts if p)
@@ -579,7 +652,7 @@ def main(argv):
     parser = argparse.ArgumentParser(description=__doc__.split('\n')[0])
     parser.add_argument('paths', nargs='*', help='TowerCollect out/ folders or run folders (default: look in the usual places)')
     parser.add_argument('--tier', type=int, help='only battles on this tier')
-    parser.add_argument('--farm', action='store_true', help='leave tournaments out')
+    parser.add_argument('--farm', action='store_true', help='leave tournaments and Dissonant runs out')
     parser.add_argument('--latest', type=int, help='only the N most recent battles')
     parser.add_argument('--json', action='store_true', help='print JSON (default: one line a battle)')
     parser.add_argument('--summary', action='store_true',
@@ -606,16 +679,19 @@ def main(argv):
     if args.tier is not None:
         battles = [b for b in battles if b['tier'] == args.tier]
     if args.farm:
-        battles = [b for b in battles if not b['tournament']]
+        battles = [b for b in battles if not b['tournament'] and not b['dissonant']]
     if args.latest:
         battles = battles[-args.latest:]
     notes = []
     survey = survey_note(surveys[-1]) if surveys else None
+    recordings = recordings_note(paths)
     builds = sorted({b['gameBuild'] for b in battles if b.get('gameBuild')})
     if len(builds) > 1:
         notes.append(f"battles on game builds {', '.join(map(str, builds))}: kept apart, because an update can change how runs end")
     if survey:
         notes.append('Workshop survey ' + ', '.join(f'{k} {v}' for k, v in survey.items() if v not in (None, False)))
+    if recordings:
+        notes.append('recorded tournaments for tournament_wave_plan ' + ', '.join(f'{k} {v}' for k, v in recordings.items() if v is not None))
     if args.snapshot:
         export_runs, said = snapshot_runs(args.snapshot)
         if export_runs is None:
@@ -627,7 +703,7 @@ def main(argv):
         groups = summary(battles)
         if args.json:
             print(json.dumps({'runs': len(runs), 'battles': len(battles), 'notes': notes, 'workshopSurvey': survey,
-                              'groups': groups}, indent=1, ensure_ascii=False))
+                              'tournamentRecordings': recordings, 'groups': groups}, indent=1, ensure_ascii=False))
         else:
             for note in notes:
                 print(f'# {note}')
@@ -635,7 +711,7 @@ def main(argv):
                 print(summary_line(g))
         return 0
     if args.json:
-        print(json.dumps({'runs': len(runs), 'notes': notes, 'workshopSurvey': survey, 'battles': battles}, indent=1, ensure_ascii=False))
+        print(json.dumps({'runs': len(runs), 'notes': notes, 'workshopSurvey': survey, 'tournamentRecordings': recordings, 'battles': battles}, indent=1, ensure_ascii=False))
     else:
         for note in notes:
             print(f'# {note}')

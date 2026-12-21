@@ -1,6 +1,6 @@
 # Footguns: irreversible decisions and classic traps
 
-Verified against game version: v30.0.0 — 2026-11-20, updated 2026-12-08 (v30 items added from the SDK's v30 facts and the patch-note preview; the rest as last checked on v29.2.3)
+Verified against game version: v30.0.2 — 2026-11-20, updated 2026-12-21 (reroll prices and the preset switch; v30 items added from the SDK's v30 facts and the patch-note preview; the rest as last checked on v29.2.3)
 
 Main sources
 - SDK: `compartments/footguns.ts` (permanence rules kept apart from opinion), `modules.ts`, `bots.ts`, `vault.ts`, `guardian.ts`, `masteries.ts`; `facts/v29.2.1/vault-upgrades.json`.
@@ -58,11 +58,11 @@ Before recommending any upgrade to a real account, call the MCP `oracle_footguns
 ### A5. Merging destroys the fodder `[mechanic]`
 - What: in a merge the **first** module selected keeps its substats. Every other module is consumed with its substats.
 - Why it hurts: merging a well-rolled copy into a poorly rolled one deletes the good rolls; no cost model shows the loss.
-- An Unmerge Module lab exists; what it returns is `[unverified]`. Treat merges as final.
+- An Unmerge Module lab exists; it returns some module shards, and whether the modules come back is `[unverified]`. Treat merges as final.
 - Since v29 levels are on the slot, so a merge no longer risks levels.
 
 ### A6. Reroll shards, gems on pulls and stones are never refunded `[mechanic]`
-- Rerolls: shards are spent whatever comes out. Cost climbs with locks (40 → 3,000).
+- Rerolls: shards are spent whatever comes out. Cost climbs with locks (10 with none, 3,000 with seven).
 - Pulls: gems are deducted before the roll.
 - Stones spent on masteries, UW+, assist slots, assist efficiency, Bot+ unlocks and Synchronicity have no respec. (A Bot+ unlock survives a bot respec; only its medals return.)
 
@@ -85,7 +85,7 @@ Before recommending any upgrade to a real account, call the MCP `oracle_footguns
 
 | Thing | Undo | Limits / cost `[mechanic]` |
 |---|---|---|
-| Workshop coin upgrades | Workshop respec | Costs gems (Vault discount 33/66/100%). Since v29, Workshop presets (Presets lab level 2, 35M coins) switch for free. |
+| Workshop coin upgrades | Workshop respec | Costs gems (Vault discount 33/66/100%). Since v29, Workshop presets (Presets lab level 2, 35M coins) avoid the respec. **A switch can cost coins**: the v29 notes say free, but on 2026-12-17 a switch from a farm preset to a Dissonant one, with 132B coins in hand, answered "need 1.09B more coins to switch presets" `[one observation, TowerCollect; how the price is worked out and whether it is refunded on the way back are unknown]`. Tell the player to read what the game asks before confirming, and to switch before spending the coins elsewhere. |
 | Bot medal levels (including Bot+ medal levels) | Bot respec | Once per event (enforced since 29.0.2); Vault Bot Presets removes the limit; Vault discount on gem cost. Bot presets from Presets lab level 3 (3.5B coins). |
 | Guardian chip levels and slots | Guardian respec | 150 gems, once a week; refunds bits except the 200 unlock. Vault lowers the cost and, with Guardian Presets, removes the limit. Presets from lab level 5. |
 | Module choice per slot | Swap freely | Free since v29; module presets from lab level 4 (350B coins). |

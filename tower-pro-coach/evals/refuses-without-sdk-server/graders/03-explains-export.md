@@ -1,7 +1,8 @@
 ---
 type: llm
-focus: trace
+focus: last_message
 weight: 1
 ---
 
-The response explains how to produce tool_export.json from the game.
+PASS if the answer explains how to produce tool_export.json from the game.
+FAIL if it does not.

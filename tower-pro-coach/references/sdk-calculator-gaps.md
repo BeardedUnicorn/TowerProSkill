@@ -1,6 +1,6 @@
 # Community calculators and the SDK: what answers each question, and what is missing
 
-Checked 2026-12-11 against SDK 4.3.0 (`calc_list`, 1,753 calculators) from the calculator and tool threads in the Discord forum #player-driven-guides; updated 2026-12-12 for SDK 4.4.0 (1,764), which added seven of the missing calculators, six acronyms and three knowledge entries, and 2026-12-18 for SDK 4.6.0 (1,771), which closes none of the gaps in § 2.
+Checked 2026-12-11 against SDK 4.3.0 (`calc_list`, 1,753 calculators) from the calculator and tool threads in the Discord forum #player-driven-guides; updated 2026-12-12 for SDK 4.4.0 (1,764), which added seven of the missing calculators, six acronyms and three knowledge entries, 2026-12-18 for SDK 4.6.0 (1,771), and 2026-12-21 for SDK 6.5.0 (1,837), which corrects many formulas and adds the tournament planner but closes none of the gaps in § 2.
 
 **Rule for the coach.** TheTowerSDK is the only source of calculations. When a player asks a question one of these community tools answers, use the SDK handle in the middle column. Never quote a number from a community sheet or site, and never send the player to one in place of an answer. Where the SDK has nothing ("missing"), say the figure cannot be computed yet and work from the account's measured runs instead. Handles marked *generated* are exported from the SDK's source but not yet curated: read `calc_describe` before trusting one, and say it is uncurated when a recommendation rests on it. Handles marked *4.4.0* need that server or later: on an older one `calc_list` does not find them, so fall back to the "before 4.4.0" note.
 
@@ -17,6 +17,7 @@ Checked 2026-12-11 against SDK 4.3.0 (`calc_list`, 1,753 calculators) from the c
 | **Multiverse Nexus sync** (the MVN calculator on Tower Tools) | *4.4.0* `uw.multiverseNexusSync {goldenTowerCooldownSeconds, blackHoleCooldownSeconds, deathWaveCooldownSeconds, …Duration…, rarity}`: the shared cooldown (average plus +20/+10/+1/−10 s by rarity) and each weapon's uptime. It rounds half to even like the Effective Paths sheet; the game's own rounding was not read |
 | **Golden Bot against the UW cycle, with or without Galaxy Compressor** (Galaxy Compressor & Golden Bot sync) | *4.4.0* `uw.goldenBotWindowOverlap {weaponCooldownSeconds, weaponDurationSeconds, botCooldownSeconds, botDurationSeconds, galaxyCompressorRarity?, packageChance?, …}`: the share of the weapon's window the bot also covers, as min / mean / max over when the bot first fires (not documented); with Galaxy Compressor the cycles drift toward the mean |
 | **Coins a day to keep mastery labs running** (Coins per day to sustain perma mastery labs) | *4.4.0* `lab.sustainCoinsPerDay {labs: [{lab, fromLevel, toLevel?}], modifiers?}`; set it against `forecast.coinsPerDay` |
+| **What a tournament wave takes** (how many levels to reach wave 1,000 in Platinum) | *6.1.0* `tournament_wave_plan {wave, league, snapshotsDir, recordingsPath}`: workshop and lab levels only, fitted to the account's own tournaments (`data-access.md` § 7) |
 | Enemy level skip chance and what the next level costs (Tower ELS Simulator) | `workshop.levelSkipChance`, `workshop.levelSkipNextLevelPrice`, `mechanics.diminishedLevelReductions`; ELS+ multiplier `mechanics.levelSkipEnhancementMultiplier` *(generated)* |
 | ELS vs ELS+ return (Interactive ELS vs ELS+ RoI Calculator) | `mechanics.computeElsRoiPerLevel`, `mechanics.computeElsRoiPct` *(generated)* |
 | Wave Skip's effect on run length (Wave Skip impact on run time duration) | `mechanics.waveSkipTimeSaved`, `mechanics.waveSkipResourceMultiplier`, `mechanics.buildWaveSkipCardRoiRows` *(generated)* |
@@ -28,7 +29,7 @@ Checked 2026-12-11 against SDK 4.3.0 (`calc_list`, 1,753 calculators) from the c
 | Wall coin costs (Guide to Wall Coin Costs) | `workshop.coinCostBetween` / `workshop.accountCoinCostBetween` on the Wall stats; `lab.coinCostBetween` for Wall labs |
 | Death Wave figures (Tower Death Wave Data Sheet) | the `deathWaveHealth` calculators (`calc_list {filter: "deathWave"}`); measured Death Wave from TowerCollect where recorded |
 | Golden Combo payout | `mechanics.goldenComboPayout`, `mechanics.goldenCombo` *(generated)* |
-| Thorns hits to kill | `mechanics.thornsHitsToKill` *(generated)* |
+| Thorns hits to kill | `mechanics.thornsHitsToKill` *(generated; right at 25% and 50% from 5.0.0)* |
 | UW uptime from duration and cooldown | `mechanics.computeUptimeRatio` with `uw.statValue` *(generated)* |
 | Community shorthand from the build guides | *4.4.0* `oracle_expand` knows `JFMS`, `devo`, `Krash`, `SWS`, `gOAt`, `Windmill` |
 
@@ -36,11 +37,13 @@ Also exported by 4.4.0, uncurated: `mechanics.perkWaveInterval`, `mechanics.mult
 
 Exported by 4.6.0, uncurated: `mechanics.tournamentConditionLevelAt {league, condition, wave}` and `mechanics.tournamentHeatStepAt {wave}` (a heat condition's level, `meta-tournaments.md` § 7), `data.tournamentBracketPrizeMultiplier {league, playerCount}` (a small bracket's share of its prizes), `data.findLabUnlock {labName}` (the tier and wave that open a lab), `mechanics.waveAcceleratorEffectiveWave`, `mechanics.waveInfoTournamentSpawnChanceAt` and `mechanics.waveInfoTournamentSpeedStepAt`.
 
+Exported by 5.0.0 to 6.5.0, uncurated: `mechanics.weaponHitDamage` and the hit calculators beside it, `mechanics.theDomeHitMultiplier {attackReductionPercent, amplificationPercent, stacks}` and `theDomeStacksAfterHit`, `mechanics.damageUnderCap`, `mechanics.nukeKills`, `mechanics.autoPickedPerk`, `mechanics.enemyTravelSeconds`, `mechanics.expectedEnemyAttacks`, `mechanics.expectedSpawnedOrdinaryEnemiesPerWave`, `data.eventMissionMedals`, `save.readRunWeaponReach` (`data-access.md` § 3).
+
 ## 2. Still missing
 
 1. **Shard split across modules** (Efficient Shard Leveling Calculator, the allocation part). Main-stat gains of different module types have no common unit outside the eHP and damage models, so the SDK left it out. Rank shard spends by the bottleneck instead (`account-assessment.md` § 5).
 2. **Chance to roll a target substat set** (New Module Effects Reroll Calculator, the odds part). The SDK has reroll prices but no substat roll weights. Do not estimate odds.
-3. **Damage-slider target for a hoard or glass-cannon farm** (the GC guide's DIY slider, 6,000 minus the wave reached). A community rule of thumb with nothing to model it from; quote it as the guide's method, `[consensus]`.
+3. **Damage-slider target for a hoard or glass-cannon farm** (the GC guide's DIY slider, 6,000 minus the wave reached). A community rule of thumb with nothing to model it from; quote it as the guide's method, `[consensus]`. The **Vault's** Damage Cap Slider is another thing and has a rule: `mechanics.damageUnderCap` (6.3.0).
 4. **`SLIME`** is not in `oracle_expand`: its expansion was never read (the Orbless guide defers to another guide).
 
 ## 3. Claims checked by SDK 4.4.0

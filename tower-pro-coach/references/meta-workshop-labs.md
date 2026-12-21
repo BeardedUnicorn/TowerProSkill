@@ -1,6 +1,6 @@
 # Meta: Workshop and Labs
 
-Verified against game version: v30.0.2 — 2026-11-20, updated 2026-12-18 (workshop values and prices, lab ladders, lab gates and milestones agree with the v30.0.2 game files as SDK 4.6.0 reads them; strategy as last checked on v29.2.3)
+Verified against game version: v30.0.2 — 2026-11-20, updated 2026-12-21 (the level-skip curve, SDK 6.5.0; workshop values and prices, lab ladders, lab gates and milestones agree with the v30.0.2 game files as SDK 4.6.0 reads them; strategy as last checked on v29.2.3)
 
 Main sources
 - SDK knowledge base (`TheTowerSDK/src/knowledge/compartments`: workshop, labs, tower, combat, survival, attack, footguns; `LAB_CATALOG`, `LAB_UNLOCKS`, `facts/v29.2.0/workshop-enhancement-caps.json`, `facts/v29.2.1/labs.json`; official patch notes to 2026-11-19). Source of every `[mechanic]`.
@@ -63,7 +63,7 @@ Decision rule: spend coins on the stat that the current run dies to or earns thr
 - `[consensus]` Push Health and Defense % toward cap, keep Thorns climbing (about 15–20% rising toward the 34% three-hit breakpoint on devo builds).
 - `[consensus]` Decide blender vs devo. Devo/orbless farms keep attack stats and all three Free Upgrades at 0 on the farm preset; blender farms max everything.
 - `[consensus]` Do not raise Range for farming (kills should happen close, inside BH).
-- `[mechanic]` Enemy Attack/Health Level Skip labs unlock at T11 W200; the workshop skip stats are worth early levels before that `[consensus]`.
+- `[mechanic]` Enemy Attack/Health Level Skip labs unlock at T11 W200; the workshop skip stats are worth early levels before that `[consensus]`. `[mechanic, game files]` An enemy's skipped levels count in full to 100, then less and less towards 400 (250 count as 128, 850 as 218, 1,599 as 289): each further skip is worth less late in a run, but never nothing.
 
 ### S3 — mid (T10–13, synced, workshop mostly maxed)
 - `[consensus]` Finish the workshop: every stat the active build uses to max, including Super Crit, Rend Armor and Death Defy (30% at 75 levels `[mechanic]`).
@@ -121,9 +121,9 @@ Rule: enhancements are a late coin sink with a brutal curve. Open them when the 
 ## 6. Presets and respec
 
 - `[mechanic]` Workshop Respec lab: one level, T4 W30, 3M coins. Respec refunds coin upgrades. `[consensus]` Respec costs 150 gems, refunds the undiscounted price, and does not touch UWs; the Vault can discount it.
-- `[mechanic]` v29 Presets lab (renamed from Card Presets; T1 W400): level 1 Card presets 350K, level 2 Workshop presets 35M, level 3 Bot presets 3.5B, level 4 Module presets 350B, level 5 Guardian presets 35T, level 6 Perk presets 350T (v30; 18 days before lab speed). Two slots each on unlock, more through the Vault. Switching presets is free; respeccing a preset still costs gems.
+- `[mechanic]` v29 Presets lab (renamed from Card Presets; T1 W400): level 1 Card presets 350K, level 2 Workshop presets 35M, level 3 Bot presets 3.5B, level 4 Module presets 350B, level 5 Guardian presets 35T, level 6 Perk presets 350T (v30; 18 days before lab speed). Two slots each on unlock, more through the Vault. The v29 notes call switching free, but one Workshop switch asked for coins (`footguns.md` § 3); respeccing a preset still costs gems.
 - `[mechanic]` Global Presets lab: T11 W60, one level, 100T coins, long research. Binds a set of presets to a battle type (farm, tournament).
-- Use `[consensus]`: a Farm preset and a Tournament/Push preset at minimum; one preset per Dissonant type once the player runs them (a preset with the disabled tab's spend moved elsewhere is not required, but a devo farm preset and a full-stat push preset are). Recommend a gem respec only to fix a preset that is structurally wrong (for example attack stats bought on a devo farm, or an early Wall); never as a routine swap, since switching is now free.
+- Use `[consensus]`: a Farm preset and a Tournament/Push preset at minimum; one preset per Dissonant type once the player runs them (a preset with the disabled tab's spend moved elsewhere is not required, but a devo farm preset and a full-stat push preset are). Recommend a gem respec only to fix a preset that is structurally wrong (for example attack stats bought on a devo farm, or an early Wall); never as a routine swap, since presets replace it.
 
 ## 7. How labs work
 
@@ -203,12 +203,12 @@ How to tell which: compare coins on hand and daily income with the summed cost o
 1. List candidate labs that are unlocked and not maxed.
 2. For each, get next-level `lab.coinCost` (after `lab.coinDiscount`) and `lab.durationDays` (after `lab.speedTotal` and any boost), and the value change from `lab.valueAtLevel`.
 3. Convert the value change to the account-level metric it feeds: coins/hour (economy), eHP or eRegen (survival), eDamage (damage). The Effective Paths method does exactly this: one number per account per model, candidate scored by change in that number divided by cost.
-4. For coin-earning candidates `plan_spending` does steps 1–4 in one call, in coins per day (SDK 3.0.0), and `survival_rank` scores survival workshop levels in waves gained per billion coins from a model fitted to the account's runs; steps 1–3 by hand remain the method for everything they leave in `notRanked`. Rank by gain per coin when coin-starved and gain per research-day when time-starved. The same candidates rank differently under the two; that is the point (`plan_effective_path` variants `lab-coins` vs `lab-time`).
+4. For coin-earning candidates `plan_spending` does steps 1–4 in one call, in coins per day (SDK 3.0.0), and `survival_rank` scores survival workshop levels in mean waves gained per billion coins from a model fitted to the account's runs; steps 1–3 by hand remain the method for everything they leave in `notRanked`. Rank by gain per coin when coin-starved and gain per research-day when time-starved. The same candidates rank differently under the two; that is the point (`plan_effective_path` variants `lab-coins` vs `lab-time`).
 5. Caveats `[mechanic]`: the planner is greedy, so it can miss an upgrade whose payoff arrives levels later (breakpoints such as perma targets, quantity, thorns hit counts — compute those with `calc_run` `mechanics.thornsHitsToKill` `{percentOfMaxHealth, isBoss}`); an empty plan with `issues` populated means bad inputs, not a finished account; do not double-fill `lab` and `coin` level bands.
 6. Payback check for speed/discount labs: (time or coins saved per day across all running labs) vs (days the slot is occupied). Labs Speed pays back faster the more slots are running.
 
 ## 13. What v27–v29 changed
 
-- `[mechanic]` v27: fleets from T14, assist modules, enhancement coin-discount labs. v28: Dissonant Echo labs, Bot+ (stones + medals), Overheat. v28.3: tiers 22–24, fleet labs, enhancement caps raised (600/300/250/150/100/60). v29: Presets lab with Workshop/Bot/Module/Guardian presets and free switching, Global Presets lab, Wall Regen shown on Wall Health, module levels moved to slots (old coin/shard spend refunded), Vault rework, three new fleet labs. v29.1: Primary Module Bonus labs. v29.2: Defense % perk hidden at 98%; no ranged enemies on T1 waves 1–20.
+- `[mechanic]` v27: fleets from T14, assist modules, enhancement coin-discount labs. v28: Dissonant Echo labs, Bot+ (stones + medals), Overheat. v28.3: tiers 22–24, fleet labs, enhancement caps raised (600/300/250/150/100/60). v29: Presets lab with Workshop/Bot/Module/Guardian presets, Global Presets lab, Wall Regen shown on Wall Health, module levels moved to slots (old coin/shard spend refunded), Vault rework, three new fleet labs. v29.1: Primary Module Bonus labs. v29.2: Defense % perk hidden at 98%; no ranged enemies on T1 waves 1–20.
 - `[mechanic]` v30: Presets lab level 6 (Perk presets), two more First Perk Choice levels and one more Ban Perks level. `[mechanic, as announced]` Protector Damage Reduction research fixed to apply its stated values; no labs yet for The Dome.
 - Older guides that say "respec to change build", "enhancements cap at 200/400", "Defense % caps at 90%", or that omit presets and Dissonance are out of date.

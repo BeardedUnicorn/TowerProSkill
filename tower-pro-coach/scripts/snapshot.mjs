@@ -149,10 +149,25 @@ function loadFromDist(dist, origin) {
 
 async function loadSdk(sdkArg) {
   const tried = []
+  /* An SDK that is there but does not load (a dependency missing, a folder a sandbox closes) is one more
+     place that did not work: say why, and look in the next. */
+  const load = (dist, origin) => {
+    try {
+      return loadFromDist(dist, origin)
+    }
+    catch (error) {
+      tried.push(`${origin}: ${dist} is there but could not be loaded (${String(error?.message ?? error).split('\n')[0]})`)
+      return null
+    }
+  }
   for (const [label, given] of [['--sdk', sdkArg], ['TOWER_SDK_PATH', process.env.TOWER_SDK_PATH]]) {
     if (!given) continue
     const dist = distUnder(given)
-    if (dist) return loadFromDist(dist, label)
+    if (dist) {
+      const sdk = load(dist, label)
+      if (sdk) return sdk
+      continue
+    }
     const base = path.resolve(expandHome(given))
     const hint = fs.existsSync(path.join(base, 'package.json')) && !fs.existsSync(path.join(base, 'dist'))
       ? ' (a checkout without dist/ — run `pnpm install && pnpm build` in it first)'
@@ -163,12 +178,14 @@ async function loadSdk(sdkArg) {
   // By package name: from this script's location, then from the working directory.
   const requires = [createRequire(import.meta.url), createRequire(path.join(process.cwd(), 'noop.js'))]
   for (const require of requires) {
+    let main
     try {
-      const main = require.resolve(PACKAGE)
-      const dist = path.dirname(main)
-      if (fs.existsSync(path.join(dist, 'save', 'index.js'))) return loadFromDist(dist, 'installed package')
+      main = require.resolve(PACKAGE)
     }
-    catch { /* not resolvable from here */ }
+    catch { continue /* not resolvable from here */ }
+    const dist = path.dirname(main)
+    const sdk = fs.existsSync(path.join(dist, 'save', 'index.js')) ? load(dist, 'installed package') : null
+    if (sdk) return sdk
   }
   try {
     const [save, node] = await Promise.all([import(`${PACKAGE}/save`), import(`${PACKAGE}/node`)])
@@ -180,7 +197,11 @@ async function loadSdk(sdkArg) {
 
   for (const { root, file } of mcpConfigHints().sdkRoots) {
     const dist = distUnder(root)
-    if (dist) return loadFromDist(dist, `MCP config ${file}`)
+    if (dist) {
+      const sdk = load(dist, `MCP config ${file}`)
+      if (sdk) return sdk
+      continue
+    }
     tried.push(`${root} (the Tower server in ${file}): no built dist/ there`)
   }
 

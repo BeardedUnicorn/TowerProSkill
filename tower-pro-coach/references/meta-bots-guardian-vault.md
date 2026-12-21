@@ -1,6 +1,6 @@
 # Bots, medals, Guardian, Vault, relics, themes, guild and daily missions
 
-Verified against game version: v30.0.2 — 2026-11-20, updated 2026-12-18 (bot, guardian chip, vault, relic and daily-mission tables agree with the v30.0.2 game files as SDK 4.6.0 reads them; strategy as last checked on v29.2.3)
+Verified against game version: v30.0.2 — 2026-11-20, updated 2026-12-21 (mission pay and Fetch shares from the v30.0.2 game files in SDK 6.5.0; bot, guardian chip, vault, relic and daily-mission tables agree with the v30.0.2 game files as SDK 4.6.0 reads them; strategy as last checked on v29.2.3)
 
 Main sources
 - SDK: `compartments/bots.ts`, `guardian.ts`, `guild.ts`, `vault.ts`, `themes.ts`, `daily-missions.ts`, `progression.ts` (relics), `meta-game.ts` (events), `footguns.ts`; `facts/v29.2.1/vault-upgrades.json`; `src/data/bots`, `guild`, `themes`.
@@ -140,7 +140,7 @@ Which first `[consensus, thin]`: Bonus Cells for lab speed if cells are the bott
 | Ally | Turns the nearest enemy into a recovery package that can heal past max recovery (120 s) | Health builds |
 | Attack | Hits the most damaged enemies for a % of health already lost, half on bosses (120 s) | Damage, tournaments |
 | Bounty | Marks non-common enemies to pay more coins (120 s) | Coins |
-| Fetch | Finds loot: coins, gems, medals, shards, modules (120 s) | Steady side income |
+| Fetch | Finds loot (120 s): 86.5% coins, 4% gem (20 a day at most), 4% three module shards, 3% reroll shards (half a boss's drop, rounded up), 2% medal (10 a day), 0.5% a module (game files) | Steady side income |
 | Summon | Spawns enemies twice a second while active and applies a cash bonus (140 s) | Coins when timed with GT/BH |
 | Scout | All enemies count as farther away for damage (105 s) | Damage / meter builds, tournaments |
 
@@ -153,7 +153,7 @@ Which first `[consensus, thin]`: Bonus Cells for lab speed if cells are the bott
 ## 6. Daily missions
 
 `[mechanic]`
-- Each completed mission: 3 gems, plus coins and module shards scaled to the **highest tier unlocked** (not the tier played). Tier 1 pays no shards.
+- Each completed mission: 3 gems, plus coins and module shards scaled to the **highest tier unlocked** (not the tier played). By the game files (v30.0.2), at highest Tier 1 / 5 / 7 / 10 / 14 / 18 / 21 / 24: 25 / 25K / 250K / 3M / 30M / 500M / 2B / 100B coins and 1 / 12 / 20 / 35 / 55 / 75 / 90 / 105 module shards. Unlocking a tier is what raises them.
 - Weekly track, cumulative at 5 / 10 / 15 / 20 / 25 / 30 / 35 missions. A full week pays 185 gems, 135 medals, 45 stones, 35 guild tokens, and coins worth ×64 the tier coin value. Stones start at the 25-mission bracket.
 - Reroll Daily Mission lab unlocks rerolls at 5 gems each; a reroll costs more than a mission pays, so it is only for reaching a bracket. Vault ▸ Harmony ▸ Modules: Free Mission Reroll (15 keys) and Daily Mission Shard Type (10 keys, choose the shard pool).
 - Daily Mission Shards lab raises the shard reward.

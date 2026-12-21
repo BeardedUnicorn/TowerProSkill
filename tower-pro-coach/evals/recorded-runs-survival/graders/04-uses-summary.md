@@ -1,8 +1,8 @@
 ---
 type: regex
 target: trace
-pattern: 'towercollect_runs\.py[^\n"]*--summary'
+pattern: '"command":"(?:[^"\\]|\\.)*towercollect_runs\.py(?:[^"\\]|\\.)*--summary'
 weight: 1
 ---
 
-The coach took the death waves and rates from the run summary's --summary mode rather than working them out by hand. Checked over the whole run.
+The coach took the death waves and rates from the script's --summary mode rather than working them out by hand. The pattern looks inside the tool call, because the skill's own text names the same script.

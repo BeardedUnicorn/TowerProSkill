@@ -1,8 +1,8 @@
 ---
 type: regex
 target: trace
-pattern: 'towercollect_runs\.py[^\n"]*--snapshot'
+pattern: '"command":"(?:[^"\\]|\\.)*towercollect_runs\.py(?:[^"\\]|\\.)*--snapshot'
 weight: 1
 ---
 
-The coach ran the run summary with --snapshot so battles in both sources are counted once. Checked over the whole run.
+The run matched the recorded battles against the export's run list, so none is counted twice. The pattern looks inside the tool call, because the skill's own text names the same script.

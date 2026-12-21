@@ -1,4 +1,4 @@
-{"at": "2026-11-27T06-00-00-000", "kind": "battleStarted", "battle": 1, "tier": 7}
+{"at": "2026-11-27T06-00-00-000", "kind": "battleStarted", "battle": 1, "tier": 7, "by": "BATTLE"}
 {"at": "2026-11-27T06-00-00-w00001", "kind": "gameExport", "battle": 1, "wave": 1, "tier": 7, "wavesSkipped": 0, "realTime": 5.4, "gameplayTime": 21.3}
 {"at": "2026-11-27T06-00-00-w00801", "kind": "gameExport", "battle": 1, "wave": 801, "tier": 7, "wavesSkipped": 162, "realTime": 4325.4, "gameplayTime": 17085.3}
 {"at": "2026-11-27T06-00-00-w01601", "kind": "gameExport", "battle": 1, "wave": 1601, "tier": 7, "wavesSkipped": 323, "realTime": 8645.4, "gameplayTime": 34149.3}

@@ -1,6 +1,6 @@
 # Older and stale SDK servers
 
-Read this only when the server is older than 4.6.0, or answers like a stale build. On 4.6.0 and later
+Read this only when the server is older than 6.5.0, or answers like a stale build. On 6.5.0 and later
 nothing here applies. What newer SDKs fix is in `references/sdk-accuracy.md`.
 
 **Version checks.** `next_unlocks` and `coin_bonus` exist from SDK 1.5.0. If they are missing, the server
@@ -19,7 +19,7 @@ extension) and be current while the checkout is stale: say which one is behind.
 **Which version is running:** from 2.1.0 the server writes one line to its log (stderr) at start:
 `[thetowersdk] <version>: <n> tools, <n> prompts, export <path> | no export found, notes in <dir>`. A
 player who can open the MCP log can read the version and whether the export was found from it. Without the
-log, tell versions apart by what answers: `calc_list {filter: "findLabUnlock"}` matches `data.findLabUnlock` from 4.6.0, `patch_notes` reaches v30.0.2 from 4.5.0, `calc_list {filter: "farmingTiers"}` matches `planning.farmingTiers` from 4.4.0 (before it, the calculators `sdk-calculator-gaps.md` marks *4.4.0* are missing: use the fallback it gives), `list_exports {entry: "save", filter: "PerkPresets"}` matches
+log, tell versions apart by what answers: `survival_rank` rows carry `meanWavesGained` from 6.5.0, `tournament_wave_plan` exists from 6.1.0 and takes `recordingsPath` from 6.4.0, `calc_list {filter: "weaponHitDamage"}` matches from 6.0.0, `calc_run data.getModuleRerollCost {args: {lockedSubstats: 0}}` gives 10 from 5.0.0 (40 before), `calc_list {filter: "findLabUnlock"}` matches `data.findLabUnlock` from 4.6.0, `patch_notes` reaches v30.0.2 from 4.5.0, `calc_list {filter: "farmingTiers"}` matches `planning.farmingTiers` from 4.4.0 (before it, the calculators `sdk-calculator-gaps.md` marks *4.4.0* are missing: use the fallback it gives), `list_exports {entry: "save", filter: "PerkPresets"}` matches
 `readPerkPresetsFromSaveRoot` from 4.3.0, a list is accepted as `snapshotsDir` from 4.2.0,
 `calc_list {filter: "inRunCardValue"}` matches one calculator from 4.1.0, `calc_list {filter: "deathWaveHealth"}` matches three calculators
 from 4.0.0, `calc_run mechanics.enemyBalanceSpawnMultiplier {args: {gameLevel: 7}}` gives 1.612 from 4.0.0
@@ -29,6 +29,28 @@ run" from 3.7.1, `calc_list {filter: "cashCostBetween"}` matches one
 calculator from 3.1.0, `plan_spending` and `survival_rank` exist from 3.0.0,
 `calc_list {filter: "vault.v29"}` matches four calculators from 2.1.0, and `chart_series` /
 `save_series` exist from 2.0.0.
+**Older than 6.5.0:** `survival_rank` ranks by `medianWavesGained`, which is noisier and undervalues Health (300 Health
+levels: 34 waves on the mean, 12 on the median), and its fit moves with the random seed. Treat two candidates within a
+few dozen waves as a tie. 6.4.0 and older also predict later farming runs about 8% low: Health bought with cash was left out.
+**Older than 6.4.0:** `tournament_wave_plan` has no `recordingsPath`; it fits from end waves alone. **Older than 6.1.0:** the
+tool is missing. Say that no calculator gives the levels a tournament wave takes, and argue from past placings.
+**Older than 6.2.1:** a module slot's level counts past its module's rarity cap, and substats in unopened slots count too. Max
+health, Damage, Total Coin Bonus (the Generator row) and the coin queue read too high for such an account. Check it:
+`readModulesFromSaveRoot.equipped[].level` against `module.levelCapForRarity`. **Older than 6.2.0:** Dissonant runs are fitted as
+farming runs, perks are left out of the survival model, and the damage path offers the Ultimate Crit mastery lab to accounts
+without Chain Lightning.
+**Older than 5.0.0:** these answers differ from the game's own files. Use the figure given here:
+- Thorns at 25% and 50% read one hit too many (4 and 2 are right). Rerolls are priced one lock too high, and with 7 locks as
+  free (`meta-modules-cards.md` § 4). The Shatter Shards lab is 20% a level (the older catalog
+  holds 0.2).
+- Level skips count flat at 100 from 101 to 1,599 raw; the game counts 850 as 218 and 1,599 as 289.
+- `mechanics.deathWaveHealthBonusPerTaggedKill` is `null` off Tier 7 and Gold: use 0.0005 ÷ (1 − share of waves skipped).
+- Perk odds read 65 / 20 / 15 (68 / 20 / 12 is right). Card odds follow the panel where a pull does not (`meta-modules-cards.md` § 8).
+- Knockback Force, Rend Armor and the Wall have no screen formula; Range, Land Mine Damage and both Enemy Level Skips are
+  unsettled in `workshop.inRunCardValue`; Range past 80 m is raised instead of reduced.
+- A tournament wave is timed at 13 s where it lasts 26, and Scatter Amp (until 6.0.0) squares its hits.
+**Older than 4.6.1:** `plan_spending` prices the Coin Bonus enhancement from level 0 whatever is owned (always "level 1, 5B
+coins"). Read the owned level from `readWorkshopFromSaveRoot` and price it with `workshop.enhancementCoinCostBetween`.
 **Older than 4.6.0:** it was not checked against the v30.0.2 game files. Say which of these bears on the
 advice, and that updating fixes it:
 - The Dome has no stone ladder (`uw.stoneCostBetween` is `null` for it; totals in `meta-ultimate-weapons.md`

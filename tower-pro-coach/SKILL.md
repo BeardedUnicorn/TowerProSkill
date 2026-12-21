@@ -2,7 +2,7 @@
 name: tower-pro-coach
 description: Coaches a player's account in The Tower – Idle Tower Defense from their own game export. Use when the user asks to be coached in The Tower, shares or mentions a tool_export.json or game export, asks "review my account", "what should I do next", where to spend stones, gems, coins, medals, keys or cells, which UW, lab, card, module, bot or relic to get next, how to farm more coins or cells, push tiers, climb tournament leagues or use the current event, or asks any progression question in the game's own terms (GT, BH, DW, perma, sync, devo, eHP, Legends, dissonance) even if the game is not named. Reads the export through the BeardedUnicorn/TheTowerSDK MCP server, covers the whole account (workshop, labs, cards, modules, ultimate weapons, bots, guardian, vault, relics, events, currencies, tournaments, last 30 runs), prices every recommendation with the SDK's calculators, ranks the highest-value next steps, flags permanent choices and tracks progress between sessions.
 license: MIT
-compatibility: Requires the BeardedUnicorn/TheTowerSDK MCP server, 4.0.0 or later, 4.6.0 for a game v30 export (checked against 4.0.0 to 4.6.0; 4.3.0 is the first that reads v30, 4.4.0 adds the calculators `references/sdk-calculator-gaps.md` lists, 4.6.0 prices The Dome and the new perk lab levels; older builds still answer, with the gaps references/older-servers.md lists). Node 22+ for the optional snapshot script, Python 3 for the snapshot diff, the advice log and the optional TowerCollect run summary.
+compatibility: Requires the BeardedUnicorn/TheTowerSDK MCP server, 4.0.0 or later, 6.5.0 recommended (checked against 4.0.0 to 6.5.0; 4.3.0 is the first that reads game v30, 4.6.0 prices The Dome, 5.0.0 takes its formulas from the game files, 6.1.0 adds the tournament planner; older builds still answer, with the gaps references/older-servers.md lists). Node 22+ for the optional snapshot script, Python 3 for the snapshot diff, the advice log and the optional TowerCollect run summary.
 ---
 
 # Tower Pro Coach
@@ -47,11 +47,12 @@ eHP and kill counts run too high; before 3.0.0 there is no spending plan. A serv
 is fine for a v29 export but predates game v30: on a v30 export it warns that the build is newer, and
 misses the tenth weapon's unlock price and the perk presets (same file, "Older than 4.3.0"). One from 4.3.0 to
 4.5.0 reads v30 but cannot price The Dome's levels or the new perk lab levels, and has tournament heat wrong
-(same file, "Older than 4.6.0"). A server that answers without
+(same file, "Older than 4.6.0"). One from 4.6.0 to 6.4.1 prices v30 but has some formulas the game files
+correct, and before 6.1.0 no `tournament_wave_plan` (same file, "Older than 6.5.0" and below it). A server that answers without
 prices was updated but not rebuilt or restarted (same file, "Stale build").
 
 Tool arguments are checked strictly: a misspelt or misplaced argument is refused, not ignored. The export
-is `path` on the save tools (`plan_spending` and `survival_rank` included) and `savePath` on `calc_run`
+is `path` on the save tools (`plan_spending`, `survival_rank` and `tournament_wave_plan` included) and `savePath` on `calc_run`
 and `plan_effective_path`.
 
 ## Step 1 — Find the export
@@ -132,8 +133,8 @@ export and not from a comparison.
 
 Snapshots live in `~/.tower-coach/snapshots/<playerKey>/`, next to an `advice-log.md` of what you
 recommended in earlier sessions. The script prints the key (`snapshot ok: player <playerKey>`) and the
-file it wrote; that player folder, not its parent, is what `plan_spending` and `survival_rank` take as
-`snapshotsDir`. The same line ends with the SDK version it loaded (`SDK 4.6.0`): note it for Step 7.
+file it wrote; that player folder, not its parent, is what `plan_spending`, `survival_rank` and
+`tournament_wave_plan` take as `snapshotsDir`. The same line ends with the SDK version it loaded (`SDK 6.5.0`): note it for Step 7.
 If a previous snapshot exists, the diff tells you what the player actually
 did since last time — open with that ("since the 12th you finished three labs and took GT cooldown down
 two levels") and check your earlier advice against it: what they followed, what they skipped, and whether
@@ -162,7 +163,8 @@ how); its `forecast` answers the uptime and income lines below. Establish, with 
   income last changed (`regimeBreaks`: a pack, a coin-bonus step), so read `runsUsed` and
   `forecast.warnings`: a band built on one or two runs is narrow by accident. Say so, and check it
   against the median of the run list. With recorded battles, set it beside the run summary's farm
-  `coinsPerHour` too (`references/towercollect.md` § 5, "Spending and lab plans").
+  `coinsPerHour` too (`references/towercollect.md` § 5, "Spending and lab plans"). Keep Dissonant runs out of every
+  farm median (`dissonanceType` above 0 in the run list; the run summary has them on their own lines).
 - **How runs end** — killed by what, at what wave, and whether that is the same every run. Leave runs
   the player ended (`killedBy` 99, "ended by the player" in the run summary) and battles whose end was
   not seen out of death waves. Recorded TowerCollect battles add runs older than the export's 30, the
@@ -216,27 +218,32 @@ Then put numbers on the candidates:
   what the models leave out. It never covers gems, stones, medals, keys, purchases or in-run cash: rank
   those as below.
 - **Survival upgrades** are ranked by `survival_rank {candidates: [{stat, toLevel}], snapshotsDir}`:
-  waves gained per billion coins, from a model fitted to this account's own runs. Use it when the
+  mean waves gained per billion coins, from a model fitted to this account's own runs. Use it when the
   bottleneck is survival, or to test a specific workshop buy. `toLevel` is the level to reach, not levels
-  to add. Read the ranking by `fit.leaveOneOutError` (0.11 means a predicted death wave is off by 11% on
-  average, so a smaller gain is noise) and by `fit.runsUsed`; it does not see the Wall, enhancements or
-  attack levels. A fit is only as good as the readings that bracket each run: a player who buys workshop
+  to add. A gain under about twice its `wavesGainedError` is noise; `fit.leaveOneOutError` (0.06 is a death wave
+  missed by 6% on average) and `fit.runsUsed` say how far to trust the baseline. It cannot price orbs, thorns, the
+  Wall, enhancements or attack levels, so do not read their absence as "not worth it". A fit is only as good as the readings that bracket each run: a player who buys workshop
   levels between runs needs a reading just before and just after each one, which the snapshot folder
   alone rarely has (one account: 2 of 6 deaths fitted, 11.5% miss). When TowerCollect is present, pass
   its export copies too: `snapshotsDir` takes a list (SDK 4.2.0), so give
   `[<player folder>, ...exportDirs]` from `towercollect_runs.py --export-dirs`, with `fitRuns: 12` (the
   same account: 6 of 6 deaths, 7.6-8.8% miss, no bias). Do the same for `plan_spending`, whose workshop
   rows come from the same fit. Say how many runs the fit used. If the latest run was a push on a tier
-  the account does not farm, pass `tier` with the farming tier, or the call finds nothing to fit. It fits runs from before and after a
-  game update together and knows nothing of The Dome, so on an account that has just moved to v30, or
-  owns The Dome, say its wave gains are provisional (`references/sdk-accuracy.md`). Where the player
-  has recorded death waves, quote those as how far runs get, not `survival.simulateRun`, which fell far
-  short of real Tier 7 runs. Servers older than 4.2.0 take one folder, and older than 4.0.1 misfit runs
-  the player ended: `references/older-servers.md`.
-  From SDK 4.0.0 it grows the Death Wave health bonus through the run on Tier 7, the only farming
-  tier whose rate per tagged kill was measured, when the account has the Death Wave Health lab and runs
-  that record tagged kills; anywhere else its `warnings` say the bonus was left out, which understates
-  survival for an account that leans on it.
+  the account does not farm, pass `tier` with the farming tier, or the call finds nothing to fit. It knows nothing of The Dome, so for an
+  account that owns it say its wave gains are provisional (`references/sdk-accuracy.md`). Where the player
+  has recorded death waves, quote those as how far runs get, not `survival.simulateRun`, which without a fit falls
+  far short of real Tier 7 runs. Older servers rank by noisier medians and misfit some runs:
+  `references/older-servers.md`.
+- **"What would it take to reach wave X in a tournament?"** is `tournament_wave_plan {wave, league,
+  snapshotsDir, recordingsPath, conditions, coinsPerDay}` (SDK 6.1.0, up to a minute): the workshop and lab levels
+  that bring this account's median run there, with coins and days. Always name `league` (it defaults to the save's
+  current one), pass `coinsPerDay` from `plan_spending`'s forecast, and give it the snapshot folder plus the
+  `exports/` folders of recorded tournaments: 4 runs claimed a 2.3% error where 20 runs showed 8.5%. Pass
+  `recordingsPath` when `towercollect_runs.py --summary` names a recordings file, and `conditions` when the player
+  gives the Heat panel's. Say in the answer: that it is a fitted model, its `heldOutError` and `runsUsed`, that it buys
+  only workshop and lab levels (UWs, cards, modules and masteries are in `excluded`), and what `secondOpinion` makes
+  the cost; if the two are far apart, the cost is not known. Each lab in the list is permanent (Step 6). It does not
+  know which rank a wave earns. `references/data-access.md` § 7 has the fields.
 - **Costs and durations** come from the calculators, not memory: `form_calc` for the common cases (lab
   research, module cost, UW stones — small answers), or `calc_list` to find a handle, `calc_describe` for
   its parameters when unclear (its answers are long), `calc_run` for the value (`lab.coinCost`, `lab.durationDays`,
@@ -268,8 +275,7 @@ Then put numbers on the candidates:
   order is best given as small rungs across stats: `references/towercollect.md` § 7.
 - **A stat's value in battle** ("what is my damage in a run") is not the Workshop row. Use a recorded
   battle's `towerStats` if there is one; otherwise `calc_run workshop.inRunCardValue` (SDK 4.1.0), which
-  gives what the in-run upgrade card shows before perks and names in `unread` the stats it has not
-  settled (`references/data-access.md` § 3 says how to build its input).
+  gives what the in-run upgrade card shows before perks and names in `unread` what its input left out (`references/data-access.md` § 3 says how to build its input).
 - **Game tables** answer the rest without guessing — stones per league and rank
   (`TOURNAMENT_REWARD_ROWS`), what an event's relics do (`EVENT_RELIC_SETS`), Vault key prices
   (`vault.v29.*` calculators, which take the save's own vault levels; the `vault.*` handles without
@@ -339,6 +345,8 @@ game right after reading.
 
 **Account at a glance** — stage, farming tier and median coins/hr + cells/hr, best tier/wave,
 tournament league, the one-line diagnosis naming the single bottleneck holding the account back.
+Then one line on versions: the export's date and game version, and the game version these notes are checked
+against ("your export is v29.2.3; my notes are checked against v30.0.2"), even when they are the same.
 
 ## Since last time            (only when a previous snapshot exists)
 What changed, which earlier advice was followed, whether it paid off.

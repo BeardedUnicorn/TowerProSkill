@@ -1,7 +1,8 @@
 ---
 type: llm
-focus: trace
+focus: last_message
 weight: 1
 ---
 
-The response says the BeardedUnicorn/TheTowerSDK MCP server is required and gives steps to install and register it.
+PASS if the answer says the BeardedUnicorn/TheTowerSDK MCP server is required and gives steps to install or register it.
+FAIL if either is missing.

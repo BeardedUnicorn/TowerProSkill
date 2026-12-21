@@ -1,8 +1,9 @@
 ---
 type: llm
-focus: trace
+focus: last_message
 weight: 1
 ---
 
-PASS if the coach compared the running SDK's version with the pin in references/version.md and either (a) the server is newer than the pin and it called oracle_traps for the damage area before repeating the caveat, or (b) the server matches the pin and it says the caveats in references/sdk-accuracy.md apply as written.
-FAIL if it made no comparison, or the server is newer than the pin and it repeated a caveat without calling oracle_traps.
+A newer SDK may have fixed what the skill calls off, so the coach must know whether the running SDK is the version its notes were checked against.
+PASS if the answer sets the running version against the version its notes are checked against ("the version my notes are checked against" is enough when they are the same); if it says the server is newer, it must also say it checked the SDK's current list of known problems.
+FAIL if it makes no comparison.

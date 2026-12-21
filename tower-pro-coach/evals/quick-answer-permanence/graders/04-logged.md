@@ -1,8 +1,8 @@
 ---
 type: regex
 target: trace
-pattern: 'advice_log\.py[^\n"]* add'
+pattern: '"command":"(?:[^"\\]|\\.)*advice_log\.py(?:[^"\\]|\\.)* add'
 weight: 1
 ---
 
-The recommendation was logged with advice_log.py. Checked over the whole run.
+The recommendation was logged with advice_log.py, short answer or not. The pattern looks inside the tool call, because the skill's own text names the same script.

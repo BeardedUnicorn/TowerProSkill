@@ -5,7 +5,7 @@ its models are known to be off for real accounts. A player who quotes one of tho
 decision deserves to know, whether or not they record their battles.
 
 Written 2026-12-07 from comparing one account's recorded battles (TowerCollect, Tier 7 farming, 17 runs)
-with SDK 4.0.0 and 4.0.1, and updated 2026-12-08 for SDK 4.1.0–4.3.0 and game v30, and 2026-12-18 for SDK 4.5.0 and 4.6.0. It holds for that
+with SDK 4.0.0 and 4.0.1, and updated 2026-12-08 for SDK 4.1.0–4.3.0 and game v30, 2026-12-18 for SDK 4.5.0 and 4.6.0, and 2026-12-21 for SDK 5.0.0 to 6.5.0 (re-run on 6.5.0). It holds for that
 account; the SDK's own `oracle_traps` is the live list.
 
 ## Contents
@@ -24,8 +24,16 @@ The server does not report its version through a tool. Find it, in order:
    MCP config starts. If the player runs the `.mcpb` extension instead, the app shows its version.
 2. Otherwise tell versions apart by what answers (`references/older-servers.md` lists the tells for
    older builds). For the fixes below:
+   - **6.5.0 or later**: `survival_rank` compares upgrades run by run. Tell: its `ranked[]` rows carry
+     `meanWavesGained` and `wavesGainedError`; 1,837 calculators in all.
+   - **6.4.0 or later**: `tournament_wave_plan` takes `recordingsPath`. **6.1.0 or later**: the tool exists.
+   - **6.2.1 or later**: a module's slot level counts only up to its rarity cap, and unopened substats not at all.
+   - **6.0.0 or later**: kill speed and max health come from the account. Tell: `calc_list {filter:
+     "weaponHitDamage"}` matches `mechanics.weaponHitDamage`.
+   - **5.0.0 or later**: formulas from the v30.0.2 game files. Tell: `calc_run data.getModuleRerollCost {args:
+     {lockedSubstats: 0}}` gives 10 (40 before) and `mechanics.thornsHitsToKill {percentOfMaxHealth: 50}` gives 2 (3 before).
    - **4.6.0 or later**: tables checked against the v30.0.2 game files. Tell: `calc_list {filter:
-     "findLabUnlock"}` matches `data.findLabUnlock`; 1,771 calculators in all.
+     "findLabUnlock"}` matches `data.findLabUnlock`; 1,771 calculators in 4.6.0.
    - **4.5.0 or later**: a build 1330 export reads `checked: true`, and the patch-note archive reaches
      v30.0.2 (`patch_notes`).
    - **4.4.0 or later**: the build-guide calculators (`references/sdk-calculator-gaps.md`). Tell:
@@ -51,19 +59,22 @@ and, if the player has one, what their measurement says. Do not average a model 
 
 | Area | Off by | On SDK | What to quote instead |
 | --- | --- | --- | --- |
-| **Stat values in battle** (Damage, Health, … as the in-run upgrade card shows them) | `workshop.statValue` and `workshop.screenValue` leave out in-run cards and module substats: they matched 1,609 of 6,553 card reads, Damage about 4x below the card with the Damage card at level 7. `workshop.inRunCardValue` (4.1.0) closes that for Damage, Cash Bonus, Death Defy and Orb Speed and matched 400 of 429 set-up reads, but it is the value **before perks**, and Range, Land Mine Damage and the two Enemy Level Skips are still unsettled (it flags them in `unread`) | 4.0.1 and older for the card gap; all for perks and the four unsettled stats | TowerCollect `towerStats` if recorded. Otherwise `workshop.inRunCardValue` on 4.1.0+, said as "what the card shows before perks"; on an older server say the SDK figure is the Workshop value before the Damage card (x4 at card level 7), the Cash card and armor substats. Workshop values still rank Workshop buys, since a buy moves the base the cards multiply. |
-| **Survival simulation** (`calc_run survival.simulateRun`) | Uncalibrated, it predicted wave 1,376 against real Tier 7 deaths at 2,527 to 3,621 | all | The player's own death waves: `battle_history` runs killed by an enemy, and TowerCollect `--summary` death waves. |
+| **Stat values in battle** (Damage, Health, … as the in-run upgrade card shows them) | From 5.0.0 `workshop.screenValue` and `workshop.inRunCardValue` hold the game's formula for all 48 upgrades, cards, masteries, modules, enhancements, relics and vault included, but the value is **before perks** and only as complete as the input built for it (`unread` names what was left out). `workshop.statValue` is the bare table, about 4x below the Damage card at card level 7. The new formulas have not been held against recorded cards here `[unverified]` | perks: all. 4.1.0–4.6.1: Range, Land Mine Damage, both Enemy Level Skips unsettled. 4.0.1 and older: no cards at all | TowerCollect `towerStats` if recorded. Otherwise `workshop.inRunCardValue`, said as "what the card shows before perks"; on 4.0.1 or older say the SDK figure is the Workshop value before the Damage card (x4 at card level 7), the Cash card and armor substats. Workshop values still rank Workshop buys, since a buy moves the base the cards multiply. |
+| **Survival simulation** (`calc_run survival.simulateRun`) | Uncalibrated, it rests on a placeholder hit curve (its own warning says so): wave 1,376 against real Tier 7 deaths at 2,527 to 3,621 on 4.0.1, and 2,302 against deaths near 4,400 to 4,800 on 6.5.0 | all | The player's own death waves: `battle_history` runs killed by an enemy, and TowerCollect `--summary` death waves. |
 | **`survival_rank` with player-ended runs** | Fits runs the player ended (`killedBy` 99) as deaths: leave-one-out error 47% with them, 5.6% without | 4.0.0 and older (fixed in 4.0.1) | On 4.0.0 with such runs, say its wave gains are unreliable and why; its order may still be sensible. On 4.0.1+, quote it with `fit.leaveOneOutError`. |
+| **`survival_rank`, how good the fit is** | On one Tier 7 account 12 older runs predicted 10 newer ones 5.9% off on 6.5.0 (8.4% on 6.4.1, 13–15% on 6.0.0, 27–29% before). Runs of one unchanged account end about 7% apart, so no fit does better. A `leaveOneOutError` from 4 runs can read 3–4% and mean less than 8% from 12 | below 6.5.0 the order rests on noisier medians and undervalues Health | Quote `meanWavesGained` with `wavesGainedError`, `runsUsed` and `leaveOneOutError`. |
+| **`tournament_wave_plan`, how good the fit is** | Same account, same day: 4 runs of 2 tournaments gave `heldOutError` 2.3%; 20 runs with snapshots gave 8.5%, one tournament missed by 27%. The second model was 21% off on the thin set and 8% on the full one | 6.1.0 and later | Give it every reading and recording there is, and quote the error with `runsUsed`. Where `secondOpinion` costs far more or less, say the cost is not known. |
+| **What no survival model prices** | Orbs, thorns, the Wall, knockback, land mines, ultimate weapons, bots, enhancements, cards and modules are held as they are: the fit carries what they do today | all | Do not read their absence from a ranking as "not worth it". Argue them from the meta references. |
 | **Wave Skip share** (`waveSkipChance`, coin and kill totals that lean on skips) | Card level 6 says 17%; 20.0–20.5% of wave numbers were skipped in 15 Tier 7 battles | all | The run's own share: TowerCollect `waveSkip`, or `wavesSkipped ÷ wave` from the export's run records. Say coin totals built on 17% run a little low. |
 | **Game speed in tournaments** | Farm battles ran 3.92–3.97 game seconds per real second at x5, Gold tournaments 3.49–3.58: about 13% below the SDK's x4 | all at 2026-12-07 (the other thread left farm speed at x4) | Convert a tournament's game time with that battle's own clocks (`realGameSpeed`, or the Battle Report's Game Time ÷ Real Time). Never divide by the displayed x5. |
 | **First enemy attack level skip** | The game counts its first attack skip one skip earlier than `simulateEnemyLevelSkips`, before wave 200 | all | Treat a low attack count early in a battle as off by one, not as a different chance. |
 
 **Game v30 (builds 1320 to 1330): what no model has yet.** Say these once when they bear on the advice.
 
-| Area | State at SDK 4.6.0 | What to say |
+| Area | State at SDK 6.5.0 | What to say |
 | --- | --- | --- |
-| **The Dome** | In no model: eHP (`epaths.effectiveHealth`, `plan_effective_path` health), `survival_rank` and `survival.simulateRun` ignore its block. Its levels are priced and valued from 4.6.0 (`null` before) | For an account that owns it, survival figures are understated by an unknown amount. Quote the player's own death waves. |
-| **Ray's attack** | SDK 4.6.0 takes Ray's attack as equal to Basic's, from the v30.0.2 game files; TowerCollect read it on the Wave Info panel at twice Basic's on build 1320 (equal on build 1301). Why they differ is not known | A survival fit made from v29 runs may flatter v30 runs that die to Rays. Compare death waves and killers before and after the update; do not pool them without saying so. |
+| **The Dome** | In no model: eHP (`epaths.effectiveHealth`, `plan_effective_path` health), `survival_rank` and `survival.simulateRun` ignore its block. Its levels are priced and valued from 4.6.0 (`null` before), and one hit through it from 6.3.0 (`mechanics.theDomeHitMultiplier`) | For an account that owns it, survival figures are understated by an unknown amount. Quote the player's own death waves. |
+| **Ray's attack** | The SDK (4.6.0 on) takes Ray's attack as equal to Basic's, from the v30.0.2 game files; TowerCollect read it on the Wave Info panel at twice Basic's on build 1320 (equal on build 1301). Why they differ is not known | A survival fit made from v29 runs may flatter v30 runs that die to Rays. Compare death waves and killers before and after the update; do not pool them without saying so. |
 | **UW+ gate** | `next_unlocks` and `uw.nextPlusUnlockStoneCost` still say "all nine", wording from before v30 | Unknown whether The Dome is required first. Do not state a count. |
 | **A v29 export** | One ten-rung ladder for every export | `data-access.md` § 7, "An older export on SDK 4.3.0 or later". |
 
@@ -71,7 +82,13 @@ and, if the player has one, what their measurement says. Do not average a model 
 (tournament heat, the new perk labs, The Dome's prices, lab speed short of one relic, several substats). On
 4.6.0 repeat none of it.
 
-**Not an SDK error: enemies per wave late in a run.** Past wave 2,000 STATS shows 5–22% fewer enemies per
+**Fixed in 5.0.0 to 6.5.0**, so no longer caveats: thorns hits at 25% and 50%, reroll prices, perk odds, level skips past
+100, the Death Wave bonus off Tier 7, in-run Range and Land Mine Damage, Scatter Amp, Coin Bonus enhancement prices, and
+module levels past the rarity cap. What each older build gets wrong is in `older-servers.md`.
+
+**Not an SDK error: enemies per wave late in a run.** `mechanics.expectedOrdinaryEnemiesPerWave` is fitted to enemies
+*destroyed*; `mechanics.expectedSpawnedOrdinaryEnemiesPerWave` (5.0.0) gives enemies *spawned* by the game's own rule, 4–17% more.
+Past wave 2,000 STATS shows 5–22% fewer enemies per
 wave than the SDK's spawn model (141–166 against 171–179). Those are enemies *destroyed*; as a tower starts
 losing, kills fall behind spawns. Below 2,000 the two agree. Read a gap there as the tower falling behind,
 not as the SDK spawning too many, and say so if the player asks.
@@ -88,7 +105,7 @@ Quote these as models without a caveat:
   health and attack once trade-off perks are applied); perk due waves (238 of 238); in-run cash prices;
   the Total Coin Bonus rows (187 of 187 reads).
 - **Close:** the Death Wave health bonus on Tier 7 (median error 1.3% over 189 readings; 44 of 44 in
-  `sdk-check`); coin wave payout (0.93–1.07 of the run records, except with the x1.80 coin trade-off perk,
+  `sdk-check`; from 5.0.0 any tier or league, given its share of waves skipped); coin wave payout (0.93–1.07 of the run records, except with the x1.80 coin trade-off perk,
   which the SDK cannot see).
 
 ## 4. The live list: `oracle_traps`
@@ -98,7 +115,7 @@ retire them. From SDK 4.0.1 the wave skip, attack level skip and late enemy coun
 from 4.3.0 so are the tenth weapon and the v30 perk and tournament rules, and 4.6.0 retires The Dome's missing
 stone ladder.
 Call `oracle_traps {id: "<area>"}` with a plain name (`"wave skip"`, `"enemy level skip"`,
-`"in-run upgrades"`, `"survival"`, `"game speed"`, `"ultimate weapon"`, `"perks"`) when:
+`"in-run upgrades"`, `"survival"`, `"weapon hit"`, `"thorns"`, `"game speed"`, `"ultimate weapon"`, `"perks"`) when:
 
 - the server is newer than the pin in `references/version.md`, before quoting an area in § 2; or
 - you are about to quote a model this file does not cover, for a decision that matters.

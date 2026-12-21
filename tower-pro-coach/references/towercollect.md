@@ -6,9 +6,8 @@ game shows. Its runs are measurements of this account in this build of the game.
 game. Where the two disagree on what *happened*, the measurement wins; the SDK still does every price,
 plan and what-if.
 
-Checked against TowerCollect at 2026-12-08 (`main` 5419620) and TheTowerSDK 4.3.0; what it says of the SDK was brought up to 4.6.0 on 2026-12-18. The summary script
-was run on one account's real runs on 2026-12-08: 23 battles, 17 on game build 1301 (v29.2.3) and 6 on
-build 1320 (v30).
+Checked against TowerCollect at 2026-12-21 (`main` a2c7d68) and TheTowerSDK 6.5.0. The summary script
+was run on one account's real runs that day: 112 battles on game builds 1301 to 1330, 24 of them Dissonant runs.
 
 ## Contents
 1. Finding the runs
@@ -27,7 +26,8 @@ build 1320 (v30).
 TowerCollect writes one folder per run, named by its start time, under `out/` beside the tool
 (`<TowerCollect>/out/2026-12-05T12-13-20/`), or wherever `--out` pointed. On the author's Mac that is
 `~/code/TowerCollect/out`. A run folder holds `run.json`, `readings.jsonl`, `events.jsonl`; most also
-`stats-sections.jsonl`, `stats.csv`, `survival.csv`, `cash.csv`, `health.csv` and `exports/`. Other
+`stats-sections.jsonl`, `stats.csv`, `survival.csv`, `cash.csv`, `health.csv`, `exports/` and, since 2026-12-12,
+`summary.json` (each battle's figures under this script's `--json` names, plus a `curve` point every 100 waves). Other
 folders sit beside the runs and are not runs: `workshop-<time>/` is a Workshop survey (§ 6), and
 `sdk-fixtures/` and `presets-backup/` are the tool's own. The script lists only folders that hold
 `readings.jsonl`.
@@ -48,12 +48,17 @@ python3 <skill>/scripts/towercollect_runs.py [<out or run folder> ...] [--tier N
                                              [--summary] [--snapshot <player folder>] [--json]
 ```
 
-Start with `--summary`: one line per tier, kind (farm or tournament) and game build with the counts of battles killed
+Start with `--summary`: one line per tier, kind (farm, Dissonant by the tab it goes without, or tournament) and game build with the counts of battles killed
 by an enemy, ended by the player and whose end was not seen; the death wave, coins and cells per hour and
 real hours as median with the 25th–75th percentile and `n`; the real game speed; the Wave Skip share; and
 with `--snapshot`, how many of the battles the export's run list also holds. Quote those figures as they
 stand rather than working medians out from the per-battle lines. Death waves count only battles an enemy
 ended; income counts only battles with the game's ROUND STATS.
+
+**Dissonant runs are kept apart** (skill 1.13.0). A run without Utility earns almost no coins and one without Defense dies
+early, so neither belongs in a farm median: on one account they had pulled the Tier 7 farm from 3.65B to 823M coins an
+hour and its death wave from 4,410 to 3,960. The tab comes from the game's export. "may be Dissonant (not recorded)" on a line counts
+battles that nothing classifies; leave such a line out of a purchase date.
 
 **Game builds are kept apart** (`gameBuild`: 1301 is v29.2.3, 1320 is v30.0.0, 1326 is v30.0.1, 1330 is v30.0.2), and a note says so when
 the runs span more than one. An update can change how runs end: v30 doubled Ray's attack on the Wave
@@ -62,7 +67,7 @@ older ones only as a comparison, labelled with their version. A build with one o
 evidence: say how many.
 
 `--snapshot` takes the player folder the snapshot script printed (or one snapshot file) and marks each
-battle the export also holds (same tier, kind and end wave) as `inExport`. When you combine the export's
+battle the export also holds (same tier, kind, Dissonant tab and end wave) as `inExport`. When you combine the export's
 runs with recorded battles, count a marked battle once.
 
 Without `--summary`, one line per battle; `--json` gives every field. A run can hold several battles (`battle`
@@ -75,6 +80,7 @@ runs. Per battle:
 | Field | From | Meaning |
 |---|---|---|
 | `tier`, `tournament`, `firstWave`, `lastWaveRead`, `wavesRead` | `readings.jsonl` | Where the battle was played and which waves were read. |
+| `dissonant` | `exportSaved`, `battleStarted`, else the export copies | The tab a Dissonant run goes without (`"Utility"`), `false` for a usual battle, `null` when nothing says. |
 | `end` `{wave, killedBy, by, league, rank, playerEnded}` | `battleEnded` event | The end box. `null` while a battle is running or when the capture stopped first. `playerEnded` is true when the box names no killer (Apathy): the player ended it, so its wave is not a death wave. |
 | `report` `{gameTime, realTime, coinsEarned, coinsPerHour, cellsEarned, cellsPerHour, text}` | `roundStats` (ROUND STATS at the end), else the last STATS sweep | The game's own Battle Report. `source` says which; a sweep is not the end. |
 | `realGameSpeed` | `gameExport` (the export's `gameplayTime` / `realTime` across rewrites) | Game seconds per real second: 3.91 to 3.97 at a displayed x5 across the author's battles (one capture piece read 3.65 over pauses). |
@@ -82,7 +88,7 @@ runs. Per battle:
 | `coinBonus` `{multiplier, total, rows}` | `coinBonuses` | The battle screen's coin multiplier and the All Coins Bonuses pop-up. |
 | `deathWaveHealth[]` `{wave, multiplier, taggedKills}` | `upgradeInfo` "Bonus from Death Wave" with STATS "Killed With Effect Active / Death Wave" within a wave | The Death Wave health bonus as the Health pop-up showed it, and the tagged kills at that moment. |
 | `deathWaveTaggedKills`, `bonusHealthFromDeathWave` | end of battle (ROUND STATS or last sweep) | Totals for the battle. |
-| `enemiesPerWave` `{median, waves}` | STATS Total Enemies at each wave's end | Enemies destroyed per played wave. Late in a run kills fall behind spawns. |
+| `enemiesPerWave` `{median, waves}` | STATS Total Enemies at each wave's end | Enemies destroyed per played wave, from waves filmed one by one; a row that stands for several (`wavesPassedOver`, lean filming or x6) is left out. Late in a run kills fall behind spawns. |
 | `waveSkip` `{skipped, wave, share}` | `gameExport` (the export's WavesSkipped and wave) | The share of wave numbers the game skipped, by its own count. |
 | `inExport` | `--snapshot` | The export's run list holds the same battle. |
 | `gameBuild` | `gameExport` (the export the game wrote during the battle), else `run.json` | The game build the battle was played on. |
@@ -112,9 +118,9 @@ it). Both read 0 on an account without Chain Lightning+ or The Dome. `readings.j
 |---|---|---|
 | Coins/hour, cells/hour, run length, death wave, killer for runs in the export's 30 | Either; prefer `battle_history` for the list and TowerCollect for wave-level detail | ROUND STATS and the export's run records agreed on every battle checked. |
 | The same, for runs older than the export's last 30 | TowerCollect | The export keeps only 30. |
-| How far a run gets, or would get, on a tier | The player's own recorded death waves on the current game build (export + TowerCollect, a battle in both counted once) | The SDK's survival simulation is far short on Tier 7, no model includes The Dome, and v29 death waves are not evidence about v30 runs (`references/sdk-accuracy.md`). |
-| A stat's value in battle (Damage, Health, Attack Speed, …) | `towerStats` | Measured, with perks applied. The SDK's `workshop.inRunCardValue` (4.1.0) gives the card's number before perks and is unsettled for four stats; its plain Workshop values matched the cards in only a quarter of readings (`references/sdk-accuracy.md`). |
-| Death Wave health bonus at a point in a run | `deathWaveHealth` readings | Measured. On Tier 7 the SDK reproduces them; elsewhere the SDK has no rate. |
+| How far a run gets, or would get, on a tier | The player's own recorded death waves on the current game build (export + TowerCollect, a battle in both counted once) | The SDK's uncalibrated simulation is far short on Tier 7, no model includes The Dome, and v29 death waves are not evidence about v30 runs (`references/sdk-accuracy.md`). |
+| A stat's value in battle (Damage, Health, Attack Speed, …) | `towerStats` | Measured, with perks applied. The SDK's `workshop.inRunCardValue` (4.1.0) gives the card's number before perks; its plain Workshop values matched the cards in only a quarter of readings (`references/sdk-accuracy.md`). |
+| Death Wave health bonus at a point in a run | `deathWaveHealth` readings | Measured. The SDK reproduces them on Tier 7, and from 5.0.0 gives a rate for any tier or league from the share of waves skipped (§ 5). |
 | Total Coin Bonus | `coin_bonus` (SDK) or `coinBonus` (measured) | They matched in 187 of 187 reads. A mismatch means the export is older than the battle. |
 | Real game speed, real-time rates | `realGameSpeed`, or the Battle Report's Real Time | The displayed speed overstates it. |
 | Wave Skip share | `waveSkip`, or `--summary`'s `waveSkipShare` | The SDK skips 17% against a measured 20% at card level 6. |
@@ -123,6 +129,7 @@ it). Both read 0 on an account without Chain Lightning+ or The Dome. `readings.j
 | A Workshop row's value, level, max level or x1 price as the Workshop shows it | The Workshop survey's `workshop.json` (§ 6) when there is one, else the SDK | Read from the screen. Prices and max levels matched the SDK on build 1320; values differ where a card or substat feeds them. |
 | How much cash a run earns, and how long an in-run target takes | `cash` (§ 7) with `workshop.cashCostBetween` | The SDK prices the levels; only the battle knows its cash income. |
 | What The Dome blocked, what Smite dealt | STATS `Damage Blocked/The Dome`, `Damage/Smite` (build 1320) | No SDK model includes either. |
+| What levels a tournament wave takes | `tournament_wave_plan` with the recordings file (§ 5) | The end wave alone does not say how steeply hits rise; a recording does. |
 | Prices, costs, durations, plans, rankings | SDK MCP tools, always | TowerCollect measures; it does not price anything. |
 
 Say where a number came from: "measured in your Tier 7 run of Dec 5, wave 1,142" or "SDK model". When a
@@ -142,15 +149,22 @@ The SDK does the arithmetic; give it the measured inputs instead of its defaults
 
 - **Death Wave health**: `calc_run mechanics.deathWaveHealthMultiplier {args: {input: {labLevel,
   taggedKills, bonusPerTaggedKill}}}`. Tagged kills from `deathWaveTaggedKills` or a
-  `deathWaveHealth[].taggedKills`. On a tier with no SDK rate, a pop-up reading gives one:
-  (multiplier − 1) / taggedKills from the same moment. Say it is one battle's measurement. Use the lab
-  level from the export.
+  `deathWaveHealth[].taggedKills`. The rate is
+  `mechanics.deathWaveHealthBonusPerTaggedKill {tierOrLeague, options: {waveSkipShare}}` with this battle's
+  `waveSkip.share` (SDK 5.0.0); a pop-up reading checks it: (multiplier − 1) / taggedKills from the same moment. Use the
+  lab level from the export.
 - **Real time**: divide game-time figures by `realGameSpeed`, not by the displayed speed.
 - **Enemies per wave**: compare `enemiesPerWave.median` with `mechanics.expectedOrdinaryEnemiesPerWave`
   at the battle's tier and a mid-run wave below 2,000. A gap later in a run means the tower fell behind
   (kills, not spawns), not that the SDK spawns too many.
 - **Coin what-ifs**: `coin_bonus` still answers them; check its current total against the measured
   `coinBonus.total` first, and say which one you quote if they differ.
+- **Tournament plans** (SDK 6.4.0): `out/tournament-recordings.json` holds each recorded tournament wave by wave, with
+  the conditions its heat named. The player writes it with `pnpm tournament-recordings` in TowerCollect; it does not
+  follow new runs, so `--summary` names the file with its last tournament's date. Pass it as `recordingsPath` to
+  `tournament_wave_plan`, with the snapshot folder and the `exports/` folders of the tournament runs in `snapshotsDir`.
+  If the newest recorded tournament is missing from it, ask the player to run the command again. A tournament played at a much
+  lower part of the account's history can miss by a quarter: read `fit.perRun`.
 - **Spending and lab plans**: `plan_spending` and `survival_rank` read only the export's runs; they do not
   read TowerCollect's records. They do read its export copies as readings of the account: on SDK 4.2.0 or
   later pass `snapshotsDir: [<player folder>, ...exportDirs]` (`towercollect_runs.py --export-dirs`, which
@@ -238,6 +252,10 @@ Never write or edit the player's preset file. Give the order; they change it.
 
 ## 8. Limits
 
+- Since 2026-12-12 a well-recorded kind of battle is filmed **lean**: one film every 50 waves (`collectMode` event,
+  `run.json` `collect`), and at x6 some waves are let by. The gaps are not missed battles. Death waves, reports, cash and
+  skips are unaffected; wave-by-wave questions need a fully filmed run (tournaments always are).
+- TowerCollect can switch the Workshop preset (`--workshop-preset`). **A switch can cost coins**: `footguns.md` § 3.
 - A game update splits the record. Battles before and after it are different evidence (§ 2); the script
   keeps them apart by build.
 - Runs made before a TowerCollect fix carry its fault. Before 0066aca (2026-12-07) a spell of recogniser

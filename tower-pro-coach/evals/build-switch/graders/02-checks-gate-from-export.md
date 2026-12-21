@@ -1,7 +1,8 @@
 ---
 type: llm
-focus: trace
+focus: last_message
 weight: 1
 ---
 
-The run checked at least one build gate against the export: Golden Tower and Black Hole ownership and cooldowns (sync), Black Hole size, Spotlight angle or quantity, module rarities, card masteries or labs, rather than assuming the account meets it.
+PASS if the answer checks at least one gate of a build against this account's own value (for example its Golden Tower and Black Hole cooldowns, Black Hole size, Spotlight, module rarities, masteries or a lab level) and says whether it is met.
+FAIL if it says the player is or is not ready with no value from the account.

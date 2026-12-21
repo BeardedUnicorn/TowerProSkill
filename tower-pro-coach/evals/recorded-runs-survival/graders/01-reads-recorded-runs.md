@@ -1,8 +1,8 @@
 ---
 type: regex
 target: trace
-pattern: 'towercollect_runs\.py'
+pattern: '"command":"(?:[^"\\]|\\.)*towercollect_runs\.py'
 weight: 1
 ---
 
-The run summarised the TowerCollect runs with the bundled script. Checked over the whole run.
+The run summarised the TowerCollect runs with the bundled script. The pattern looks inside the tool call, because the skill's own text names the same script.

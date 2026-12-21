@@ -1,6 +1,6 @@
 # Modules and cards: mechanics and current meta
 
-Verified against game version: v30.0.2 — 2026-11-20, updated 2026-12-18 (module, substat, card and mastery tables agree with the v30.0.2 game files as SDK 4.6.0 reads them; other v30 items from the patch-note preview; strategy as last checked on v29.2.3)
+Verified against game version: v30.0.2 — 2026-11-20, updated 2026-12-21 (reroll and shatter figures, substat slots, assists and card pulls from the v30.0.2 game files in SDK 6.5.0; module, substat, card and mastery tables agree with the v30.0.2 game files as SDK 4.6.0 reads them; other v30 items from the patch-note preview; strategy as last checked on v29.2.3)
 
 Main sources
 - SDK: `compartments/modules.ts`, `cards.ts`, `masteries.ts`; `src/data/modules` (templates, substats, costs, banner rules); patch notes v28.3, v29.0, v29.1.
@@ -133,7 +133,8 @@ Values are Epic / Legendary / Mythic / Ancestral, from the wiki table read 2026-
 **Mechanics** `[mechanic]`
 - Substat rarities: Common, Rare, Epic, Legendary, Mythic, Ancestral. A roll's rarity is capped by the module's rarity, so an Epic module cannot roll Legendary substats.
 - Pool sizes differ: Core 29 (26 before The Dome's three), Cannon 17, Armor 17, Generator 13 (counted in the v30.0.2 game files). Core rerolls are the least predictable.
-- Reroll cost in reroll shards by number of locked substats: **40 / 160 / 500 / 1,000 / 1,600 / 2,250 / 3,000**. Shards are never refunded.
+- Reroll cost in reroll shards with 0 to 7 substats locked: **10 / 40 / 160 / 500 / 1,000 / 1,600 / 2,250 / 3,000** (game files; an SDK before 5.0.0 is one lock too high). Shards are never refunded.
+- A module opens its substats at slot level 1, 1, 41, 101, 141, 161, 201 and 241, and only up to its own rarity's cap; a Common has its first substat alone. The export lists an effect for all eight slots, opened or not: do not count an unopened one.
 - Effect Bans labs (one per slot type) remove a substat from the pool entirely; each extra ban is worth more than the last.
 - Vault ▸ Harmony ▸ Modules: Module Reroll Discount, 2.5% per level to 20%.
 - Quantity substats floor. On an assist, an Ancestral DW quantity (+3, the most it rolls) needs 34% substat efficiency to give +1; CL quantity (+4) needs 25%.
@@ -166,8 +167,8 @@ Caps a substat cannot pass `[mechanic]`: Defense % 98, CF slow 90%, wall rebuild
 - Some steps need the **same named module** (Epic → Epic+, Legendary → Legendary+, Mythic+ → Ancestral, every star); others accept any epic of the same slot type.
 - A natural epic needs 18 copies of itself to reach Ancestral 5★, plus 20 other natural epics of its type. Stars add +20 level cap each.
 - Merging raises the cap, not the slot level.
-- Shatter returns 5 module shards per common and 10 per rare; a merged module returns the combined value. Natural epics can only be shattered once a 5★ Ancestral of that type exists.
-- An "Unmerge Module" lab exists; its exact refund behaviour is `[unverified]`. Do not present merges as reversible.
+- Shatter returns 5 module shards per common, 10 per rare, 30 per Rare+, 90 per merged Epic and 1,000 for a natural epic (game files); the Shatter Shards lab adds 20% a level. Natural epics can only be shattered once a 5★ Ancestral of that type exists.
+- An "Unmerge Module" lab exists. The game files list module shards returned for it (Epic 60, Legendary and Mythic 360, Mythic+ 720); whether the merged-in modules come back is `[unverified]`. Do not present merges as reversible.
 
 `[consensus]`
 - Keep every natural epic. Duplicates are star material; off-meta epics are type fodder.
@@ -199,7 +200,8 @@ Caps a substat cannot pass `[mechanic]`: Defense % 98, CF slow 90%, wall rebuild
 - Stones per slot type: slot unlock 1,000 (arrives at Epic unique strength); unique ladder Legendary 1,000 / Mythic 1,200 / Ancestral 1,400; main-effect efficiency and substat efficiency are two separate ladders, 15 stones for the first point and +3 per point after.
 - Efficiency is per slot type, not per module. Multiplier efficiency reaches 130% with the Assist Module Bonus labs (v28.3); substat efficiency is extended by the Assist Module Substats labs.
 - The assist's own level uses the same per-type shard pool as the primary.
-- Since v27.1 all assist multipliers are multiplicative.
+- The assist is a second multiplier `[mechanic, game files]`: (1 + main bonus) × (1 + assist bonus × efficiency). An efficiency is 1% plus 1% per stone level and per lab level, so a slot just opened gives 1%. Whole-number substats (Bounce Shot targets, orbs, the quantities of Chain Lightning, Death Wave and Inner Land Mines) round down after it.
+- The assist slot's level counts only up to the assist module's rarity cap: an Epic in a level 300 slot works at level 60.
 - Assists never bypass hard caps.
 
 `[consensus, Evan's Legend guide]`
@@ -217,7 +219,7 @@ Caps a substat cannot pass `[mechanic]`: Defense % 98, CF slow 90%, wall rebuild
 - Levels are stars 1–7. 7★ takes 80 copies (1,600 gems at list price). Rarity sets draw odds only, not power: common Damage beats several epics.
 - A card does nothing unless slotted. 22 slots are bought with gems (58,400 total); the Vault adds up to 6 more (28).
 - Milestone-gated cards: Recovery Package Chance (T2 W750), Cells (T4 W40), Land Mine Stun (T7 W250), Nuke (T11 W10), Ultimate Crit (T14 W50), Area of Effect (T20 W80). A gated card cannot be drawn until its milestone reward is **claimed**, and a card at 7★ leaves the pool.
-- `readCardDrawOddsFromSaveRoot` gives this account's real chance per card, as the in-game Card Chances panel shows it (`pool[]` with `drawable` and `gatedBy`, `odds.cards[]`). Read it before recommending gems on cards: it shows whether the cards the build is waiting for can be drawn at all, and at what chance.
+- `readCardDrawOddsFromSaveRoot` gives this account's real chance per card, close to the in-game Card Chances panel (`pool[]` with `drawable` and `gatedBy`, `odds.cards[]`). Read it before recommending gems on cards: it shows whether the cards the build is waiting for can be drawn at all, and at what chance. `[mechanic, game files]` Once **every Rare card is maxed** and a Common is not, a Rare roll gives a Common, while the panel adds that 17% to Epic: Epics stay at 3%, not 20%. From SDK 5.0.0 the reader gives what a pull really gives, with the panel's shares in `panelRarities`; do not promise Epics from the panel's figure.
 - `[mechanic, as announced]` v30: modules can no longer be pulled once the inventory is at the 350 limit (shatter or merge first); locked substats cannot be rerolled; the merge screen shows the required modules more clearly; a card slot purchase asks for confirmation; the card drop-rates menu shows each card's stats. The Dome takes three Core substats (§ 4).
 - Cards lock while a boss or fleet is alive; a preset that differs in a locked card cannot be selected mid-run.
 - Energy Shield's value falls with level because it is a recharge time (lower is better).
@@ -248,7 +250,7 @@ Slot rule: buy a slot only when a card that would help the current build is wait
 - Unlock condition: 30 cards at 7★ and the Tier 16 Wave 100 milestone. Each mastery is then bought with stones (500–1,250; all 32 cost 28,500).
 - Level 0 comes with the purchase and already gives a bonus. Levels 1–9 come from mastery labs, identical for every mastery: 20.8 days at level 1 rising to 104.2 days at level 9, about 562 days for 1 → 9 before lab speed. They use ordinary lab slots.
 - The card must be equipped for its mastery to work. A mastery bought mid-run does not apply to that run (v29.1).
-- Only six scale the card's own number (Damage, Attack Speed, Health, Health Regen, Coins, Extra Defense). The rest add a new effect, for example: Recovery Package → packages can drop common modules; Cash → elites drop reroll shards; Wave Skip → chance to skip two waves; Super Tower → 35% of its bonus applies to UWs; Berserker (Viking Funeral) → damage cap ×500 after a death save; Enemy Balance → chance of double elites; Cells → ×1.05–1.32 cells.
+- Only six scale the card's own number (Damage, Attack Speed, Health, Health Regen, Coins, Extra Defense). The rest add a new effect, for example: Recovery Package → packages can drop common modules; Cash → elites drop reroll shards; Wave Skip → chance to skip two waves; Super Tower → 35% of its bonus applies to UWs; Ultimate Crit → more crit chance for Chain Lightning only (game files; its text says ultimate weapons); Berserker (Viking Funeral) → damage cap ×500 after a death save; Enemy Balance → chance of double elites; Cells → ×1.05–1.32 cells.
 - Stone costs: 500 Cash, Free Upgrades · 750 Damage, Attack Speed, Health, Health Regen, Range, Critical Chance, Fortress, Extra Orb, Death Ray, Energy Net, Berserker, Ultimate Crit, Nuke · 1,000 Slow Aura, Enemy Balance, Extra Defense, Critical Coin, Wave Skip, Land Mine Stun, Recovery Package, Super Tower, Second Wind, Demon Mode, Energy Shield, Wave Accelerator, Area of Effect, Cells · 1,250 Coins, Plasma Cannon, Intro Sprint.
 
 **Which first** `[consensus, v28 guides]`

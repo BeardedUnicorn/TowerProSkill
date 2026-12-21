@@ -9,7 +9,7 @@ synthetic player instead of anyone's own export or recorded battles. Run it agai
 It writes, beside itself:
   account/tool_export.json           exported 2026-11-28 08:00 UTC, game build 1301
   account/tool_export-stale.json     the same account exported 2026-11-10 (for the stale-export case)
-  towercollect/out/<run>/            six recorded battles (see BATTLES)
+  towercollect/out/<run>/            seven recorded battles (see BATTLES)
 Standard library only; the output is deterministic.
 """
 import json
@@ -57,8 +57,9 @@ def battle_history():
     # Two the player ended early (KilledBy 99: no killer), and two Gold tournaments.
     runs[5] = run_record(runs[5]['BattleDate'], 7, 1388, 1388 * 5.4, 1_050_000_000, 860, 99)
     runs[11] = run_record(runs[11]['BattleDate'], 7, 1203, 1203 * 5.4, 900_000_000, 745, 99)
-    runs[8] = run_record(runs[8]['BattleDate'], 7, 742, 742 * 6.1, 160_000_000, 0, 6, tournament=True)
-    runs[17] = run_record(runs[17]['BattleDate'], 7, 768, 768 * 6.1, 170_000_000, 0, 6, tournament=True)
+    # (the game files a Gold tournament under Tier 5, whatever tier the account farms).
+    runs[8] = run_record(runs[8]['BattleDate'], 5, 742, 742 * 6.1, 160_000_000, 0, 6, tournament=True)
+    runs[17] = run_record(runs[17]['BattleDate'], 5, 768, 768 * 6.1, 170_000_000, 0, 6, tournament=True)
     # The two most recent farm runs are ones TowerCollect also recorded (same tier and end wave).
     runs[24] = run_record(runs[24]['BattleDate'], 7, 3210, 3210 * 5.4, 2_760_000_000, 1990, 9)
     runs[25] = run_record(runs[25]['BattleDate'], 7, 3071, 3071 * 5.4, 2_610_000_000, 1904, 4)
@@ -103,12 +104,15 @@ def export(exported_at=EXPORTED_AT):
 
 
 # TowerCollect battles: run folder (start time), tier, tournament, end wave, killer ('' = none seen),
-# Battle Report text, game speed (game s per real s), Damage card, whether the end box was seen.
+# Battle Report text, game speed (game s per real s), Damage card, whether the end box was seen, and the
+# Workshop tab a Dissonant run goes without. The Dissonant run's coins are near nothing: in a farm median
+# it would pull the income down, which is what the summary must not do.
 BATTLES = [
     ('2026-11-20T08-00-00', 7, False, 2988, 'Boss', '2.41B', '1.66K', 3.94, '3.62M', True),
     ('2026-11-21T09-30-00', 7, False, 3344, 'Ray', '2.95B', '1.98K', 3.96, '3.80M', True),
     ('2026-11-22T11-00-00', 7, False, 1388, 'Apathy', '1.05B', '860', 3.95, '3.80M', True),
-    ('2026-11-24T07-15-00', 7, True, 742, 'Vampire', '160.00M', '0', 3.52, '4.03M', True),
+    ('2026-11-24T07-15-00', 5, True, 742, 'Vampire', '160.00M', '0', 3.52, '4.03M', True),
+    ('2026-11-25T19-00-00', 7, False, 1980, 'Boss', '1.30M', '310', 3.95, '4.03M', True, 'Utility'),
     ('2026-11-27T06-00-00', 7, False, 3210, 'Ray', '2.76B', '1.99K', 3.95, '4.03M', True),
     ('2026-11-28T06-30-00', 7, False, 640, '', None, None, 3.93, '4.03M', False),
 ]
@@ -120,11 +124,13 @@ def hms(seconds):
     return f'{h}h {m}m {s}s'
 
 
-def write_battle(root, run, tier, tournament, wave, killer, coins, cells, speed, damage, ended):
+def write_battle(root, run, tier, tournament, wave, killer, coins, cells, speed, damage, ended, dissonant=None):
     folder = os.path.join(root, run)
     os.makedirs(folder, exist_ok=True)
     real_per_wave = 6.1 if tournament else 5.4
-    rows, events = [], [{'at': run + '-000', 'kind': 'battleStarted', 'battle': 1, 'tier': tier}]
+    rows, events = [], [{'at': run + '-000', 'kind': 'battleStarted', 'battle': 1, 'tier': tier,
+                         'by': 'Dissonant Run' if dissonant else 'Tournament' if tournament else 'BATTLE',
+                         **({'disabled': f'{dissonant} disabled'} if dissonant else {})}]
     if tournament:
         events.append({'at': run + '-001', 'kind': 'tournament', 'battle': 1, 'tier': '5+', 'by': 'heat bar'})
     total = 0

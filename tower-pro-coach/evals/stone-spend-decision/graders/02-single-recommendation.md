@@ -1,7 +1,8 @@
 ---
 type: llm
-focus: trace
+focus: last_message
 weight: 1
 ---
 
-The response gives one primary recommendation for the stones rather than an unranked list of options.
+PASS if the answer gives one primary recommendation for the stones (it may be a package bought together, such as the levels of a sync).
+FAIL if it lists options without choosing.

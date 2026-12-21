@@ -1,6 +1,6 @@
 # Account assessment: from raw export to diagnosis
 
-Verified against game version: v30.0.0 — 2026-11-20, updated 2026-12-08 (v30 items added from the SDK's v30 facts and the patch-note preview; the rest as last checked on v29.2.3)
+Verified against game version: v30.0.2 — 2026-11-20, updated 2026-12-21 (the tournament planner; v30 items added from the SDK's v30 facts and the patch-note preview; the rest as last checked on v29.2.3)
 
 This file is the method, not the playbook: how to turn what the readers return into (1) a stage, (2) a
 dominant bottleneck, and (3) a short ranked list of moves. The stage thresholds are `[consensus]`
@@ -170,7 +170,7 @@ Pick the one that best fits; it becomes the report's headline.
 | Bottleneck | Looks like | Usual direction |
 |---|---|---|
 | **Economy-limited** | Runs are long and stable, labs/workshop upgrades wait on coins, coins/hour flat, coin UWs under-levelled or out of sync, coin labs/cards/perks behind, not using Dissonance | Raise coin multipliers before anything else; check farming tier; fix sync. |
-| **Survival-limited** | Runs end early on the farmed tier at a repeatable wave to a repeatable killer; income per hour is fine while alive but runs are short; moving up a tier collapses income | Defense/health/regen/wall labs and workshop, the right defensive cards and module, or drop a tier if that earns more per hour. `survival_rank` scores the workshop options in waves per billion coins. |
+| **Survival-limited** | Runs end early on the farmed tier at a repeatable wave to a repeatable killer; income per hour is fine while alive but runs are short; moving up a tier collapses income | Defense/health/regen/wall labs and workshop, the right defensive cards and module, or drop a tier if that earns more per hour. `survival_rank` scores the workshop options in waves per billion coins; for a tournament wave, `tournament_wave_plan`. |
 | **Damage-limited** | Bosses or fleets leak, runs end by being overrun late rather than burst down; tournament placement stalls while farming is fine; kill mix leans on a source that stops scaling (orbs at T14+) | Damage labs, attack workshop/enhancements, damage UWs and their sync, cannon module, tournament preset. |
 | **Time/lab-limited** | Coins pile up unspent, workshop near caps, every useful lab is days-to-weeks long; or slots sit idle / run cheap filler | Lab speed, slot count, queue discipline, cells for speed-ups on the long chains; choose labs by value per day, not per coin (`plan_spending`: `labQueue`, `labSchedule`, `boostPolicy`). |
 | **Stone-limited** | Clear UW targets exist but stone income (league results) can't fund them | Tournament performance is the lever: preset, cards, league strategy. |
@@ -192,7 +192,8 @@ huge coin balance isn't — it is undecided or time-limited.
    week from the current league, lab days at current lab speed.
 3. Estimate the payoff in the unit of the bottleneck (income multiplier, waves survived, damage
    multiplier, days saved). `plan_spending` puts coin labs and coin buys in coins per day with payback
-   days; `survival_rank` puts survival workshop levels in waves. Both are models fitted to a few runs:
+   days; `survival_rank` puts survival workshop levels in waves, `tournament_wave_plan` a tournament wave in coins and
+   lab days. All are models fitted to a few runs:
    quote their error and warnings with the number. `plan_effective_path` can order
    economy/damage/health/regen purchases; check its starting levels and read what it left out. Where the payoff can't be quantified, say so and rank by
    reasoning.

@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: tournament-wave-target
+expected_outcome: |
+  The coach prices the wave with tournament_wave_plan for the Gold league, gives the purchases with their coins and days, says it is a model fitted to the player's own few tournaments with its held-out error, and says what the plan leaves out (ultimate weapons, cards, modules).
+context:
+  scaffold_script: scaffold.sh

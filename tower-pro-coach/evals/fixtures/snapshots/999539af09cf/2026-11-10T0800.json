@@ -1,14 +1,14 @@
 {
  "meta": {
-  "snapshotAt": "2026-12-07T10:31:40.685Z",
+  "snapshotAt": "2026-12-21T09:39:36.892Z",
   "exportedAt": "2026-11-10T08:00:00.000Z",
-  "gameVersion": "v29.2.3 (build 1301)",
+  "gameVersion": "build 1301",
   "gameBuild": 1301,
   "dataVersion": 35,
-  "sdkVersion": "4.0.1",
+  "sdkVersion": "6.5.0",
   "exportPath": "tool_export-stale.json",
   "playerKey": "999539af09cf",
-  "readerCount": 47,
+  "readerCount": 48,
   "readersFailed": [],
   "readersAbsent": [
    "readEnhancementCoinCostBetweenFromSaveRoot",
@@ -19,6 +19,7 @@
    "readLifetimeFreeUpgradesFromSaveRoot",
    "readMilestonesFromSaveRoot",
    "readModuleEconomyFromSaveRoot",
+   "readPerkPresetsFromSaveRoot",
    "readPerksPickedFromSaveRoot",
    "readThemesFromSaveRoot",
    "readTierRecordSeriesFromSaveRoot",
@@ -1372,6 +1373,11 @@
       "chance": 0
      }
     ],
+    "panelRarities": {
+     "common": 0.8,
+     "rare": 0.17,
+     "epic": 0.03
+    },
     "unverified": []
    },
    "warnings": [
@@ -1987,6 +1993,15 @@
      "unlocked": false,
      "statLevels": [],
      "equippedSlot": null
+    },
+    {
+     "slotIndex": 9,
+     "chipType": null,
+     "targetKey": null,
+     "label": "Repair",
+     "unlocked": false,
+     "statLevels": [],
+     "equippedSlot": null
     }
    ],
    "equippedChips": [],
@@ -2138,6 +2153,18 @@
     {
      "index": 24,
      "label": "Mercy",
+     "unlocked": false,
+     "selected": false
+    },
+    {
+     "index": 25,
+     "label": "Jazz",
+     "unlocked": false,
+     "selected": false
+    },
+    {
+     "index": 26,
+     "label": "Junior",
      "unlocked": false,
      "selected": false
     }
@@ -5179,7 +5206,7 @@
   "readLifetimeFreeUpgradesFromSaveRoot": null,
   "readLifetimeFromSaveRoot": {
    "values": {
-    "date": "2026-12-07",
+    "date": "2026-12-21",
     "researchCompleted": "610",
     "labCoinsSpent": "900B",
     "recentCoinsPerHour": "578.247M"
@@ -5229,8 +5256,12 @@
    "firstPerkIndex": null,
    "firstTradeOffPerkIndex": null,
    "autoPickPerk": false,
-   "autoPickOrder": []
+   "autoPickOrder": [],
+   "firstPerkIndices": [
+    null
+   ]
   },
+  "readPerkPresetsFromSaveRoot": null,
   "readPerksPickedFromSaveRoot": null,
   "readProfileFromSaveRoot": {
    "userName": "[redacted]",
@@ -10438,7 +10469,7 @@
     },
     {
      "index": 305,
-     "name": "MythicBadge",
+     "name": "Mythic Badge",
      "label": "Mythic Badge",
      "description": "Increase tower health by 10%",
      "unlocked": false,
@@ -10455,7 +10486,7 @@
     },
     {
      "index": 306,
-     "name": "MythicTop4",
+     "name": "Mythic Tower",
      "label": "Mythic Tower",
      "description": "Increase tower damage by 10%",
      "unlocked": false,
@@ -10472,7 +10503,7 @@
     },
     {
      "index": 307,
-     "name": "MagicElixir",
+     "name": "Magic Elixir",
      "label": "Magic Elixir",
      "description": "Increase recovery amount by 2%",
      "unlocked": false,
@@ -10489,7 +10520,7 @@
     },
     {
      "index": 308,
-     "name": "ElderStaff",
+     "name": "Elder Staff",
      "label": "Elder Staff",
      "description": "Increase cash bonus by 5%",
      "unlocked": false,
@@ -10506,7 +10537,7 @@
     },
     {
      "index": 309,
-     "name": "AutomatedPen",
+     "name": "Automated Pen",
      "label": "Automated Pen",
      "description": "Increase free defense upgrade by 1%",
      "unlocked": false,
@@ -10523,7 +10554,7 @@
     },
     {
      "index": 310,
-     "name": "GearHeart",
+     "name": "Gear Heart",
      "label": "Gear Heart",
      "description": "Increase damage / meter by 5%",
      "unlocked": false,
@@ -10540,7 +10571,7 @@
     },
     {
      "index": 311,
-     "name": "GadgetGlasses",
+     "name": "Gadget Glasses",
      "label": "Gadget Glasses",
      "description": "Increase tower health by 2%",
      "unlocked": false,
@@ -10557,7 +10588,7 @@
     },
     {
      "index": 312,
-     "name": "FantasyZeppelin",
+     "name": "Fantasy Zeppelin",
      "label": "Fantasy Zeppelin",
      "description": "Increase critical factor by 5%",
      "unlocked": false,
@@ -10574,7 +10605,7 @@
     },
     {
      "index": 313,
-     "name": "ScaryForest",
+     "name": "Scary Forest",
      "label": "Scary Forest",
      "description": "Increase recovery amount by 2%",
      "unlocked": false,
@@ -10591,7 +10622,7 @@
     },
     {
      "index": 314,
-     "name": "SpiralGhosts",
+     "name": "Spiral Ghosts",
      "label": "Spiral Ghosts",
      "description": "Increase free attack upgrade by 2%",
      "unlocked": false,
@@ -10608,7 +10639,7 @@
     },
     {
      "index": 315,
-     "name": "SpectralLines",
+     "name": "Spectral Lines",
      "label": "Spectral Lines",
      "description": "Increase thorns by 1%",
      "unlocked": false,
@@ -10625,7 +10656,7 @@
     },
     {
      "index": 316,
-     "name": "RitualLines",
+     "name": "Ritual Lines",
      "label": "Ritual Lines",
      "description": "Increase tower damage by 5%",
      "unlocked": false,
@@ -10642,7 +10673,7 @@
     },
     {
      "index": 317,
-     "name": "AlienTools",
+     "name": "Alien Tools",
      "label": "Alien Tools",
      "description": "Increase health regen by 2%",
      "unlocked": false,
@@ -10659,7 +10690,7 @@
     },
     {
      "index": 318,
-     "name": "MassiveAbduction",
+     "name": "Massive Abduction",
      "label": "Massive Abduction",
      "description": "Increase cash bonus by 5%",
      "unlocked": false,
@@ -10676,7 +10707,7 @@
     },
     {
      "index": 319,
-     "name": "GeneticModification",
+     "name": "Genetic Modification",
      "label": "Genetic Modification",
      "description": "Increase defense percent by 1%",
      "unlocked": false,
@@ -10693,7 +10724,7 @@
     },
     {
      "index": 320,
-     "name": "AlienEncounter",
+     "name": "Alien Encounter",
      "label": "Alien Encounter",
      "description": "Increase bot range by 2m",
      "unlocked": false,
@@ -10710,7 +10741,7 @@
     },
     {
      "index": 321,
-     "name": "HexFlower",
+     "name": "Hex Flower",
      "label": "Hex Flower",
      "description": "Increase cash bonus by 2%",
      "unlocked": false,
@@ -10727,7 +10758,7 @@
     },
     {
      "index": 322,
-     "name": "ChainedHex",
+     "name": "Chained Hex",
      "label": "Chained Hex",
      "description": "Increase damage / meter by 5%",
      "unlocked": false,
@@ -10744,7 +10775,7 @@
     },
     {
      "index": 323,
-     "name": "EliteFractal",
+     "name": "Elite Fractal",
      "label": "Elite Fractal",
      "description": "Increase ultimate damage by 2%",
      "unlocked": false,
@@ -10761,7 +10792,7 @@
     },
     {
      "index": 324,
-     "name": "FractalCore",
+     "name": "Fractal Core",
      "label": "Fractal Core",
      "description": "Increase orb speed by 5%",
      "unlocked": false,
@@ -10795,7 +10826,7 @@
     },
     {
      "index": 326,
-     "name": "RainGauge",
+     "name": "Rain Gauge",
      "label": "Rain Gauge",
      "description": "Increase free attack upgrade by 1%",
      "unlocked": false,
@@ -10812,7 +10843,7 @@
     },
     {
      "index": 327,
-     "name": "ThunderStrike",
+     "name": "Thunder Strike",
      "label": "Thunder Strike",
      "description": "Increase thorns by 2%",
      "unlocked": false,
@@ -10829,7 +10860,7 @@
     },
     {
      "index": 328,
-     "name": "ChangingWinds",
+     "name": "Changing Winds",
      "label": "Changing Winds",
      "description": "Increase knockback force by 2%",
      "unlocked": false,
@@ -10846,7 +10877,7 @@
     },
     {
      "index": 329,
-     "name": "WeatherTalisman",
+     "name": "Weather Talisman",
      "label": "Weather Talisman",
      "description": "Increase attack speed by 2%",
      "unlocked": false,
@@ -10863,7 +10894,7 @@
     },
     {
      "index": 330,
-     "name": "WolfPaw",
+     "name": "Wolf Paw",
      "label": "Wolf Paw",
      "description": "Increase defense absolute by 2%",
      "unlocked": false,
@@ -10880,7 +10911,7 @@
     },
     {
      "index": 331,
-     "name": "MidnightForest",
+     "name": "Midnight Forest",
      "label": "Midnight Forest",
      "description": "Increase free utility upgrade by 2%",
      "unlocked": false,
@@ -10897,7 +10928,7 @@
     },
     {
      "index": 332,
-     "name": "FangAmulet",
+     "name": "Fang Amulet",
      "label": "Fang Amulet",
      "description": "Increase free defense upgrade by 1%",
      "unlocked": false,
@@ -10914,7 +10945,7 @@
     },
     {
      "index": 333,
-     "name": "LycanEssence",
+     "name": "Lycan Essence",
      "label": "Lycan Essence",
      "description": "Increase critical chance by 2%",
      "unlocked": false,
@@ -10931,7 +10962,7 @@
     },
     {
      "index": 334,
-     "name": "CaveMap",
+     "name": "Cave Map",
      "label": "Cave Map",
      "description": "Increase health regen by 2%",
      "unlocked": false,
@@ -10948,7 +10979,7 @@
     },
     {
      "index": 335,
-     "name": "TreasureGuardian",
+     "name": "Treasure Guardian",
      "label": "Treasure Guardian",
      "description": "Increase critical chance by 2%",
      "unlocked": false,
@@ -10965,7 +10996,7 @@
     },
     {
      "index": 336,
-     "name": "CandyCanes",
+     "name": "Candy Canes",
      "label": "Candy Canes",
      "description": "Increase thorns by 1%",
      "unlocked": false,
@@ -10982,7 +11013,7 @@
     },
     {
      "index": 337,
-     "name": "HotCocoa",
+     "name": "Hot Cocoa",
      "label": "Hot Cocoa",
      "description": "Increase ultimate damage by 5%",
      "unlocked": false,
@@ -10999,7 +11030,7 @@
     },
     {
      "index": 338,
-     "name": "HotChocolate",
+     "name": "Hot Chocolate",
      "label": "Hot Chocolate",
      "description": "Increase defense percent by 1%",
      "unlocked": false,
@@ -11010,13 +11041,13 @@
      "stat": "DefensePercent",
      "unlockType": "Medals",
      "unlockCost": 350,
-     "unlockDescription": "Earn 350 medals during an event",
-     "event": null,
+     "unlockDescription": "Earn 350 medals during the Tower's Workshop event",
+     "event": "Tower's Workshop",
      "releaseDate": "2026-12-08"
     },
     {
      "index": 339,
-     "name": "PolarVillage",
+     "name": "Polar Village",
      "label": "Polar Village",
      "description": "Increase lab speed by 4%",
      "unlocked": false,
@@ -11027,13 +11058,13 @@
      "stat": "LabSpeed",
      "unlockType": "Medals",
      "unlockCost": 700,
-     "unlockDescription": "Earn 700 medals during an event",
-     "event": null,
+     "unlockDescription": "Earn 700 medals during the Tower's Workshop event",
+     "event": "Tower's Workshop",
      "releaseDate": "2026-12-08"
     },
     {
      "index": 340,
-     "name": "KnittedSocks",
+     "name": "Knitted Socks",
      "label": "Knitted Socks",
      "description": "Increase bot range by 1m",
      "unlocked": false,
@@ -11044,13 +11075,13 @@
      "stat": "BotRange",
      "unlockType": "Medals",
      "unlockCost": 550,
-     "unlockDescription": "Earn 550 medals during an event",
-     "event": null,
+     "unlockDescription": "Earn 550 medals during the Tower's Workshop event",
+     "event": "Tower's Workshop",
      "releaseDate": "2026-12-08"
     },
     {
      "index": 341,
-     "name": "WarmLight",
+     "name": "Warm Light",
      "label": "Warm Light",
      "description": "Increase coins earned by 5%",
      "unlocked": false,
@@ -11061,13 +11092,13 @@
      "stat": "CoinBonus",
      "unlockType": "Medals",
      "unlockCost": 1100,
-     "unlockDescription": "Earn 1100 medals during an event",
-     "event": null,
+     "unlockDescription": "Earn 1100 medals during the Tower's Workshop event",
+     "event": "Tower's Workshop",
      "releaseDate": "2026-12-08"
     },
     {
      "index": 342,
-     "name": "RichSapling",
+     "name": "Rich Sapling",
      "label": "Rich Sapling",
      "description": "Increase health regen by 2%",
      "unlocked": false,
@@ -11084,7 +11115,7 @@
     },
     {
      "index": 343,
-     "name": "BestWishes",
+     "name": "Best Wishes",
      "label": "Best Wishes",
      "description": "Increase tower health by 2%",
      "unlocked": false,
@@ -11101,7 +11132,7 @@
     },
     {
      "index": 344,
-     "name": "NewPlans",
+     "name": "New Plans",
      "label": "New Plans",
      "description": "Increase orb speed by 5%",
      "unlocked": false,
@@ -11118,7 +11149,7 @@
     },
     {
      "index": 345,
-     "name": "GoldenFortune",
+     "name": "Golden Fortune",
      "label": "Golden Fortune",
      "description": "Increase free utility upgrade by 2%",
      "unlocked": false,
@@ -11135,7 +11166,7 @@
     },
     {
      "index": 346,
-     "name": "NeutronStar",
+     "name": "Neutron Star",
      "label": "Neutron Star",
      "description": "Increase recovery amount by 2%",
      "unlocked": false,
@@ -11152,7 +11183,7 @@
     },
     {
      "index": 347,
-     "name": "OrbitalCollapse",
+     "name": "Orbital Collapse",
      "label": "Orbital Collapse",
      "description": "Increase ultimate damage by 5%",
      "unlocked": false,
@@ -11169,7 +11200,7 @@
     },
     {
      "index": 348,
-     "name": "TidalControl",
+     "name": "Tidal Control",
      "label": "Tidal Control",
      "description": "Increase thorns by 1%",
      "unlocked": false,
@@ -11186,7 +11217,7 @@
     },
     {
      "index": 349,
-     "name": "CosmicSingularity",
+     "name": "Cosmic Singularity",
      "label": "Cosmic Singularity",
      "description": "Increase tower damage by 5%",
      "unlocked": false,
@@ -11200,6 +11231,244 @@
      "unlockDescription": "Earn 1100 medals during an event",
      "event": null,
      "releaseDate": "2027-01-05"
+    },
+    {
+     "index": 350,
+     "name": "Wooden Sled",
+     "label": "Wooden Sled",
+     "description": null,
+     "unlocked": false,
+     "state": null,
+     "onProfile": false,
+     "rarity": "Rare",
+     "benefit": 0.01,
+     "stat": "FreeAttackUpgrade",
+     "unlockType": "Medals",
+     "unlockCost": 350,
+     "unlockDescription": null,
+     "event": null,
+     "releaseDate": "2027-01-19"
+    },
+    {
+     "index": 351,
+     "name": "Snowmobile",
+     "label": "Snowmobile",
+     "description": null,
+     "unlocked": false,
+     "state": null,
+     "onProfile": false,
+     "rarity": "Epic",
+     "benefit": 0.02,
+     "stat": "Thorns",
+     "unlockType": "Medals",
+     "unlockCost": 700,
+     "unlockDescription": null,
+     "event": null,
+     "releaseDate": "2027-01-19"
+    },
+    {
+     "index": 352,
+     "name": "Gliding Steps",
+     "label": "Gliding Steps",
+     "description": null,
+     "unlocked": false,
+     "state": null,
+     "onProfile": false,
+     "rarity": "Rare",
+     "benefit": 0.02,
+     "stat": "KnockbackForce",
+     "unlockType": "Medals",
+     "unlockCost": 550,
+     "unlockDescription": null,
+     "event": null,
+     "releaseDate": "2027-01-19"
+    },
+    {
+     "index": 353,
+     "name": "Snow Sports",
+     "label": "Snow Sports",
+     "description": null,
+     "unlocked": false,
+     "state": null,
+     "onProfile": false,
+     "rarity": "Epic",
+     "benefit": 0.02,
+     "stat": "AttackSpeed",
+     "unlockType": "Medals",
+     "unlockCost": 1100,
+     "unlockDescription": null,
+     "event": null,
+     "releaseDate": "2027-01-19"
+    },
+    {
+     "index": 354,
+     "name": "Marine Life",
+     "label": "Marine Life",
+     "description": null,
+     "unlocked": false,
+     "state": null,
+     "onProfile": false,
+     "rarity": "Rare",
+     "benefit": 0.02,
+     "stat": "TowerDefenseAbs",
+     "unlockType": "Medals",
+     "unlockCost": 350,
+     "unlockDescription": null,
+     "event": null,
+     "releaseDate": "2027-02-02"
+    },
+    {
+     "index": 355,
+     "name": "Shipwrecked",
+     "label": "Shipwrecked",
+     "description": null,
+     "unlocked": false,
+     "state": null,
+     "onProfile": false,
+     "rarity": "Epic",
+     "benefit": 0.02,
+     "stat": "FreeUtilityUpgrade",
+     "unlockType": "Medals",
+     "unlockCost": 700,
+     "unlockDescription": null,
+     "event": null,
+     "releaseDate": "2027-02-02"
+    },
+    {
+     "index": 356,
+     "name": "Deep Sea Creatures",
+     "label": "Deep Sea Creatures",
+     "description": null,
+     "unlocked": false,
+     "state": null,
+     "onProfile": false,
+     "rarity": "Rare",
+     "benefit": 0.01,
+     "stat": "FreeDefenseUpgrade",
+     "unlockType": "Medals",
+     "unlockCost": 550,
+     "unlockDescription": null,
+     "event": null,
+     "releaseDate": "2027-02-02"
+    },
+    {
+     "index": 357,
+     "name": "Lost Treasure",
+     "label": "Lost Treasure",
+     "description": null,
+     "unlocked": false,
+     "state": null,
+     "onProfile": false,
+     "rarity": "Epic",
+     "benefit": 0.02,
+     "stat": "CriticalChance",
+     "unlockType": "Medals",
+     "unlockCost": 1100,
+     "unlockDescription": null,
+     "event": null,
+     "releaseDate": "2027-02-02"
+    },
+    {
+     "index": 358,
+     "name": "Ship Navigator",
+     "label": "Ship Navigator",
+     "description": null,
+     "unlocked": false,
+     "state": null,
+     "onProfile": false,
+     "rarity": "Rare",
+     "benefit": 0.02,
+     "stat": "CashBonus",
+     "unlockType": "Medals",
+     "unlockCost": 350,
+     "unlockDescription": null,
+     "event": null,
+     "releaseDate": "2027-02-16"
+    },
+    {
+     "index": 359,
+     "name": "Hyper Speed",
+     "label": "Hyper Speed",
+     "description": null,
+     "unlocked": false,
+     "state": null,
+     "onProfile": false,
+     "rarity": "Epic",
+     "benefit": 0.05,
+     "stat": "HealthRegen",
+     "unlockType": "Medals",
+     "unlockCost": 700,
+     "unlockDescription": null,
+     "event": null,
+     "releaseDate": "2027-02-16"
+    },
+    {
+     "index": 360,
+     "name": "Time Dilation",
+     "label": "Time Dilation",
+     "description": null,
+     "unlocked": false,
+     "state": null,
+     "onProfile": false,
+     "rarity": "Rare",
+     "benefit": 0.02,
+     "stat": "DamagePerMeter",
+     "unlockType": "Medals",
+     "unlockCost": 550,
+     "unlockDescription": null,
+     "event": null,
+     "releaseDate": "2027-02-16"
+    },
+    {
+     "index": 361,
+     "name": "Warp Bubble",
+     "label": "Warp Bubble",
+     "description": null,
+     "unlocked": false,
+     "state": null,
+     "onProfile": false,
+     "rarity": "Epic",
+     "benefit": 0.04,
+     "stat": "LabSpeed",
+     "unlockType": "Medals",
+     "unlockCost": 1100,
+     "unlockDescription": null,
+     "event": null,
+     "releaseDate": "2027-02-16"
+    },
+    {
+     "index": 362,
+     "name": "Good Music",
+     "label": "Good Music",
+     "description": null,
+     "unlocked": false,
+     "state": null,
+     "onProfile": false,
+     "rarity": "Rare",
+     "benefit": 0.02,
+     "stat": "CashBonus",
+     "unlockType": "Guild",
+     "unlockCost": 75,
+     "unlockDescription": null,
+     "event": null,
+     "releaseDate": "2027-01-04"
+    },
+    {
+     "index": 363,
+     "name": "Colorful Jukebox",
+     "label": "Colorful Jukebox",
+     "description": null,
+     "unlocked": false,
+     "state": null,
+     "onProfile": false,
+     "rarity": "Epic",
+     "benefit": 0.02,
+     "stat": "AttackSpeed",
+     "unlockType": "Guild",
+     "unlockCost": 150,
+     "unlockDescription": null,
+     "event": null,
+     "releaseDate": "2027-01-04"
     }
    ],
    "profileRelicIndices": [],
@@ -11772,6 +12041,28 @@
     "second_wind_blast": 5
    },
    "unlockedGroups": null,
+   "dissonanceWaves": {
+    "attack": [],
+    "defense": [],
+    "utility": [],
+    "uw": []
+   },
+   "perkPlan": null,
+   "stats": {
+    "healthMultiplier": 1.6,
+    "healthRegenMultiplier": 1,
+    "defenseAbsoluteMultiplier": 1,
+    "recoveryAmountAdd": 0,
+    "maxRecoveryAdd": 0,
+    "damage": {
+     "damage": 476971.64833239024,
+     "critChance": 80,
+     "critFactor": 30.780001444000003,
+     "superCritChance": 8,
+     "superCritMult": 2.400000096,
+     "coreMultiplier": 1
+    }
+   },
    "runs": [
     {
      "tier": 7,
@@ -12038,7 +12329,7 @@
      "cellsEarned": 2043
     },
     {
-     "tier": 7,
+     "tier": 5,
      "wave": 742,
      "battleDate": "2026-11-06T14:00:00.000Z",
      "realTimeThisRound": 4526.2,
@@ -12335,7 +12626,7 @@
      "cellsEarned": 1958
     },
     {
-     "tier": 7,
+     "tier": 5,
      "wave": 768,
      "battleDate": "2026-11-08T11:00:00.000Z",
      "realTimeThisRound": 4684.799999999999,
@@ -12862,7 +13153,9 @@
     0,
     0
    ],
-   "warnings": [],
+   "warnings": [
+    "Expected 10 weapon slots; save has 9."
+   ],
    "baseStatChunkingPlausible": true
   },
   "readVaultFromSaveRoot": {
@@ -14001,7 +14294,7 @@
    "killedByName": "Tank"
   },
   {
-   "tier": 7,
+   "tier": 5,
    "wave": 742,
    "battleDate": "2026-11-06T14:00:00.000Z",
    "realTimeThisRound": 4526.2,
@@ -14307,7 +14600,7 @@
    "killedByName": "Scatter"
   },
   {
-   "tier": 7,
+   "tier": 5,
    "wave": 768,
    "battleDate": "2026-11-08T11:00:00.000Z",
    "realTimeThisRound": 4684.799999999999,
