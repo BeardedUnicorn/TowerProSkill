@@ -95,14 +95,14 @@ values at defaults. Treat eHP and kill counts from these builds as too high.
 Percent +4.00" without the "%".
 **Older than 3.7.1:** `workshop.cashCostBetween` and `workshop.statValue` describe the cash row as the
 level the stat stands at in the run. That description is wrong; the sum is unchanged, so pass levels
-gained this run (§3 "In-run upgrades, in cash") on any version.
+gained this run (`sdk-tools.md` § 4, "In-run upgrades, in cash") on any version.
 **Older than 3.1.0:** no `workshop.cashCostBetween`, and `plan_spending` does not list in-run cash
 purchases under `notRanked`. For a short run of in-run levels sum `workshop.statValue` `cashCost` one
 level at a time (`level` = levels gained this run, from 0); for a long one, say the cash price needs the
 update.
 **Older than 3.0.0:** no `plan_spending`, `survival_rank`, `planning.*`, `survival.*`, `history.*` or
 `currentRun.*` calculators, no `workshop.accountCoinCostBetween`, and `coin_bonus` / `plan_effective_path`
-refuse `scenarios`. Work out income and uptime by hand (§5 "Rates", `account-assessment.md` §4), date a
+refuse `scenarios`. Work out income and uptime by hand (`data-access.md` § 4, "Rates", `account-assessment.md` §4), date a
 purchase as price ÷ measured daily income, ask one `coin_bonus {overrides}` what-if per call, and build
 the lab queue from `lab.durationDaysBetween`. Thirteen formatting handles were renamed in 3.0.0
 (`formatting.formatCompact` → `format.compact`, …); the old names no longer resolve. The resource-drops

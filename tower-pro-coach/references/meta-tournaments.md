@@ -1,6 +1,6 @@
 # Tournaments: leagues, rewards, builds and v29 changes
 
-Verified against game version: v30.0.2 — 2026-11-20, updated 2026-12-21 (the tournament planner and wave timing, SDK 6.5.0; prizes, heat, conditions and tournament waves from the v30.0.2 game files in SDK 4.6.0; other v30 items from the patch-note preview; strategy as last checked on v29.2.3)
+Game version: the pin in `version.md`. Last checked 2026-12-21 (the tournament planner and wave timing, SDK 6.5.0; prizes, heat, conditions and tournament waves from the v30.0.2 game files in SDK 4.6.0; other v30 items from the patch-note preview; strategy as last checked on v29.2.3)
 
 Main sources
 - SDK: `compartments/meta-game.ts`, `survival.ts`; `src/data/tournaments/data.ts` (leagues, rewards, heat profiles); `facts/v30.0.2/` (`tournament-prizes.json`, `battle-conditions.json`, `tournament-waves.json`, `elite-spawns.json`).
@@ -29,7 +29,7 @@ Stages: New · Early · Mid · Late · Endgame.
 
 - **Play every tournament, at every stage.** Two a week, one free ticket each. Power stones come almost entirely from here; keys come only from here. `[mechanic]`
 - Placement is **highest wave reached** in the run. Coins, damage and time do not count. Build for wave, not income. `[mechanic]`
-- Use a separate preset. A farm build leaves waves on the table; since v29 the Presets lab and Global Presets switch it without a respec. Look at the coins it asks for first (`footguns.md` § 3). `[mechanic + consensus]`
+- Use a separate preset. A farm build leaves waves on the table; since v29 the Presets lab and Global Presets switch it without a respec. The switch moves the difference in coins spent on the two presets, so have it in hand first (`meta-workshop-labs.md` § 6). `[mechanic + consensus]`
 - Aim to stay out of the bottom six from Platinum up (ranks 25–30 demote and pay far less). Promotion is worth taking whenever you can hold mid-table above. `[mechanic-derived]`
 - Read the Heat panel before starting. Adjust cards, target priority and survival cards to that day's conditions. `[consensus]`
 
@@ -205,8 +205,8 @@ What this means for old advice `[consensus]`
 
 ## 10. Tools
 
-- **What a wave takes**: `tournament_wave_plan {wave, league, snapshotsDir, recordingsPath, conditions, coinsPerDay}` (SDK 6.1.0) gives the workshop and lab levels that bring the account's own median run to a wave, with coins and days (`data-access.md` § 7 says how to read it). Use it for "how do I get past wave X", "what would top 4 take" once the player gives the wave their bracket's top 4 reached (it does not know ranks), and to compare tournament spending with farming. It buys workshop and labs only: weigh stones, cards and modules from § 6 beside it, and say its held-out error.
-- League, rank history and tickets for the account: the save readers (`run_extractor` / `read_save_field`, see `data-access.md`).
+- **What a wave takes**: `tournament_wave_plan {wave, league, snapshotsDir, recordingsPath, conditions, coinsPerDay}` (SDK 6.1.0) gives the workshop and lab levels that bring the account's own median run to a wave, with coins and days (`sdk-tools.md` § 2 says how to read it). Use it for "how do I get past wave X", "what would top 4 take" once the player gives the wave their bracket's top 4 reached (it does not know ranks), and to compare tournament spending with farming. It buys workshop and labs only: weigh stones, cards and modules from § 6 beside it, and say its held-out error.
+- League, rank history and tickets for the account: the save readers (`run_extractor` / `read_save_field`, see `save-readers.md`).
 - Reward rows: `TOURNAMENT_REWARD_ROWS` via `find_rows`, or `calc_run data.getTournamentRewardsForLeague {args: {league}}`. Heat profiles and battle-condition definitions: `oracle_map {family: "meta-game"}` (tournaments and events), `oracle_get` on a `tournament…` entity id, and the tables `TOURNAMENT_HEAT_PROFILES`, `TOURNAMENT_BATTLE_CONDITION_DEFINITIONS`.
 - Enemy scaling at a wave: `calc_run` `enemy.healthWave100Multiplier`, `enemy.damageWave100Multiplier` (with the tournament flag), `enemy.bossWaveInterval`. Elite spawn chance and the diminishing curve on enemy level reductions: `mechanics.eliteSpawnSinglePercentAtRow`, `mechanics.eliteSpawnDoublePercentAtRow`, `mechanics.diminishedLevelReductions` (SDK 1.7.0+; read `calc_describe` for the inputs first). In a tournament elites spawn by the **league's** own thresholds (first elites at wave 215 in Gold, 103 in Legend and Mythic), while the Wave Info panel still shows the tier's chance: read `ELITE_SPAWN_SETUPS_BY_LEAGUE` (SDK 4.6.0), not the panel. The enemy mix by league: `mechanics.waveInfoSpawnChances {tier, wave, options: {tournament: true, league}}`.
 - Stone prices for targets: `calc_run uw.stoneCostBetween` or `form_calc uw.stones` (current → target level), `uw.stoneCost` (one level), `uw.statValue`, `uw.maxLevel`. Placings over time: `save_series {series: "save:tournament:rank"}`.

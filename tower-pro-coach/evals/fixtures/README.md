@@ -10,7 +10,9 @@ real player.
 | `account/tool_export-stale.json` | The same account 18 days earlier (2026-11-10): fewer coins (18B), stones (610), gems and cells, and the Golden Tower Bonus lab one level lower. Workshop and cards match, so `survival_rank` can fit the runs against it. |
 | `snapshots/999539af09cf/` | The player's snapshot folder as `snapshot.mjs` writes it (player key `999539af09cf`): a snapshot of each export and an `advice-log.md` with one earlier session's advice (2026-11-10). |
 | `towercollect/out/` | Seven TowerCollect battles: three Tier 7 farm battles killed by an enemy (waves 2,988, 3,344, 3,210), one the player ended (1,388), one Gold tournament (742, x3.52 real speed), one Tier 7 Dissonant run with Utility off (1,980, 1.30M coins: a farm median that includes it is wrong), and one whose end was not seen. Two of them (1,388 and 3,210) are also in the export's run list. The Damage card reads 4.03M. |
-| `make_fixtures.py` | Writes `account/` and `towercollect/out/`. Run it after changing it, then remake the two snapshots (below). |
+| `presets/` | A second player (key `2c84ef0c413d`) with two Workshop presets, for `workshop-preset-advice`: `account/tool_export.json` (2026-11-28) has Dissonant in use, `tool_export-farm.json` (2026-11-26) has Farm. Farm is the account above's Workshop and has cost 96.4B coins, Dissonant 71.2B, so going back to Farm costs 25.2B of the 41B in hand. `snapshots/` holds both and an advice log with one session on each preset; the Farm advice (Health 1,700 to 1,800) was not followed. |
+| `sessions/` | For `follow-up-memory`: an `advice-log.md` with a review (2026-11-10 09:00 UTC) and a follow-up 20 minutes later, and a `player-profile.md`. `stage.sh sessions` copies both over the main player's log. Written with `advice_log.py`. |
+| `make_fixtures.py` | Writes `account/`, `presets/account/` and `towercollect/out/`. Run it after changing it, then remake the two snapshots (below). |
 
 Remake the snapshots after changing the export (needs a built TheTowerSDK: a checkout, or the installed
 `.mcpb` extension's folder):
@@ -22,7 +24,8 @@ node scripts/snapshot.mjs --export evals/fixtures/account/tool_export.json --sdk
 ```
 
 then copy the two files into `snapshots/999539af09cf/` as `2026-11-10T0800.json` and `2026-11-28T0800.json`
-(the script names them by the time it ran) and keep `advice-log.md`.
+(the script names them by the time it ran) and keep `advice-log.md`. The two of `presets/` are made the same way,
+from `tool_export-farm.json` (`2026-11-26T0800.json`) and `tool_export.json` (`2026-11-28T0800.json`).
 
 `stage.sh` copies `account/`, `snapshots/` and, for the cases that record battles, `towercollect/` into the eval's own
 working folder as `player/`, and the SDK build named in `tower-pro-coach/.mcp.json` into `node_modules/` so

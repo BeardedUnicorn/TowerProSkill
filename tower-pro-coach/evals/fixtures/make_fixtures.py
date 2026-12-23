@@ -103,6 +103,27 @@ def export(exported_at=EXPORTED_AT):
     }
 
 
+PRESET_NAMES = ['Farm', 'Dissonant', 'Preset 3', 'Preset 4', 'Preset 5']
+PRESET_TABS = ('UpgradeWorkshopLevel', 'UpgradeWorkshopDefenseLevel', 'UpgradeWorkshopUtilityLevel',
+               'EnhancementLevel', 'EnhancementDefenseLevel', 'EnhancementUtilityLevel')
+
+
+def preset_export(exported_at, in_use, coins):
+    """A second player with two Workshop presets. Farm is the account above's Workshop and has cost 96.4B coins; Dissonant
+    has more Damage and Health, no Utility, and has cost 71.2B. So going back to Farm costs 25.2B."""
+    out = export(exported_at)
+    farm = [out[key] for key in PRESET_TABS]
+    dissonant = [levels(20, {0: 1900, 1: 99, 2: 79, 3: 150, 4: 80, 5: 60}),
+                 levels(20, {0: 2600, 1: 1500, 2: 79, 3: 1200, 4: 39, 5: 300, 6: 300, 7: 40})] + [levels(20, {})] * 4
+    out.update({key: (farm, dissonant)[in_use][i] for i, key in enumerate(PRESET_TABS)})
+    # The game keeps the presets of a tab end to end in one flat list.
+    out.update({'Preset' + key: farm[i] + dissonant[i] + levels(60, {}) for i, key in enumerate(PRESET_TABS)})
+    out.update({'PlayerId': 'EVALFIXTURE0002', 'Coins': coins, 'WorkshopPresetName': PRESET_NAMES, 'CurrentWorkshopPreset': in_use,
+                'TotalCoinsSpentWorkshop': (96_400_000_000, 71_200_000_000)[in_use], 'TotalCoinsSpentEnhancements': 0})
+    out['ResearchLevel'][40] = 2  # the Presets lab: level 2 opens the Workshop presets
+    return out
+
+
 # TowerCollect battles: run folder (start time), tier, tournament, end wave, killer ('' = none seen),
 # Battle Report text, game speed (game s per real s), Damage card, whether the end box was seen, and the
 # Workshop tab a Dissonant run goes without. The Dissonant run's coins are near nothing: in a farm median
@@ -185,6 +206,12 @@ def main():
             day = int(record['BattleDate'][8:10]) - 18
             record['BattleDate'] = record['BattleDate'][:8] + f'{day:02d}' + record['BattleDate'][10:]
         json.dump(stale, f, indent=1)
+    presets = os.path.join(HERE, 'presets', 'account')
+    os.makedirs(presets, exist_ok=True)
+    for name, args in (('tool_export-farm.json', ('2026-11-26T08:00:00.000Z', 0, 9_000_000_000)),
+                       ('tool_export.json', (EXPORTED_AT, 1, 41_000_000_000))):
+        with open(os.path.join(presets, name), 'w') as f:
+            json.dump(preset_export(*args), f, indent=1)
     out = os.path.join(HERE, 'towercollect', 'out')
     for battle in BATTLES:
         write_battle(out, *battle)

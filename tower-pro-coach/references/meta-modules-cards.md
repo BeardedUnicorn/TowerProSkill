@@ -1,6 +1,6 @@
 # Modules and cards: mechanics and current meta
 
-Verified against game version: v30.0.2 — 2026-11-20, updated 2026-12-21 (reroll and shatter figures, substat slots, assists and card pulls from the v30.0.2 game files in SDK 6.5.0; module, substat, card and mastery tables agree with the v30.0.2 game files as SDK 4.6.0 reads them; other v30 items from the patch-note preview; strategy as last checked on v29.2.3)
+Game version: the pin in `version.md`. Last checked 2026-12-21 (reroll and shatter figures, substat slots, assists and card pulls from the v30.0.2 game files in SDK 6.5.0; module, substat, card and mastery tables agree with the v30.0.2 game files as SDK 4.6.0 reads them; other v30 items from the patch-note preview; strategy as last checked on v29.2.3)
 
 Main sources
 - SDK: `compartments/modules.ts`, `cards.ts`, `masteries.ts`; `src/data/modules` (templates, substats, costs, banner rules); patch notes v28.3, v29.0, v29.1.
@@ -267,5 +267,5 @@ Slot rule: buy a slot only when a card that would help the current build is wait
 - Assist contribution: `assist.substatCap`.
 - Stone prices for UW stats when weighing assists and masteries against them: `uw.stoneCost`, `uw.statValue`.
 - Any single entity (a module, a mastery, a lab): `oracle_get`; names: `oracle_search`.
-- What the account actually owns and has equipped: the save readers (`run_extractor` / `read_save_field`, see `data-access.md`).
+- What the account actually owns and has equipped: the save readers (`run_extractor` / `read_save_field`, see `save-readers.md`).
 - Acronyms: `oracle_expand` / `define_term`.

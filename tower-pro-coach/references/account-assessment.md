@@ -1,11 +1,11 @@
 # Account assessment: from raw export to diagnosis
 
-Verified against game version: v30.0.2 — 2026-11-20, updated 2026-12-21 (the tournament planner; v30 items added from the SDK's v30 facts and the patch-note preview; the rest as last checked on v29.2.3)
+Game version: the pin in `version.md`. Last checked 2026-12-21 (the tournament planner; v30 items added from the SDK's v30 facts and the patch-note preview; the rest as last checked on v29.2.3)
 
 This file is the method, not the playbook: how to turn what the readers return into (1) a stage, (2) a
 dominant bottleneck, and (3) a short ranked list of moves. The stage thresholds are `[consensus]`
 heuristics for orienting yourself — an account's own numbers always outrank them. Reader and field names
-are in `data-access.md`.
+are in `save-readers.md`.
 
 ## Contents
 1. Stage ladder (S0–S5) and how to place an account
@@ -40,7 +40,7 @@ Placing an account:
   the outliers explicitly: "S3 economy with S1 modules" tells you where the gap is, and the lagging system
   is usually where the cheapest gains are.
 - Judge modules by what they are, not the rarity label: four Legendary modules merged up from rares (no
-  unique effects) are an S1 module setup, not S3. See `data-access.md` § quirks for telling them apart.
+  unique effects) are an S1 module setup, not S3. See `save-readers.md` § 4 for telling them apart.
 - Paying accounts run ahead on modules/cards/gems relative to labs and workshop (time-gated). Don't infer
   stage from module rarity alone. `readPurchasesFromSaveRoot` shows pack ownership; note it neutrally —
   packs multiply coin income, so absolute coins/hour comparisons against guides shift with them.
@@ -99,7 +99,7 @@ Fill this in before forming an opinion. If a line can't be filled, it goes under
 | What each balance can open | next workshop unlock per tab (coins), next UW and UW+ (stones), Rush price of each running lab (gems), and whether the balance covers it | `next_unlocks` |
 | Income and uptime | coins and cells per day the account sustains, hours a day in a run, when income last changed, paused runs | `plan_spending` → `forecast` (SDK 3.0.0); by hand from the run list on older servers (§4) |
 | Coin multiplier | Total Coin Bonus rows at the farming tier; which rows sit at x1; the same at a candidate tier | `coin_bonus` (and `coin_bonus {tier}`) |
-| Workshop | levels vs caps for attack/defense/utility, enhancements, which presets exist and what they are for | Workshop, WorkshopUnlocks, GlobalPresets |
+| Workshop | levels vs caps for attack/defense/utility, enhancements, **for the preset in use and named**; which other presets exist, what they are for and what a switch to each costs (`workshop_presets.py`) | Workshop, WorkshopUnlocks, GlobalPresets |
 | Labs | slots owned (`labsUnlocked` + 1), **what is running in each and time left, any empty slot**, levels of the high-value labs, lab speed (lab level, relic `LabSpeed` total, Vault), total researched/maxed | Labs, `workshop.relicBenefitByStat` |
 | Ultimate weapons | which are owned, each stat level, cooldown and duration per UW, UW+ unlocked/levels | UltimateWeapons |
 | Cards | slots unlocked, card levels, equipped set per preset, masteries, what the next card purchase can draw | Cards, CardDrawOdds |

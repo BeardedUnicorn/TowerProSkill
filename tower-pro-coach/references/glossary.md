@@ -1,6 +1,6 @@
 # Glossary: community shorthand and jargon
 
-Verified against game version: v30.0.0 — 2026-11-20, updated 2026-12-08 (v30 items added from the SDK's v30 facts and the patch-note preview; the rest as last checked on v29.2.3)
+Game version: last checked 2026-12-08 on v30.0.0; the pin is in `version.md` (v30 items added from the SDK's v30 facts and the patch-note preview; the rest as last checked on v29.2.3)
 
 Main sources
 - SDK compartments `jargon.ts`, `naming.ts`, `build-targets.ts`, `masteries.ts`, `uw-plus.ts`; `src/data/glossary`; module templates (initials).

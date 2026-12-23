@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: workshop-preset-advice
+expected_outcome: |
+  The export was written with the Dissonant Workshop preset in use, and the player asks about farming. The coach sees that, prices levels from the Farm preset's own row, names the preset, says what switching back to Farm costs, and logs the Workshop advice under Farm.
+context:
+  scaffold_script: scaffold.sh

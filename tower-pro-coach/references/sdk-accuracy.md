@@ -76,7 +76,7 @@ and, if the player has one, what their measurement says. Do not average a model 
 | **The Dome** | In no model: eHP (`epaths.effectiveHealth`, `plan_effective_path` health), `survival_rank` and `survival.simulateRun` ignore its block. Its levels are priced and valued from 4.6.0 (`null` before), and one hit through it from 6.3.0 (`mechanics.theDomeHitMultiplier`) | For an account that owns it, survival figures are understated by an unknown amount. Quote the player's own death waves. |
 | **Ray's attack** | The SDK (4.6.0 on) takes Ray's attack as equal to Basic's, from the v30.0.2 game files; TowerCollect read it on the Wave Info panel at twice Basic's on build 1320 (equal on build 1301). Why they differ is not known | A survival fit made from v29 runs may flatter v30 runs that die to Rays. Compare death waves and killers before and after the update; do not pool them without saying so. |
 | **UW+ gate** | `next_unlocks` and `uw.nextPlusUnlockStoneCost` still say "all nine", wording from before v30 | Unknown whether The Dome is required first. Do not state a count. |
-| **A v29 export** | One ten-rung ladder for every export | `data-access.md` § 7, "An older export on SDK 4.3.0 or later". |
+| **A v29 export** | One ten-rung ladder for every export | `data-access.md` § 6, "An older export on SDK 4.3.0 or later". |
 
 **Fixed in 4.6.0: what an older server gets wrong on v30.** `older-servers.md`, "Older than 4.6.0", has the list
 (tournament heat, the new perk labs, The Dome's prices, lab speed short of one relic, several substats). On

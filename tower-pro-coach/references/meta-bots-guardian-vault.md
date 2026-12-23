@@ -1,6 +1,6 @@
 # Bots, medals, Guardian, Vault, relics, themes, guild and daily missions
 
-Verified against game version: v30.0.2 — 2026-11-20, updated 2026-12-21 (mission pay and Fetch shares from the v30.0.2 game files in SDK 6.5.0; bot, guardian chip, vault, relic and daily-mission tables agree with the v30.0.2 game files as SDK 4.6.0 reads them; strategy as last checked on v29.2.3)
+Game version: the pin in `version.md`. Last checked 2026-12-21 (mission pay and Fetch shares from the v30.0.2 game files in SDK 6.5.0; bot, guardian chip, vault, relic and daily-mission tables agree with the v30.0.2 game files as SDK 4.6.0 reads them; strategy as last checked on v29.2.3)
 
 Main sources
 - SDK: `compartments/bots.ts`, `guardian.ts`, `guild.ts`, `vault.ts`, `themes.ts`, `daily-missions.ts`, `progression.ts` (relics), `meta-game.ts` (events), `footguns.ts`; `facts/v29.2.1/vault-upgrades.json`; `src/data/bots`, `guild`, `themes`.
@@ -165,7 +165,7 @@ Which first `[consensus, thin]`: Bonus Cells for lab speed if cells are the bott
 
 `[mechanic]`
 - A relic is a permanent account-wide bonus once **unlocked** (claimed). Equipping or displaying a relic does nothing to stats. A relic still in the mail pays nothing. In the save reader a mailed relic still reads `unlocked: true` and is counted in `unlockedCount`; only `state: "unlocked"` pays, and `mailedCount` > 0 means relics are waiting to be claimed (a free fix to point out).
-- What the account's relics add, per stat: unlocked indices → `calc_run workshop.relicBenefitByStat` (recipe in `data-access.md` § "Tables and calculators worth knowing"). Use that figure, not published community totals.
+- What the account's relics add, per stat: unlocked indices → `calc_run workshop.relicBenefitByStat` (recipe in `sdk-tools.md` § 4). Use that figure, not published community totals.
 - **Stacking: relics of the same stat add together; the total multiplies with every other source.** Ten 2% damage relics are +20%, not ×1.219.
 - 27 possible relic stats, including Lab Speed, Coin Bonus, Damage, Health, Defense %, Ultimate Damage, Enemy Attack/Health Skip, free upgrades and Bot Range (metres, additive).
 - Relics count toward hard caps (Defense % 98).
@@ -176,7 +176,7 @@ Which first `[consensus, thin]`: Bonus Cells for lab speed if cells are the bott
 - Value order: **Lab Speed** (compounds over the whole account) → **Coin Bonus** → the stat your build is short of. Because same-stat relics add, each new one is worth less in relative terms as the pile grows; a first relic in a new stat can beat a tenth in an old one.
 - Never skip a time-limited lab-speed or coin relic for a bot level.
 - Gem relics (600 / 1,200) compete with modules and cards. Mid-game and later, a lab-speed or coin relic is usually worth it; cosmetic-stat relics are not.
-- Published community totals for relic bonuses disagree with the game's own relic list; use the save readers and `workshop.relicBenefitByStat` (see `data-access.md`) for what an account really has.
+- Published community totals for relic bonuses disagree with the game's own relic list; use the save readers and `workshop.relicBenefitByStat` (see `save-readers.md`) for what an account really has.
 - Is an event pass worth it for its relics? Read the event's four relics from `EVENT_RELIC_SETS` (stat and benefit per relic; the pass rows have `needsEventPass: true`) and weigh them with the rules above. Each relic there also carries a later shop price in medals and a Rotating Relics price in gems; both shelves rotate, so a missed relic can be bought later, but not on demand.
 
 ## 8. Themes, skins and songs
@@ -230,7 +230,7 @@ Ranks 16–24 in Legend earn one key per tournament, about two a week. At that r
 - Bot stat ceilings and names: `calc_run` `bot.statMaxLevel`, `bot.statNames`, `bot.findByName`.
 - Guardian tracks and bounds: `guardian.definitions`, `guardian.statBounds`. Bits for a run of levels: `guardian.statCostBetween {guardianKey, statName, fromLevel, toLevel}`; bits to finish a chip from its current levels: `guardian.allStatCost {guardianKey, fromLevels}` (SDK 2.0.0).
 - Relics an event awards, by event name: `calc_run` `event.relicSet` `{name}`. The set spans every run of that event; a single event awards one edition only, so for the running event read `earnTrack` instead.
-- Vault key prices: `calc_run` `vault.v29.upgradeKeysCost`, `vault.v29.upgradeKeysBetween`, `vault.v29.categoryUnlockKeys`, `vault.v29.treeKeysRemaining` (arguments in `data-access.md` § "Tables and calculators worth knowing"). **Not** `vault.nodeKeysCost`, `vault.nodeKeysBetween` or `vault.treeKeysRemaining`: those price the pre-v29 trees. Values and requirements: `VAULT_V29_POWER` / `VAULT_V29_HARMONY` / `VAULT_V29_ENEMY` via `find_rows`, or `chart_rows vault:v29:<tree>`. Relic catalog: `RELIC_GAME_TABLE`; relics per event with stat, benefit, medal threshold, pass flag and later shop prices: `EVENT_RELIC_SETS`. Theme catalog: `THEME_CATALOG`.
-- What the account owns (bots, chips, relics, themes, keys, medals, bits): the save readers (`run_extractor` / `read_save_field`, see `data-access.md`).
+- Vault key prices: `calc_run` `vault.v29.upgradeKeysCost`, `vault.v29.upgradeKeysBetween`, `vault.v29.categoryUnlockKeys`, `vault.v29.treeKeysRemaining` (arguments in `sdk-tools.md` § 4). **Not** `vault.nodeKeysCost`, `vault.nodeKeysBetween` or `vault.treeKeysRemaining`: those price the pre-v29 trees. Values and requirements: `VAULT_V29_POWER` / `VAULT_V29_HARMONY` / `VAULT_V29_ENEMY` via `find_rows`, or `chart_rows vault:v29:<tree>`. Relic catalog: `RELIC_GAME_TABLE`; relics per event with stat, benefit, medal threshold, pass flag and later shop prices: `EVENT_RELIC_SETS`. Theme catalog: `THEME_CATALOG`.
+- What the account owns (bots, chips, relics, themes, keys, medals, bits): the save readers (`run_extractor` / `read_save_field`, see `save-readers.md`).
 - UW cooldowns for sync targets: `uw.statValue` with stat "Cooldown".
 - Irreversibility check before any cooldown advice: `oracle_footguns`.

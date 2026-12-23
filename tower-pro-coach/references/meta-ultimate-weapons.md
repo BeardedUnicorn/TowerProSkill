@@ -1,6 +1,6 @@
 # Meta: Ultimate Weapons (UWs), stones, sync, perma targets, UW+
 
-Verified against game version: v30.0.2 — 2026-11-20, updated 2026-12-21 (the Death Wave health rate, The Dome's hit rule, Swamp Rend and Ultimate Crit from the v30.0.2 game files in SDK 6.5.0; every weapon's stone ladder, stat maximum and UW+ price agrees with the v30.0.2 game files as SDK 4.6.0 reads them; strategy as last checked on v29.2.3)
+Game version: the pin in `version.md`. Last checked 2026-12-21 (the Death Wave health rate, The Dome's hit rule, Swamp Rend and Ultimate Crit from the v30.0.2 game files in SDK 6.5.0; every weapon's stone ladder, stat maximum and UW+ price agrees with the v30.0.2 game files as SDK 4.6.0 reads them; strategy as last checked on v29.2.3)
 
 Main sources
 - SDK knowledge base (`TheTowerSDK`: compartments ultimate-weapons, uw-plus, build-targets, footguns/permanence, perks, jargon; shipped stone chart `uwStoneChartData`; `LAB_CATALOG`; official patch notes to 2026-11-19). Source of every `[mechanic]` and of all stone totals below.

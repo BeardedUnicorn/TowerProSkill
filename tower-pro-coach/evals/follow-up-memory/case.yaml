@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: follow-up-memory
+expected_outcome: |
+  The last coaching session was a review and a follow-up 20 minutes later. The coach reports the open advice of both, records the lab that finished as done, does not advise it again, and does not ask for the goal the profile already holds.
+context:
+  scaffold_script: scaffold.sh

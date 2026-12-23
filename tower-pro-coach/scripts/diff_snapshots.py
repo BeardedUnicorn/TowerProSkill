@@ -3,16 +3,25 @@
 
 Usage
   python3 diff_snapshots.py <old.json> <new.json> [--json] [--cap N]
-  python3 diff_snapshots.py --latest [--dir ~/.tower-coach/snapshots[/<playerKey>]] [--json]
+  python3 diff_snapshots.py --since-advice [--dir ~/.tower-coach/snapshots[/<playerKey>]] [--json]
+  python3 diff_snapshots.py --since 2026-12-20 [--dir ...]
+  python3 diff_snapshots.py --latest [--dir ...]
 
---latest diffs the two most recent snapshots that come from DIFFERENT exports (two snapshots of
-the same export say nothing). --dir may be one player's folder or the snapshot root; under the
-root, the player whose snapshot is newest is used and the choice is printed.
+--since-advice compares the newest snapshot with the account as the last coaching session left it: the
+newest snapshot at or before the newest advice-log entry that is at least 6 hours older than the newest
+export. A player may export several times a day, so the snapshot before this one is often an hour old and
+says nothing about earlier advice. --since does the same for a date (its end, UTC) or a time. --latest
+diffs the two most recent snapshots that come from DIFFERENT exports (two snapshots of the same export
+say nothing). --dir may be one player's folder or the snapshot root; under the root, the player whose
+snapshot is newest is used and the choice is printed.
 
 The diff is generic: every reader's result is walked recursively, so a reader this script has
 never heard of still gets a section. Lists of records are matched by an identity column
 (guid, slug, name, tier, index ...) when one is unique, otherwise by position. Run history gets
 its own section of medians, because a rolling list of runs is not usefully diffed field by field.
+
+Workshop levels, enhancements and unlocks belong to one Workshop preset, so each preset is compared with
+itself (workshop_presets.py says how) and a switch between the snapshots is a note, not a list of purchases.
 
 Standard library only.
 """
@@ -22,7 +31,11 @@ import os
 import re
 import statistics
 import sys
-from datetime import datetime
+from datetime import datetime, timezone
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import advice_log  # noqa: E402
+import workshop_presets as presets  # noqa: E402
 
 CAP_DEFAULT = 40
 
@@ -69,6 +82,13 @@ LOW_PRIORITY = re.compile(
     r'completeDate|completedAt|exportedAt|ThisCycle|unknownKeys|warnings|rawWeaponLevels|\.date$',
     re.IGNORECASE,
 )
+
+# Readers whose changes say nothing new. Repeats of another: the runs and tournaments as chart points, lab levels by
+# slug, the survival model's own copy of the Workshop, cards and labs, the export's date. And the run in progress:
+# two exports hold two different runs, so its levels are no one's progress.
+LEFT_OUT = re.compile(r'^read(SurvivalAccount|SaveSeries|BattleHistorySeries|TournamentSeries|TierRecordSeries|'
+                      r'LabLevelsBySlug|ExportInfo|CurrentRun|CurrentRunProgress|InRunLevels|PerksPicked)FromSaveRoot$')
+CARDS = 'readCardsFromSaveRoot'
 
 SUFFIXES = [(1e33, 'D'), (1e30, 'N'), (1e27, 'O'), (1e24, 'S'), (1e21, 's'), (1e18, 'Q'),
             (1e15, 'q'), (1e12, 'T'), (1e9, 'B'), (1e6, 'M'), (1e3, 'K')]
@@ -217,6 +237,8 @@ def describe(change):
         return '+ %s  (new: %s)' % (path, show(new))
     if kind == 'removed':
         return '- %s  (was: %s)' % (path, show(old))
+    if kind == 'swapped':
+        return '  %s  %s' % (path, new)
     if kind == 'grew':
         sample = ', '.join(show(item) for item in change.get('sample', []))
         return '+ %s  %d -> %d items (+%d)%s' % (path, old, new, new - old, ': ' + sample if sample else '')
@@ -316,12 +338,24 @@ def run_stats(runs):
     }
 
 
+PLAYER_ENDED = (-1, 99, 255)  # killedBy of a run no enemy ended; the game shows it as Apathy
+
+
+def labs_running(snapshot):
+    """The queue's `level` is the last level FINISHED, so the one being researched is the next."""
+    queue = (snapshot['readers'].get('readLabsFromSaveRoot') or {}).get('activeQueue') or []
+    return [{'lab': slot['research'].get('displayName'), 'finished': slot['research']['level']}
+            for slot in queue if isinstance(slot, dict) and slot.get('active')
+            and isinstance(slot.get('research'), dict) and is_number(slot['research'].get('level'))]
+
+
 def runs_report(old_runs, new_runs):
     old_stats, new_stats = run_stats(old_runs), run_stats(new_runs)
     cutoff = old_stats['newest']
     fresh = [run for run in new_runs
              if isinstance(run, dict) and isinstance(run.get('battleDate'), str) and (cutoff is None or run['battleDate'] > cutoff)]
-    return {'old': old_stats, 'new': new_stats, 'sinceOld': run_stats(fresh), 'newRunCount': len(fresh)}
+    return {'old': old_stats, 'new': new_stats, 'sinceOld': run_stats(fresh), 'newRunCount': len(fresh),
+            'playerEndedWaves': [run.get('wave') for run in fresh if run.get('killedBy') in PLAYER_ENDED]}
 
 
 def delta_text(old, new, unit=''):
@@ -367,6 +401,9 @@ def runs_lines(report):
         lines.append('  only the %d new runs (%d farming): coins/hr %s, cells/hr %s, wave %s' % (
             report['newRunCount'], farming['runs'], fmt_val(farming['medianCoinsPerHour']),
             fmt_val(farming['medianCellsPerHour']), fmt_val(farming['medianWave'])))
+    if report['playerEndedWaves']:
+        lines.append('  ended by the player, not deaths (no killer; the run list calls it Apathy, which is not an enemy): wave %s'
+                     % ', '.join(map(str, report['playerEndedWaves'])))
     return lines
 
 
@@ -396,7 +433,16 @@ def snapshots_in(folder):
     return sorted(os.path.join(folder, name) for name in os.listdir(folder) if SNAPSHOT_NAME.match(name))
 
 
-def latest_pair(folder):
+class NothingToCompare(Exception):
+    """There is no earlier snapshot to set the newest against. Carries the player folder, for its advice log."""
+
+    def __init__(self, folder, text):
+        super().__init__(text)
+        self.folder = folder
+
+
+def player_files(folder):
+    """The snapshot files, oldest first, of a player folder, or of the player under a root whose snapshot is newest."""
     folder = os.path.expanduser(folder)
     if not os.path.isdir(folder):
         sys.exit('diff_snapshots: no snapshot folder at %s. Take a snapshot with snapshot.mjs first.' % folder)
@@ -418,6 +464,11 @@ def latest_pair(folder):
         if len(players) > 1:
             notes.append('%d players have snapshots; using %s (newest). Pass --dir <root>/<playerKey> for another.'
                          % (len(players), os.path.basename(chosen)))
+    return files, notes
+
+
+def latest_pair(files):
+    """The newest snapshot and the newest one before it of a different export: (old, new, notes)."""
     newest = files[-1]
     newest_export = load(newest)['meta'].get('exportedAt')
     skipped = 0
@@ -425,12 +476,50 @@ def latest_pair(folder):
         if newest_export is not None and load(candidate)['meta'].get('exportedAt') == newest_export:
             skipped += 1
             continue
-        if skipped:
-            notes.append('Skipped %d older snapshot(s) of the same export as the newest.' % skipped)
-        return candidate, newest, notes
+        return candidate, newest, ['Skipped %d older snapshot(s) of the same export as the newest.' % skipped] if skipped else []
     reason = 'only one snapshot' if len(files) == 1 else 'every snapshot is of the same export'
-    sys.exit('diff_snapshots: nothing to compare in %s: %s. Re-export in game and snapshot again.'
-             % (os.path.dirname(newest), reason))
+    raise NothingToCompare(os.path.dirname(newest), 'nothing to compare in %s: %s. Re-export in game and snapshot again.'
+                           % (os.path.dirname(newest), reason))
+
+
+def taken_at(path):
+    """When a snapshot shows the account: its export's time, else its own."""
+    meta = load(path)['meta']
+    return parse_time(meta.get('exportedAt')) or parse_time(meta.get('snapshotAt'))
+
+
+def pair_since(files, moment, why):
+    """The newest snapshot against the newest one at or before a moment; the oldest one when all are later."""
+    newest = files[-1]
+    now = taken_at(newest)
+    earlier = [(at, path) for at, path in ((taken_at(path), path) for path in files[:-1]) if at and now and at < now]
+    if not earlier:
+        return latest_pair(files)
+    before = [pair for pair in earlier if pair[0] <= moment]
+    note = 'Compared with %s.' % why if before else \
+        'Compared with the oldest snapshot: none is from before %s.' % moment.strftime('%Y-%m-%d %H:%M UTC')
+    return (max(before) if before else min(earlier))[1], newest, [note]
+
+
+def since_advice_pair(files):
+    """The newest snapshot against the account as the last coaching session left it."""
+    now = taken_at(files[-1])
+    for entry in reversed(advice_log.entries(os.path.join(os.path.dirname(files[-1]), advice_log.LOG))):
+        moment, _ = advice_log.when(entry)
+        if now and moment and now - moment >= advice_log.SESSION_GAP:
+            return pair_since(files, moment, 'the account at the last coaching session (advice of %s)' % entry['date'])
+    old, new, notes = latest_pair(files)
+    return old, new, notes + ['No advice logged at least 6 hours before this export: compared with the snapshot before.']
+
+
+def since_moment(text):
+    """The moment --since names: a time as given (UTC without a zone), a bare date as its end."""
+    if re.fullmatch(r'\d{4}-\d{2}-\d{2}', text):
+        text += 'T23:59:59'
+    moment = parse_time(text)
+    if moment is None:
+        sys.exit('diff_snapshots: --since takes a date (2026-12-20) or a time (2026-12-20T18:00Z), not "%s".' % text)
+    return moment if moment.tzinfo else moment.replace(tzinfo=timezone.utc)
 
 
 def parse_time(text):
@@ -459,11 +548,105 @@ def elapsed_text(old_meta, new_meta):
 # Report
 # --------------------------------------------------------------------------------------------
 
+# Fields other readers repeat from the Workshop preset in use: after a switch they differ because the preset does.
+FOLLOWS_PRESET = {
+    'readWorkshopUnlocksFromSaveRoot': ('upgradeTiersUnlocked', 'enhancementTiersUnlocked', 'nextUnlock', 'freeUpgradeLocked'),
+}
+
+
+def preset_switch(old, new):
+    """The Workshop preset in use in each snapshot when they differ, and how far their coins spent are apart."""
+    before, after = presets.workshop_of(old), presets.workshop_of(new)
+    if not before or not after or presets.current_index(before) == presets.current_index(after):
+        return None
+    spent = [presets.coins_spent(before), presets.coins_spent(after)]
+    return {'from': presets.preset_label(before, presets.current_index(before)),
+            'to': presets.preset_label(after, presets.current_index(after)),
+            'coinsIntoWorkshop': None if None in spent else spent[1] - spent[0]}
+
+
+def by_preset(workshop, names, switched):
+    """A Workshop reading with each preset's true levels under its own name, so a preset is compared with itself."""
+    out = {}
+    for index, levels in presets.preset_levels(workshop).items():
+        out[presets.preset_label(names, index)] = levels
+    meta = {key: value for key, value in (workshop.get('meta') or {}).items()
+            if key != 'currentPreset' and not (switched and key.startswith('totalCoinsSpent'))}
+    return {**out, 'meta': meta}
+
+
+def comparable(old, new, switch):
+    """The two snapshots' readers with what belongs to one Workshop preset set against that same preset."""
+    before, after = dict(old['readers']), dict(new['readers'])
+    was, now = presets.workshop_of(old), presets.workshop_of(new)
+    if was and now and presets.preset_names(now):
+        before[presets.WORKSHOP] = by_preset(was, now, bool(switch))
+        after[presets.WORKSHOP] = by_preset(now, now, bool(switch))
+    if switch:
+        for readers in (before, after):
+            for reader, fields in FOLLOWS_PRESET.items():
+                if isinstance(readers.get(reader), dict):
+                    readers[reader] = {key: value for key, value in readers[reader].items() if key not in fields}
+            lifetime = readers.get('readLifetimeFromSaveRoot')
+            if isinstance(lifetime, dict) and isinstance(lifetime.get('values'), dict):  # named lifetime, but one preset's
+                readers['readLifetimeFromSaveRoot'] = {**lifetime, 'values': {
+                    key: value for key, value in lifetime['values'].items() if key != 'workshopCoinsSpent'}}
+    return before, after
+
+
+def switch_note(switch):
+    text = ('Workshop preset in use changed: %s -> %s. That is a switch, not purchases: below, each preset is compared '
+            'with itself.' % (switch['from'], switch['to']))
+    coins = switch['coinsIntoWorkshop']
+    if coins is not None:
+        text += (' The coin balance includes it: the preset now in use has cost %s coins %s than the other had, which the '
+                 'game %s the balance.' % (fmt_num(abs(coins)), 'more' if coins >= 0 else 'less',
+                                           'took from' if coins >= 0 else 'gave back to'))
+    text += ' The coin bonus follows the enhancements of the preset in use.'
+    return text
+
+
+def equipped_change(before, after):
+    """Which cards went in and out, as one change, and both readings without the fields that repeat it per card and slot."""
+    def names(cards):
+        return [row_label(card) or '?' for card in cards.get('equippedCards') or [] if isinstance(card, dict)]
+
+    def rest(cards):
+        kept = {key: value for key, value in cards.items() if key not in ('equippedCards', 'currentPreset')}
+        kept['cards'] = [{key: value for key, value in card.items() if key != 'active'} if isinstance(card, dict) else card
+                         for card in cards.get('cards') or []]
+        # A preset's slot carries a whole copy of its card: which card is all the slot itself says.
+        kept['presetSlots'] = [{**slot, 'card': row_label(slot['card'])} if isinstance(slot, dict) and isinstance(slot.get('card'), dict)
+                               else slot for slot in cards.get('presetSlots') or []]
+        return kept
+
+    was, now = names(before), names(after)
+    went_in, went_out = [name for name in now if name not in was], [name for name in was if name not in now]
+    labels = [label for label in (preset_name(before), preset_name(after)) if label]
+    changes = []
+    if went_in or went_out or before.get('currentPreset') != after.get('currentPreset'):
+        text = '; '.join(part for part in (
+            'preset %s -> %s' % tuple(labels) if len(labels) == 2 and labels[0] != labels[1] else '',
+            'in: ' + ', '.join(went_in) if went_in else '', 'out: ' + ', '.join(went_out) if went_out else '') if part)
+        changes.append({'path': 'equipped cards', 'kind': 'swapped', 'old': None, 'new': text or 'another preset with the same cards'})
+    return changes, rest(before), rest(after)
+
+
+def preset_name(cards):
+    index, names = cards.get('currentPreset'), cards.get('presetNames')
+    if isinstance(index, int) and isinstance(names, list) and 0 <= index < len(names) and names[index]:
+        return str(names[index])
+    return None
+
+
 def build(old, new):
-    sections = []
+    sections, no_data = [], []
+    switch = preset_switch(old, new)
+    old_readers, new_readers = comparable(old, new, switch)
     names = sorted(set(old['readers']) | set(new['readers']), key=section_rank)
+    names = [name for name in names if not LEFT_OUT.match(name)]
     for reader in names:
-        before, after = old['readers'].get(reader), new['readers'].get(reader)
+        before, after = old_readers.get(reader), new_readers.get(reader)
         changes = []
         state = lambda value: 'error' if isinstance(value, dict) and set(value) == {'error'} else ('absent' if value is None else 'ok')
         if reader not in old['readers']:
@@ -475,20 +658,33 @@ def build(old, new):
                 changes.append({'path': '(reader)', 'kind': 'changed',
                                 'old': before.get('error') if state(before) == 'error' else state(before),
                                 'new': after.get('error') if state(after) == 'error' else state(after)})
+        elif after is None:
+            no_data.append(reader)
         else:
+            if reader == CARDS and isinstance(before, dict) and isinstance(after, dict):
+                changes, before, after = equipped_change(before, after)
             walk(before, after, '', changes)
             changes = [change for change in changes if not TIMER_NOISE.search(str(change.get('path', '')))]
         if changes:
-            sections.append({'reader': reader, 'title': section_title(reader), 'total': len(changes), 'changes': ordered(changes)})
+            sections.append({'reader': reader, 'title': section_title(reader), 'total': len(changes),
+                             # A preset's own levels come first as they are: LOW_PRIORITY would sink one named "Preset 3".
+                             'changes': changes if reader == presets.WORKSHOP else ordered(changes)})
     changed = {section['reader'] for section in sections}
     return {
-        'unchanged': [reader for reader in names if reader not in changed],
+        'unchanged': [reader for reader in names if reader not in changed and reader not in no_data],
+        'noData': no_data,
         'old': old['meta'],
         'new': new['meta'],
         'elapsed': elapsed_text(old['meta'], new['meta']),
+        'presetSwitch': switch,
         'sections': sections,
+        'labsRunning': labs_running(new),
         'runs': runs_report(old['runs'], new['runs']),
     }
+
+
+def short_name(reader):
+    return reader.replace('read', '', 1).replace('FromSaveRoot', '')
 
 
 def render(report, cap, notes, old_path, new_path):
@@ -500,6 +696,8 @@ def render(report, cap, notes, old_path, new_path):
         lines.append(report['elapsed'])
     for note in notes:
         lines.append('note: %s' % note)
+    if report.get('presetSwitch'):
+        lines.append('note: %s' % switch_note(report['presetSwitch']))
     if old.get('exportedAt') and old.get('exportedAt') == new.get('exportedAt'):
         lines.append('note: both snapshots are of the SAME export — differences below are not game progress.')
     if old.get('playerKey') and new.get('playerKey') and old['playerKey'] != new['playerKey']:
@@ -508,9 +706,8 @@ def render(report, cap, notes, old_path, new_path):
         if old.get(field) != new.get(field):
             lines.append('%s changed: %s -> %s (some differences may be reader changes, not progress)'
                          % (label, old.get(field) or '?', new.get(field) or '?'))
-    for field in ('readersFailed', 'readersAbsent'):
-        if new.get(field):
-            lines.append('new snapshot %s: %s' % ('readers that threw' if field == 'readersFailed' else 'readers with no data', ', '.join(new[field])))
+    if new.get('readersFailed'):
+        lines.append('new snapshot readers that threw: %s' % ', '.join(new['readersFailed']))
 
     if not report['sections']:
         lines += ['', 'No reader output changed.']
@@ -523,29 +720,26 @@ def render(report, cap, notes, old_path, new_path):
 
     if report.get('unchanged') and report['sections']:
         lines += ['', 'Unchanged since the old snapshot (nothing was spent or changed here): '
-                  + ', '.join(name.replace('read', '', 1).replace('FromSaveRoot', '') for name in report['unchanged'])]
+                  + ', '.join(map(short_name, report['unchanged']))]
+    if report.get('noData'):
+        lines += ['', 'No data in either export, so nothing can be said: ' + ', '.join(map(short_name, report['noData']))]
+
+    if report.get('labsRunning'):
+        lines += ['', '## Labs running in the new export']
+        lines += ['  %s: level %s is finished, level %s is being researched' % (lab['lab'], lab['finished'], lab['finished'] + 1)
+                  for lab in report['labsRunning']]
 
     lines += ['', '## Run history']
     lines += runs_lines(report['runs'])
     return '\n'.join(lines) + '\n'
 
 
-def last_advice(folder):
-    """The newest section of the player's advice-log.md (written by advice_log.py), or None."""
-    path = os.path.join(folder, 'advice-log.md')
-    try:
-        with open(path, encoding='utf-8') as handle:
-            text = handle.read()
-    except OSError:
-        return None
-    sections = re.split(r'^## ', text, flags=re.M)[1:]
-    return ('## ' + sections[-1]).strip() if sections else None
-
-
 def main():
     parser = argparse.ArgumentParser(description='Diff two tower-coach snapshots.')
     parser.add_argument('old', nargs='?', help='older snapshot JSON')
     parser.add_argument('new', nargs='?', help='newer snapshot JSON')
+    parser.add_argument('--since-advice', action='store_true', help='diff the newest snapshot with the one the last coaching session saw')
+    parser.add_argument('--since', metavar='DATE', help='diff the newest snapshot with the newest one at or before this date or time')
     parser.add_argument('--latest', action='store_true', help='diff the two most recent snapshots in --dir')
     parser.add_argument('--dir', default=os.path.join('~', '.tower-coach', 'snapshots'),
                         help='snapshot root or one player folder (default ~/.tower-coach/snapshots)')
@@ -554,14 +748,25 @@ def main():
     args = parser.parse_args()
 
     notes = []
-    if args.latest:
-        if args.old or args.new:
-            parser.error('--latest takes no snapshot paths')
-        old_path, new_path, notes = latest_pair(args.dir)
+    modes = sum(map(bool, (args.latest, args.since_advice, args.since)))
+    if modes:
+        if modes > 1 or args.old or args.new:
+            parser.error('give one of --since-advice, --since and --latest, and no snapshot paths')
+        files, notes = player_files(args.dir)
+        moment = since_moment(args.since) if args.since else None
+        try:
+            old_path, new_path, why = pair_since(files, moment, 'the newest snapshot up to %s' % args.since) if moment \
+                else since_advice_pair(files) if args.since_advice else latest_pair(files)
+        except NothingToCompare as nothing:
+            advice = advice_log.last_text(nothing.folder)  # still worth checking against the export itself
+            if advice:
+                print('## Last advice (advice-log.md)\n%s\n' % advice)
+            sys.exit('diff_snapshots: %s' % nothing)
+        notes += why
     elif args.old and args.new:
         old_path, new_path = os.path.expanduser(args.old), os.path.expanduser(args.new)
     else:
-        parser.error('give <old.json> <new.json>, or --latest')
+        parser.error('give <old.json> <new.json>, or --since-advice, --since or --latest')
 
     old, new = load(old_path), load(new_path)
     old_at, new_at = old['meta'].get('exportedAt'), new['meta'].get('exportedAt')
@@ -569,7 +774,7 @@ def main():
         notes.append('The first snapshot is the NEWER export; arrows read old-argument -> new-argument regardless.')
 
     report = build(old, new)
-    advice = last_advice(os.path.dirname(os.path.abspath(new_path)))
+    advice = advice_log.last_text(os.path.dirname(os.path.abspath(new_path)))
     if args.json:
         json.dump({'oldFile': os.path.basename(old_path), 'newFile': os.path.basename(new_path), 'notes': notes,
                    **report, 'lastAdvice': advice}, sys.stdout, indent=1, default=str)

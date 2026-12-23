@@ -13,3 +13,5 @@ coaching/
 # The evals' made-up account (tower-pro-coach/evals/fixtures/README.md) is kept; real exports and snapshots never are.
 !tower-pro-coach/evals/fixtures/snapshots/
 !tower-pro-coach/evals/fixtures/account/tool_export.json
+!tower-pro-coach/evals/fixtures/presets/snapshots/
+!tower-pro-coach/evals/fixtures/presets/account/tool_export.json

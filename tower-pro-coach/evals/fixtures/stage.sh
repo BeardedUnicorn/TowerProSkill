@@ -5,12 +5,20 @@
 # the plugin. So the files a case names are copied in, and what the coach writes (snapshots, the advice log)
 # stays in that folder and never reaches the repository.
 #
-#   stage.sh [recordings]     recordings: also the TowerCollect runs
+#   stage.sh [recordings|presets|sessions|stale]
+#     recordings: also the TowerCollect runs
+#     presets:    the player with two Workshop presets instead
+#     sessions:   the player's advice log holds a review and a follow-up 20 minutes later, and a profile is stored
+#     stale:      only the older export and its snapshot, so nothing fresher lies beside it
 set -euo pipefail
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 mkdir -p player
-cp -R "$here/account" "$here/snapshots" player/
+from="$here"
+if [ "${1:-}" = presets ]; then from="$here/presets"; fi
+cp -R "$from/account" "$from/snapshots" player/
 if [ "${1:-}" = recordings ]; then cp -R "$here/towercollect" player/; fi
+if [ "${1:-}" = sessions ]; then cp "$here/sessions/"*.md player/snapshots/999539af09cf/; fi
+if [ "${1:-}" = stale ]; then rm player/account/tool_export.json player/snapshots/999539af09cf/2026-11-28T0800.json; fi
 
 # snapshot.mjs loads the SDK itself and looks in ./node_modules: give it the build the MCP server runs.
 config="$here/../../.mcp.json"

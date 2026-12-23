@@ -81,6 +81,7 @@ runs. Per battle:
 |---|---|---|
 | `tier`, `tournament`, `firstWave`, `lastWaveRead`, `wavesRead` | `readings.jsonl` | Where the battle was played and which waves were read. |
 | `dissonant` | `exportSaved`, `battleStarted`, else the export copies | The tab a Dissonant run goes without (`"Utility"`), `false` for a usual battle, `null` when nothing says. |
+| `workshopPreset` | the export copies kept during the battle | The Workshop preset it was played on, by name (skill 1.14.0); `null` when no copy says. Not to be inferred from `dissonant`: either kind is played on either preset. A `--summary` line counts them and says when its medians mix presets; then compare battles of one preset from `--json`. |
 | `end` `{wave, killedBy, by, league, rank, playerEnded}` | `battleEnded` event | The end box. `null` while a battle is running or when the capture stopped first. `playerEnded` is true when the box names no killer (Apathy): the player ended it, so its wave is not a death wave. |
 | `report` `{gameTime, realTime, coinsEarned, coinsPerHour, cellsEarned, cellsPerHour, text}` | `roundStats` (ROUND STATS at the end), else the last STATS sweep | The game's own Battle Report. `source` says which; a sweep is not the end. |
 | `realGameSpeed` | `gameExport` (the export's `gameplayTime` / `realTime` across rewrites) | Game seconds per real second: 3.91 to 3.97 at a displayed x5 across the author's battles (one capture piece read 3.65 over pauses). |
@@ -255,7 +256,7 @@ Never write or edit the player's preset file. Give the order; they change it.
 - Since 2026-12-12 a well-recorded kind of battle is filmed **lean**: one film every 50 waves (`collectMode` event,
   `run.json` `collect`), and at x6 some waves are let by. The gaps are not missed battles. Death waves, reports, cash and
   skips are unaffected; wave-by-wave questions need a fully filmed run (tournaments always are).
-- TowerCollect can switch the Workshop preset (`--workshop-preset`). **A switch can cost coins**: `footguns.md` § 3.
+- TowerCollect can switch the Workshop preset (`--workshop-preset`). **A switch moves coins**, either way: `meta-workshop-labs.md` § 6. (TowerCollect's own notes, 2026-12-17, still call the price unknown.)
 - A game update splits the record. Battles before and after it are different evidence (§ 2); the script
   keeps them apart by build.
 - Runs made before a TowerCollect fix carry its fault. Before 0066aca (2026-12-07) a spell of recogniser

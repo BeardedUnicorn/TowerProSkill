@@ -44,7 +44,12 @@ direct, numbers-backed answer.
 6. Flags every irreversible decision (UW picks, UW stat levels, lab research, bot cooldown labs).
 7. Checks your game version against the version the strategy references were verified on, and looks up
    patch notes if yours is newer.
-8. Logs its advice beside your snapshots, so the next session can check what you did with it.
+8. Logs its advice beside your snapshots, so the next session can check what you did with it. Each piece of advice stays
+   open until it is marked done, skipped or dropped. Workshop advice is stored under the Workshop preset it is for (Farm,
+   Dissonant…), and checked against that preset only.
+9. Remembers what the export cannot tell: your goal, whether you spend money, your time zone, when you play.
+
+A quick question ("black hole duration or death wave damage?") takes a shorter path and gets a short answer.
 
 Strategy claims are labelled as game mechanics, community consensus or unverified, and the coach keeps that
 distinction in its advice.
@@ -53,8 +58,8 @@ distinction in its advice.
 
 - Claude with skills and MCP support (Claude Code, the Claude desktop app, or the Agent SDK)
 - The **BeardedUnicorn/TheTowerSDK** MCP server — this skill does not work with other Tower servers
-- Node.js 22+ (for the SDK and the optional snapshot script); Python 3 for the snapshot diff, the advice
-  log and the TowerCollect run summary
+- Node.js 22+ (for the SDK and the optional snapshot script); Python 3 for the snapshot diff, the
+  Workshop presets, the advice log and the TowerCollect run summary
 - The Tower with External Tools Export available
 
 ## Setup
@@ -181,7 +186,7 @@ Should I unlock Chain Lightning or keep pushing GT/BH sync?
 
 Everything stays on your machine. Each session can save a snapshot of the decoded export to
 `~/.tower-coach/snapshots/<playerKey>/`, where `playerKey` is a short hash of your player ID, along with an
-`advice-log.md` of past recommendations. Delete that folder at any time to reset history. No account data
+`advice-log.md` of past recommendations and a `player-profile.md` with what you told the coach about your goals. Delete that folder at any time to reset history. No account data
 is stored in this repository.
 
 ## Repository layout
@@ -191,13 +196,17 @@ is stored in this repository.
   marketplace.json         plugin marketplace manifest (one plugin: tower-pro-coach)
 tower-pro-coach/
   SKILL.md                 the coaching workflow
-  references/              data access, account assessment, strategy by system, footguns, glossary, version
+  references/              data access, save readers, SDK tools, account assessment, strategy by system,
+                           footguns, glossary, report format, version
   scripts/snapshot.mjs     save a dated snapshot of the decoded export
-  scripts/diff_snapshots.py  compare two snapshots (and show the last session's advice)
-  scripts/advice_log.py    log each session's advice beside the snapshots
+  scripts/diff_snapshots.py  what changed since the last coaching session, and the advice still open
+  scripts/workshop_presets.py  each Workshop preset's levels, what a switch costs, and which preset a run used
+  scripts/advice_log.py    log advice, its outcomes, notes and the player profile beside the snapshots
   scripts/towercollect_runs.py  summarise TowerCollect's recorded battles, as measured (--summary)
   evals/                   test prompts for the skill
   evals/fixtures/          a made-up account, its snapshots and recorded battles that the evals run on
+tests/                     unit tests for the scripts, and the release checks
+.github/workflows/test.yml runs them on every push and pull request
 ```
 
 ## Releasing
@@ -210,6 +219,17 @@ without a new version string are not picked up. Users then update with:
 claude plugin marketplace update tower-pro-skill
 claude plugin update tower-pro-coach@tower-pro-skill
 ```
+
+Before a release, run the tests (Python 3 and Node 22, nothing to install):
+
+```bash
+python3 -m unittest discover tests
+```
+
+`tests/test_release.py` fails when the version in `marketplace.json` is not the newest in `references/version.md`, when a
+game or SDK pin differs between files, when a pointer to a reference or its numbered section leads nowhere, or when
+`SKILL.md` outgrows its limits. So for a new game version, change `references/version.md` first and let the test name the
+rest.
 
 ## Running the evals
 

@@ -19,7 +19,8 @@ reads those files and prints, per battle, the figures the game itself showed: no
 Battles are kept apart by game build (1301 is v29.2.3, 1320 is v30.0.0, 1330 is v30.0.2) and by kind: a Dissonant
 run goes without one Workshop tab, so its income and death wave say nothing about a farm run. A Workshop survey
 (out/workshop-<time>/workshop.json) and the file of recorded tournaments (out/tournament-recordings.json), when
-there are any, are named with the summary.
+there are any, are named with the summary. Each battle names the Workshop preset it was played on when an export copy
+kept during it says (a run record never does), and a summary line counts them.
 
 A run TowerCollect's `--mend` has corrected is read from its *.mended.jsonl files.
 
@@ -34,6 +35,7 @@ import os
 import re
 import statistics
 import sys
+from collections import Counter
 
 SUFFIXES = {'K': 1e3, 'M': 1e6, 'B': 1e9, 'T': 1e12, 'q': 1e15, 'Q': 1e18, 's': 1e21, 'S': 1e24,
             'O': 1e27, 'N': 1e30, 'D': 1e33}
@@ -176,6 +178,33 @@ def recordings_note(paths):
             'lastEnded': max((str(r.get('endedAt') or '') for r in recordings), default=None)}
 
 
+def exports_during(run, events):
+    """The export copies kept while the battle ran, read one at a time, oldest first. The copy taken as a battle
+    starts is left out: it can be of the battle before."""
+    for event in events:
+        if event.get('kind') != 'exportSaved' or event.get('why') == 'start':
+            continue
+        try:
+            with open(os.path.join(run, str(event.get('file'))), encoding='utf-8') as handle:
+                export = json.load(handle)
+        except (OSError, ValueError):
+            continue
+        if isinstance(export, dict) and export.get('RoundActiveBool'):
+            yield export
+
+
+def workshop_preset(run, events):
+    """The Workshop preset the battle was played on, by name, from an export written during it. None when no copy says.
+
+    A preset cannot be changed during a battle, so one copy is enough.
+    """
+    for export in exports_during(run, events):
+        index, names = export.get('CurrentWorkshopPreset'), export.get('WorkshopPresetName')
+        if isinstance(index, int) and isinstance(names, list) and 0 <= index < len(names) and str(names[index]).strip():
+            return str(names[index]).strip()
+    return None
+
+
 def dissonant_tab(run, events):
     """The Workshop tab a Dissonant run goes without ('Utility'), False for a usual battle, None if nothing says.
 
@@ -192,13 +221,8 @@ def dissonant_tab(run, events):
     for event in started:
         if event.get('by') == 'Dissonant Run':
             return re.sub(r'\s*disabled$', '', str(event.get('disabled') or '')) or 'tab not said'
-    for event in during:
-        try:
-            with open(os.path.join(run, str(event.get('file'))), encoding='utf-8') as handle:
-                export = json.load(handle)
-        except (OSError, ValueError):
-            continue
-        if export.get('RoundActiveBool') and 'DissonanceActive' in export:
+    for export in exports_during(run, events):
+        if 'DissonanceActive' in export:
             return DISSONANT_TABS.get(export.get('DissonanceSelected'), 'tab not said') if export['DissonanceActive'] else False
     said = [e['dissonant'] for e in saved if 'dissonant' in e]
     if said:
@@ -439,6 +463,7 @@ def run_parts(run):
             'tier': statistics.mode(tiers) if tiers else None,
             'tournament': any(r.get('tournament') for r in b_rows) or any(e.get('kind') == 'tournament' for e in b_events),
             'dissonant': dissonant_tab(run, b_events),
+            'workshopPreset': workshop_preset(run, b_events),
             'first': min(waves) if waves else None, 'last': max(waves) if waves else None,
             'metPartWay': i == 0 and bool(continues or (waves and min(waves) > 1 and not started)),
             'ended': any(e.get('kind') == 'battleEnded' for e in b_events),
@@ -474,6 +499,7 @@ def summarise(battle_parts):
     sweeps = [x for p in battle_parts for x in p['sweeps']]
     said = [p['dissonant'] for p in battle_parts if p['dissonant'] is not None]
     out = summarise_battle(first['run'], first['battle'], rows, events, sweeps, said[-1] if said else None)
+    out['workshopPreset'] = next((p['workshopPreset'] for p in battle_parts if p['workshopPreset']), None)
     if len(battle_parts) > 1:
         out['runs'] = [f"{os.path.basename(p['run'].rstrip('/'))} #{p['battle']}" for p in battle_parts]
     if first['metPartWay']:
@@ -493,6 +519,7 @@ def text_line(b):
     parts = [
         f"{b['run']} #{b['battle']}",
         ('Tournament ' if b['tournament'] else '') + f"T{b['tier']}" + (f" Dissonant ({b['dissonant']} off)" if b.get('dissonant') else ''),
+        f"Workshop preset {b['workshopPreset']}" if b.get('workshopPreset') else None,
         f"waves {b['firstWave']}-{end.get('wave') or b['lastWaveRead']}" + (f" over {len(b['runs'])} runs" if b.get('runs') else ''),
         ('ended by the player' if end.get('playerEnded') else f"killed by {end.get('killedBy')}") if end else 'end not seen',
         'in export' if b.get('inExport') else None,
@@ -603,6 +630,7 @@ def summary(battles):
             'waveSkipShare': spread([(b.get('waveSkip') or {}).get('share') for b in rows]),
             'enemiesPerWave': spread([(b.get('enemiesPerWave') or {}).get('median') for b in rows]),
             'cashPerMinute': spread([(b.get('cash') or {}).get('perMinute') for b in rows]),
+            'workshopPresets': dict(Counter(b['workshopPreset'] for b in rows if b.get('workshopPreset')).most_common()),
             'firstBattle': rows[0]['run'], 'lastBattle': rows[-1]['run'],
         }
         unsaid = sum(1 for b in rows if b.get('dissonant') is None)
@@ -642,6 +670,8 @@ def summary_line(g):
         f"real speed x{g['realGameSpeed']['median']:.2f}" if g.get('realGameSpeed') else None,
         f"wave skip {band('waveSkipShare', pct=True)}" if g.get('waveSkipShare') else None,
         f"cash/min {band('cashPerMinute')}" if g.get('cashPerMinute') else None,
+        ('Workshop preset ' + ', '.join(f'{name} {count}' for name, count in g['workshopPresets'].items())
+         + (': these medians mix presets' if len(g['workshopPresets']) > 1 else '')) if g.get('workshopPresets') else None,
         f"{g['kindNotSaid']} may be Dissonant (not recorded)" if g.get('kindNotSaid') else None,
         f"{g['alsoInExport']} also in the export" if 'alsoInExport' in g else None,
     ]

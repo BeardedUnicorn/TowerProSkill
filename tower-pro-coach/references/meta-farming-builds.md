@@ -1,6 +1,6 @@
 # Meta: Farming builds (the community's named builds, their gates and their setups)
 
-Verified against game version: v30.0.2. Written 2026-12-11 (skill 1.10.0) from the community guides below, each checked against the SDK where it states a game rule; updated 2026-12-21 (thorns, half coins and the masteries' reach from the v30.0.2 game files in SDK 6.5.0; the guides not re-read).
+Game version: the pin in `version.md`. Written 2026-12-11 (skill 1.10.0) from the community guides below, each checked against the SDK where it states a game rule; updated 2026-12-21 (thorns, half coins and the masteries' reach from the v30.0.2 game files in SDK 6.5.0; the guides not re-read).
 
 Main sources
 - Discord, The Tower server, forum **#player-driven-guides**, read 2026-12-11 in a browser. The build guides chosen there, with the version each was written for:
@@ -29,10 +29,12 @@ How to use this file. A build is a recommendation only once its **gate** is met.
 **Pricing a build switch.** A switch is several purchases, and each one the answer tells the player to make carries its own cost, or "free":
 - Stone levels (sync, BH size, Spotlight angle): `uw.stoneCostBetween`, from the current level to the target.
 - Labs: coins **and** days in the slot, `lab.coinCostBetween` and `lab.durationDaysBetween` (or `form_calc lab.research`), for the whole run of levels the step asks for, not only the first level. "Fill the idle slots" is not a step until it names the labs and their price.
-- The build's workshop set-up (raise Thorns to 49%, add orbs, Shockwave Size, Health and Regen): `workshop.accountCoinCostBetween {stat, fromLevel, toLevel}` with `savePath`, per stat raised, summed. Taking stats the build holds at 0 off the current set-up needs a respec, whose gem price is `[consensus]` (150 gems, `meta-economy.md` § 7). How a second workshop preset starts out is `[unverified]` here, and switching to one can ask for coins (`footguns.md` § 3), so tell the player to check both in game.
+- The build's workshop set-up (raise Thorns to 49%, add orbs, Shockwave Size, Health and Regen): `workshop.accountCoinCostBetween {stat, fromLevel, toLevel}` with `savePath`, per stat raised, summed. Taking stats the build holds at 0 off the current set-up needs a respec, whose gem price is `[consensus]` (150 gems, `meta-economy.md` § 7). In a second Workshop preset instead, every level and unlock the build uses is bought from 0 there, paid from the coins that leaving the current preset gives back, so price the whole set-up against that refund; switching back takes it again (`meta-workshop-labs.md` § 6).
 - Presets lab level 2 when the build needs a second workshop preset (35M coins plus its research time).
 - The trial itself: a few runs below the blender's income. Say so as a cost in runs, measured against the median from `plan_spending.forecast`.
 Do not hand the player a follow-the-guide list ("then set Thorns 49%, orbs, Shockwave 0.8") without these prices.
+
+**Before you write**, run the set-up's prices, even when the switch is weeks away or you say "not yet". A second preset's price does not depend on anything unknown: its levels start at 0, so call `workshop.accountCoinCostBetween` with `fromLevel: 0` (not the level the current preset has) for each stat the build raises and give the sum. "I haven't priced the set-up yet" or "I can do that next" is a missing price, not a caveat. Then read the answer back: every lab, stat or weapon it tells the player to buy, fillers for an idle slot and "keep levelling it" included, has a target level and a figure beside it. "Almost nothing" is not a figure.
 
 ## Contents
 1. The two ideas every farm build is made of
