@@ -240,7 +240,7 @@ planners and calculators in `sdk-tools.md` § 2 and § 5.
 - **`null` is not zero.** A reader returning `null`, or a field that is `null`, means the save does not
   record it — not that the player has none.
 - **Newer game than the SDK.** `readExportInfoFromSaveRoot.checked: false`, or anything in its `warnings`
-  / `unknownKeys`, means the export is newer than the SDK was verified against (4.5.0 to 6.5.0: build 1330 =
+  / `unknownKeys`, means the export is newer than the SDK was verified against (4.5.0 to 6.6.0: build 1330 =
   v30.0.2, data version 37; 4.3.0 and 4.4.0: build 1320 = v30.0.0; 3.0.0–4.2.0: build 1301 = v29.2.3, data version 35, so a v30 export warns there and its tenth weapon, perk presets and first-perk slots read as missing). Renamed fields then read as missing; tell the player and update the SDK.
   Rule out a stale build first (§ 1): an up-to-date checkout that was not rebuilt warns the same way.
 - **Number notation is case-sensitive above trillions.** K, M, B, T, then `q` = 1e15, `Q` = 1e18,
@@ -259,7 +259,7 @@ planners and calculators in `sdk-tools.md` § 2 and § 5.
   buys the whole remaining level. `gemRushEfficiency` is 1 + 0.015 per fully researched lab, and the rush
   price is the list gem price divided by it — so every maxed lab makes all later rushes cheaper.
   `ultimateWeaponPlus.stones` is priced even when `allWeaponsOwned` is false; a UW+ cannot be bought until
-  every weapon is owned. Its `note` still says "all nine" at SDK 6.5.0; whether v30 made that ten is not read, so do not repeat the count, and have the player check the UW+ button.
+  every weapon is owned. Its `note` still says "all nine" at SDK 6.6.0; whether v30 made that ten is not read, so do not repeat the count, and have the player check the UW+ button.
 - **An older export on SDK 4.3.0 or later.** The SDK has one unlock ladder, ten rungs long, for every export. A v29 export that owns all nine weapons therefore reads `allWeaponsOwned: false` with `nextUnlockStoneCost: 3650` and a tenth UW+ rung at 4,800: prices for a weapon that game version does not have. On an export older than build 1320, treat nine owned as all owned, and say the tenth arrives with the update.
 - With Auto Export on, the game rewrites `tool_export.json` while you work. Note `exportedAt` at the first
   read; if the snapshot or a later read shows a newer one, say which export the numbers come from.

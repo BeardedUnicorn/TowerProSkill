@@ -9,7 +9,7 @@ the reader's name instead of reading it whole.
 3. Settings and metadata
 4. Reader quirks
 
-48 functions match `read*FromSaveRoot` in SDK 4.3.0 to 6.5.0 (3.0.0 had 46; 3.9.0 added
+48 functions match `read*FromSaveRoot` in SDK 4.3.0 to 6.6.0 (3.0.0 had 46; 3.9.0 added
 `readPerksPickedFromSaveRoot`, 4.3.0 `readPerkPresetsFromSaveRoot`) and `decode_save` runs all of them. Four are series
 views added in 2.0.0 — `readSaveSeriesFromSaveRoot`, `readBattleHistorySeriesFromSaveRoot`,
 `readTournamentSeriesFromSaveRoot`, `readTierRecordSeriesFromSaveRoot` — which hold no data the others

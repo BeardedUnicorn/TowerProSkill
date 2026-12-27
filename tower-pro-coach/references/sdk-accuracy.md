@@ -5,7 +5,7 @@ its models are known to be off for real accounts. A player who quotes one of tho
 decision deserves to know, whether or not they record their battles.
 
 Written 2026-12-07 from comparing one account's recorded battles (TowerCollect, Tier 7 farming, 17 runs)
-with SDK 4.0.0 and 4.0.1, and updated 2026-12-08 for SDK 4.1.0–4.3.0 and game v30, 2026-12-18 for SDK 4.5.0 and 4.6.0, and 2026-12-21 for SDK 5.0.0 to 6.5.0 (re-run on 6.5.0). It holds for that
+with SDK 4.0.0 and 4.0.1, and updated 2026-12-08 for SDK 4.1.0–4.3.0 and game v30, 2026-12-18 for SDK 4.5.0 and 4.6.0, 2026-12-21 for SDK 5.0.0 to 6.5.0 (re-run on 6.5.0), and 2026-12-27 for SDK 6.6.0, which adds `perks.autoPickRuns` and changes no other figure. It holds for that
 account; the SDK's own `oracle_traps` is the live list. 2026-12-27 (skill 1.15.0): three rows from the same account's coaching
 log, where the coach had to correct the same reading more than once.
 
@@ -25,8 +25,10 @@ The server does not report its version through a tool. Find it, in order:
    MCP config starts. If the player runs the `.mcpb` extension instead, the app shows its version.
 2. Otherwise tell versions apart by what answers (`references/older-servers.md` lists the tells for
    older builds). For the fixes below:
+   - **6.6.0 or later**: a perk setup can be played out. Tell: `calc_list {filter: "autoPickRuns"}` matches
+     `perks.autoPickRuns`; 1,840 calculators in all.
    - **6.5.0 or later**: `survival_rank` compares upgrades run by run. Tell: its `ranked[]` rows carry
-     `meanWavesGained` and `wavesGainedError`; 1,837 calculators in all.
+     `meanWavesGained` and `wavesGainedError`; 1,837 calculators on 6.5.0.
    - **6.4.0 or later**: `tournament_wave_plan` takes `recordingsPath`. **6.1.0 or later**: the tool exists.
    - **6.2.1 or later**: a module's slot level counts only up to its rarity cap, and unopened substats not at all.
    - **6.0.0 or later**: kill speed and max health come from the account. Tell: `calc_list {filter:
@@ -68,6 +70,7 @@ and, if the player has one, what their measurement says. Do not average a model 
 | **`survival_rank` on a stat that reaches its in-run cap** | In long farm runs the in-run levels stopped rising before the tower died: Health and Damage at 6,000 (Tier 7 by about wave 4,400, Tier 6 by about 2,930), both Enemy Level Skips at 699 (by about wave 2,650). A Workshop level of such a stat only brings the cap forward, so its modelled wave gain is too high: Health toward 4,000 was put at +46 waves on 6.4 and +14 on 6.5.0 | all (one account, builds 1320 to 1330) | Before recommending Workshop Health, Damage or a level skip for a farm run, read where the in-run level stood at death (`readInRunLevelsFromSaveRoot` for a run in progress, a recorded battle's `towerStats[...].level`). At the cap, say the buy helps only the waves before it. Tournaments and pushes end long before the cap: there the model stands. |
 | **`plan_spending` rows for a source that earns little** | The plan put the lab Golden Bot - Duration 1 (86.8B, permanent) first in `labQueue` in three sessions, on a gain of about +1.4% coins, while the bots brought 4.4% of the coins in the run records: half a second more Golden Bot cannot add a third to that | 6.5.0 (one account) | Hold any `labQueue` or `coinQueue` gain against the share of coins its source brings in `battle_history` (`coinsFromGoldenTower`, `coinsFromBlackHole`, `coinsFromSpotlight`, `goldenBotCoinsEarned`, …; `data-access.md` lists them). A gain larger than the source's share times the stat's own change is the model's, not the account's: say so, and rank the row by your own arithmetic, labelled as yours. |
 | **`tournament_wave_plan` forecasts on one account** | Three tournaments forecast and then played: the median was 12%, 9% and 2% above the wave reached (Gold W1,008 against 1,144; Platinum W706 against 773 and 721). Three is thin, and all three ran high | 6.4.0 to 6.5.0 | Log each forecast and score it (`advice_log.py forecast`, `score`); quote the account's own record beside `heldOutError`. Until an account has its own, say the model has run high where it was checked. |
+| **`perks.autoPickRuns` shares** | Not measured: the odds come from the game's offer rules on the model's own seeds and were not compared with the perks recorded battles took. Three offer rules are left to the caller or left out (`sdk-tools.md` § 5) | 6.6.0 | "In 200 simulated runs", never "you will get". Where TowerCollect recorded the perks a battle took, quote those beside it |
 | **What no survival model prices** | Orbs, thorns, the Wall, knockback, land mines, ultimate weapons, bots, enhancements, cards and modules are held as they are: the fit carries what they do today | all | Do not read their absence from a ranking as "not worth it". Argue them from the meta references. |
 | **Wave Skip share** (`waveSkipChance`, coin and kill totals that lean on skips) | Card level 6 says 17%; 20.0–20.5% of wave numbers were skipped in 15 Tier 7 battles | all | The run's own share: TowerCollect `waveSkip`, or `wavesSkipped ÷ wave` from the export's run records. Say coin totals built on 17% run a little low. |
 | **Game speed in tournaments** | Farm battles ran 3.92–3.97 game seconds per real second at x5, Gold tournaments 3.49–3.58: about 13% below the SDK's x4 | all at 2026-12-07 (the other thread left farm speed at x4) | Convert a tournament's game time with that battle's own clocks (`realGameSpeed`, or the Battle Report's Game Time ÷ Real Time). Never divide by the displayed x5. |
@@ -75,7 +78,7 @@ and, if the player has one, what their measurement says. Do not average a model 
 
 **Game v30 (builds 1320 to 1330): what no model has yet.** Say these once when they bear on the advice.
 
-| Area | State at SDK 6.5.0 | What to say |
+| Area | State at SDK 6.6.0 | What to say |
 | --- | --- | --- |
 | **The Dome** | In no model: eHP (`epaths.effectiveHealth`, `plan_effective_path` health), `survival_rank` and `survival.simulateRun` ignore its block. Its levels are priced and valued from 4.6.0 (`null` before), and one hit through it from 6.3.0 (`mechanics.theDomeHitMultiplier`) | For an account that owns it, survival figures are understated by an unknown amount. Quote the player's own death waves. |
 | **Ray's attack** | The SDK (4.6.0 on) takes Ray's attack as equal to Basic's, from the v30.0.2 game files; TowerCollect read it on the Wave Info panel at twice Basic's on build 1320 (equal on build 1301). Why they differ is not known | A survival fit made from v29 runs may flatter v30 runs that die to Rays. Compare death waves and killers before and after the update; do not pool them without saying so. |

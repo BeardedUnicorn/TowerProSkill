@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: perk-setup-simulated
+expected_outcome: |
+  The player describes their perk bans, Auto Pick order and Auto Pick Ranking level and asks whether to move the coin trade-off or ban it. On SDK 6.6.0 or later the coach plays both setups out with perks.autoPickRuns, quotes what moved in the simulated runs (shares of runs, waves), keeps to the three perks the ranking lab counts, and says that the simulation gives picks and that what they are worth in coins or waves is its own reasoning.
+context:
+  scaffold_script: scaffold.sh

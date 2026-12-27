@@ -1,6 +1,6 @@
 # Older and stale SDK servers
 
-Read this only when the server is older than 6.5.0, or answers like a stale build. On 6.5.0 and later
+Read this only when the server is older than 6.6.0, or answers like a stale build. On 6.6.0 and later
 nothing here applies. What newer SDKs fix is in `references/sdk-accuracy.md`.
 
 **Version checks.** `next_unlocks` and `coin_bonus` exist from SDK 1.5.0. If they are missing, the server
@@ -19,7 +19,7 @@ extension) and be current while the checkout is stale: say which one is behind.
 **Which version is running:** from 2.1.0 the server writes one line to its log (stderr) at start:
 `[thetowersdk] <version>: <n> tools, <n> prompts, export <path> | no export found, notes in <dir>`. A
 player who can open the MCP log can read the version and whether the export was found from it. Without the
-log, tell versions apart by what answers: `survival_rank` rows carry `meanWavesGained` from 6.5.0, `tournament_wave_plan` exists from 6.1.0 and takes `recordingsPath` from 6.4.0, `calc_list {filter: "weaponHitDamage"}` matches from 6.0.0, `calc_run data.getModuleRerollCost {args: {lockedSubstats: 0}}` gives 10 from 5.0.0 (40 before), `calc_list {filter: "findLabUnlock"}` matches `data.findLabUnlock` from 4.6.0, `patch_notes` reaches v30.0.2 from 4.5.0, `calc_list {filter: "farmingTiers"}` matches `planning.farmingTiers` from 4.4.0 (before it, the calculators `sdk-calculator-gaps.md` marks *4.4.0* are missing: use the fallback it gives), `list_exports {entry: "save", filter: "PerkPresets"}` matches
+log, tell versions apart by what answers: `calc_list {filter: "autoPickRuns"}` matches `perks.autoPickRuns` from 6.6.0, `survival_rank` rows carry `meanWavesGained` from 6.5.0, `tournament_wave_plan` exists from 6.1.0 and takes `recordingsPath` from 6.4.0, `calc_list {filter: "weaponHitDamage"}` matches from 6.0.0, `calc_run data.getModuleRerollCost {args: {lockedSubstats: 0}}` gives 10 from 5.0.0 (40 before), `calc_list {filter: "findLabUnlock"}` matches `data.findLabUnlock` from 4.6.0, `patch_notes` reaches v30.0.2 from 4.5.0, `calc_list {filter: "farmingTiers"}` matches `planning.farmingTiers` from 4.4.0 (before it, the calculators `sdk-calculator-gaps.md` marks *4.4.0* are missing: use the fallback it gives), `list_exports {entry: "save", filter: "PerkPresets"}` matches
 `readPerkPresetsFromSaveRoot` from 4.3.0, a list is accepted as `snapshotsDir` from 4.2.0,
 `calc_list {filter: "inRunCardValue"}` matches one calculator from 4.1.0, `calc_list {filter: "deathWaveHealth"}` matches three calculators
 from 4.0.0, `calc_run mechanics.enemyBalanceSpawnMultiplier {args: {gameLevel: 7}}` gives 1.612 from 4.0.0
@@ -29,6 +29,8 @@ run" from 3.7.1, `calc_list {filter: "cashCostBetween"}` matches one
 calculator from 3.1.0, `plan_spending` and `survival_rank` exist from 3.0.0,
 `calc_list {filter: "vault.v29"}` matches four calculators from 2.1.0, and `chart_series` /
 `save_series` exist from 2.0.0.
+**Older than 6.6.0:** `perks.autoPickRuns` is missing, so nothing plays a perk setup out. Argue bans and the Auto Pick order
+from the rules in `meta-economy.md` § 9 and from the perks a recorded battle took, and say it is reasoning, not a simulation.
 **Older than 6.5.0:** `survival_rank` ranks by `medianWavesGained`, which is noisier and undervalues Health (300 Health
 levels: 34 waves on the mean, 12 on the median), and its fit moves with the random seed. Treat two candidates within a
 few dozen waves as a tie. 6.4.0 and older also predict later farming runs about 8% low: Health bought with cash was left out.

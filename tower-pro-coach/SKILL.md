@@ -2,7 +2,7 @@
 name: tower-pro-coach
 description: Coaches a player's account in The Tower – Idle Tower Defense from their own game export. Use when the user asks to be coached in The Tower, shares or mentions a tool_export.json or game export, asks "review my account", "what should I do next", "anything due?", where to spend stones, gems, coins, medals, keys or cells, which UW, lab, card, module, bot or relic to get next, how to farm more coins or cells, push tiers, climb tournament leagues or use the current event, or asks any progression question in the game's own terms (GT, BH, DW, perma, sync, devo, eHP, Legends, dissonance) even if the game is not named. Reads the export through the BeardedUnicorn/TheTowerSDK MCP server, covers the whole account (workshop, labs, cards, modules, ultimate weapons, bots, guardian, vault, relics, events, currencies, tournaments, last 30 runs), prices every recommendation with the SDK's calculators, ranks the highest-value next steps, flags permanent choices and tracks progress between sessions.
 license: MIT
-compatibility: Requires the BeardedUnicorn/TheTowerSDK MCP server, 4.0.0 or later, 6.5.0 recommended (checked against 4.0.0 to 6.5.0; 4.3.0 is the first that reads game v30, 4.6.0 prices The Dome, 5.0.0 takes its formulas from the game files, 6.1.0 adds the tournament planner; older builds still answer, with the gaps references/older-servers.md lists). Node 22+ for the optional snapshot script, Python 3 for the snapshot diff, the Workshop presets, the advice log and the optional TowerCollect run summary.
+compatibility: Requires the BeardedUnicorn/TheTowerSDK MCP server, 4.0.0 or later, 6.6.0 recommended (checked against 4.0.0 to 6.6.0; 4.3.0 is the first that reads game v30, 4.6.0 prices The Dome, 5.0.0 takes its formulas from the game files, 6.1.0 adds the tournament planner; older builds still answer, with the gaps references/older-servers.md lists). Node 22+ for the optional snapshot script, Python 3 for the snapshot diff, the Workshop presets, the advice log and the optional TowerCollect run summary.
 ---
 
 # Tower Pro Coach
@@ -145,7 +145,7 @@ python3 <skill>/scripts/workshop_presets.py --dir <player folder> --runs    # wh
 The first stores the reader output locally, keyed by a hash of the player ID; it does not replace reading through the MCP.
 Run it before the planning tools: the folder it writes (`~/.tower-coach/snapshots/<playerKey>/`, the key is in `snapshot ok:
 player <playerKey>`) is their `snapshotsDir`, and each stored reading lets them fit a past run with the account as it was
-that day. The line ends with the SDK version it loaded (`SDK 6.5.0`): note it for Step 7. The third gives each Workshop
+that day. The line ends with the SDK version it loaded (`SDK 6.6.0`): note it for Step 7. The third gives each Workshop
 preset's levels, what a switch costs or gives back, whether a round in progress locks it, and which preset each run was
 played on where a snapshot shows it.
 

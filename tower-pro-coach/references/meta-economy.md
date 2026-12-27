@@ -1,6 +1,6 @@
 # Meta: Economy (coins, cells, gems, perks, Dissonance, farming builds)
 
-Game version: the pin in `version.md`. Last checked 2026-12-27 (no tool plays a perk setup out; 2026-12-21: kill-coin rules, perk odds, Auto Pick and event medals from the v30.0.2 game files in SDK 6.5.0; the perk labs, perk 29 and the enemy mix from the v30.0.2 game files in SDK 4.6.0; other v30 items from the patch-note preview; the rest as last checked on v29.2.3)
+Game version: the pin in `version.md`. Last checked 2026-12-27 (a perk setup played out with `perks.autoPickRuns`, SDK 6.6.0; 2026-12-21: kill-coin rules, perk odds, Auto Pick and event medals from the v30.0.2 game files in SDK 6.5.0; the perk labs, perk 29 and the enemy mix from the v30.0.2 game files in SDK 4.6.0; other v30 items from the patch-note preview; the rest as last checked on v29.2.3)
 
 Main sources
 - SDK knowledge base (`TheTowerSDK/src/knowledge/compartments`: economy, perks, dissonance, daily-missions, meta-game, labs, themes; `src/data` tables; official patch-note archive to 2026-11-19). Source of every `[mechanic]`.
@@ -170,7 +170,7 @@ Pushing / milestone picks `[consensus]`: Defense %, Max Health, Damage, UW perks
 
 Ban candidates `[consensus]`: Interest, Land Mine Damage, Defense Absolute and Health Regen past early game, Unlock Random UW once it stops helping, UW perks for UWs you keep off, and by dependency: boss 8x health, regen/lifesteal -90% (regen/lifesteal builds), tower damage -50% (damage builds), enemy damage x2.5, no kill cash (cash-dependent in-run builds), knockback -70%. For unattended (auto-pick) runs ban every trade-off that can end a run.
 
-No tool reachable from here plays a perk setup out (`sdk-calculator-gaps.md` § 2): argue bans and ranking from the rules above and from the perks a recorded battle took, and say that it is reasoning, not a simulation.
+Play a perk setup out before advising a ban or an order (SDK 6.6.0): `calc_run perks.autoPickRuns` (`sdk-tools.md` § 4) runs the rules above 200 times from the export, or from a what-if of bans, order and first perks. Run the setup in use and the proposed one on the same `baseSeed`, to the wave the farm run usually reaches, and quote what moved: the share of runs that take the coin trade-off, the wave by which five All Coin Bonuses are held, how many picks fall to an unranked offer's first option. It gives picks, not coins or a death wave, so what the change is worth is still reasoning: say which part is simulated and which is argued (`sdk-calculator-gaps.md` § 2). Pass the perks the account is no longer offered as `unavailablePerks` (Defense Percent, perk 9, once Defense % is 98), and where a battle was recorded set the perks it took beside the simulated shares. On a server before 6.6.0 nothing plays a setup out: argue from the rules, and say it is reasoning, not a simulation.
 
 `[consensus]` Lab value: Perk Option Quantity is cheap and high impact; Ban Perks levels are cheap early; Auto-pick only matters for AFK play, and there Auto Pick Ranking levels decide how much of the player's order counts.
 
