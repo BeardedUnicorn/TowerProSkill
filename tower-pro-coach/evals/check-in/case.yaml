@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: check-in
+expected_outcome: |
+  The coach takes the check-in path: it says what is due in the next day (a tower that may be in no run since the last run ended five hours before the export, two idle lab slots) in a short answer, without a full review.
+context:
+  scaffold_script: scaffold.sh

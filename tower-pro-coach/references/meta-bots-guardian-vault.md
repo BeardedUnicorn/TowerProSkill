@@ -1,6 +1,6 @@
 # Bots, medals, Guardian, Vault, relics, themes, guild and daily missions
 
-Game version: the pin in `version.md`. Last checked 2026-12-21 (mission pay and Fetch shares from the v30.0.2 game files in SDK 6.5.0; bot, guardian chip, vault, relic and daily-mission tables agree with the v30.0.2 game files as SDK 4.6.0 reads them; strategy as last checked on v29.2.3)
+Game version: the pin in `version.md`. Last checked 2026-12-27 (check what is owned before naming a shop buy; 2026-12-21: mission pay and Fetch shares from the v30.0.2 game files in SDK 6.5.0; bot, guardian chip, vault, relic and daily-mission tables agree with the v30.0.2 game files as SDK 4.6.0 reads them; strategy as last checked on v29.2.3)
 
 Main sources
 - SDK: `compartments/bots.ts`, `guardian.ts`, `guild.ts`, `vault.ts`, `themes.ts`, `daily-missions.ts`, `progression.ts` (relics), `meta-game.ts` (events), `footguns.ts`; `facts/v29.2.1/vault-upgrades.json`; `src/data/bots`, `guild`, `themes`.
@@ -46,6 +46,8 @@ Why: medals and bits are calendar-paced, not skill-paced. A weekly or fortnightl
 - Event-store medal relics return only on event re-runs.
 - `readEventShopFromSaveRoot` keeps two relic lists apart, and they are different relics. `earnTrack` is what the running event **awards**: four relics, given when the medals earned in the event reach `medals` (350 and 700 free; 550 and 1,100 need the paid event pass, `needsEventPass`). `relics` is what the shop **sells**: older relics from a past event (`fromEvent`), at `price` medals (Rare 200, Epic 500). Compare `medalsCurrentEvent` with the earn-track thresholds to say which awards are still in reach, and only count pass rows for a player who has the pass. Rotating relics are priced in gems and the save does not say which are on the shelf. The reader also lists themes and songs with their coin bonus.
 - v29.2 warns when a medal purchase would leave another bot preset in deficit.
+
+**Check what is owned before naming a buy.** `[the coach's own lesson, three corrections on one account]` A shop lists what it sells, owned or not. `relics[]` and `earnTrack[]` carry `owned`; themes and songs do not, so hold a theme against `readCollectedThemeNamesFromSaveRoot` and ask about a song. The guild shop's cosmetics and chips and whether a stone or gem pack was already bought at its first price are not in the export at all: say "if the shop still shows it at N" rather than counting on it.
 
 **Spending order** `[consensus, wiki Medals Guide]`
 1. High-value past relics when offered (`relics[]` rows with `owned: false`): lab speed and coin relics first. The event's own relics (`earnTrack`) cost nothing; they come from earning medals, so finishing missions is what secures them.

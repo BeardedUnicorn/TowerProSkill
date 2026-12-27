@@ -1,6 +1,6 @@
 # Tournaments: leagues, rewards, builds and v29 changes
 
-Game version: the pin in `version.md`. Last checked 2026-12-21 (the tournament planner and wave timing, SDK 6.5.0; prizes, heat, conditions and tournament waves from the v30.0.2 game files in SDK 4.6.0; other v30 items from the patch-note preview; strategy as last checked on v29.2.3)
+Game version: the pin in `version.md`. Last checked 2026-12-27 (rank cutoffs and heat, from one account's coaching log; the developers' post of Dec 7; 2026-12-21: the tournament planner and wave timing, SDK 6.5.0; prizes, heat, conditions and tournament waves from the v30.0.2 game files in SDK 4.6.0; other v30 items from the patch-note preview; strategy as last checked on v29.2.3)
 
 Main sources
 - SDK: `compartments/meta-game.ts`, `survival.ts`; `src/data/tournaments/data.ts` (leagues, rewards, heat profiles); `facts/v30.0.2/` (`tournament-prizes.json`, `battle-conditions.json`, `tournament-waves.json`, `elite-spawns.json`).
@@ -31,7 +31,8 @@ Stages: New · Early · Mid · Late · Endgame.
 - Placement is **highest wave reached** in the run. Coins, damage and time do not count. Build for wave, not income. `[mechanic]`
 - Use a separate preset. A farm build leaves waves on the table; since v29 the Presets lab and Global Presets switch it without a respec. The switch moves the difference in coins spent on the two presets, and the game refuses it when the coins fall short, so have them in hand before tournament day; by hand it is made only with no run in progress (`meta-workshop-labs.md` § 6). `[mechanic + consensus]`
 - Aim to stay out of the bottom six from Platinum up (ranks 25–30 demote and pay far less). Promotion is worth taking whenever you can hold mid-table above. `[mechanic-derived]`
-- Read the Heat panel before starting. Adjust cards, target priority and survival cards to that day's conditions. `[consensus]`
+- Read the Heat panel before starting. Adjust cards, target priority and survival cards to that day's conditions. `[consensus]` The conditions are the ones the panel names once the tournament is open: a pair guessed beforehand was wrong on one account (Protector's and Ranged Ultimate, not Basic's and Fast's). A TowerCollect recording has them (`heat`, and a note in `--summary`).
+- **A rank is a wave on the leaderboard, and the export does not have it.** Before pricing levels for a better rank, ask the player for the waves at the cutoffs that matter (the last rank that keeps the league, the one that promotes). On one account 110B of Workshop levels was priced for about +57 waves when the rank that kept Platinum stood 205 waves away: the right answer was to keep the coins. `[the coach's own lesson]`
 
 ## 2. How tournaments work
 
@@ -180,6 +181,7 @@ Long-term counters: the per-condition reduction labs and Battle Condition Reduct
 - **Decay conditions** removed from Legend and Mythic (29.0.2).
 - **Presets**: Global Presets can bind a tournament loadout (cards, workshop, bots, modules, guardian, and since v30 perks). Workshop, bot, module, guardian, perk and Global presets are locked while a battle is active, so the loadout is settled before the first wave; only cards can still change (`meta-modules-cards.md` § 8).
 - **v30** `[mechanic, as announced]`: entering a tournament beside a paused run (above); Heat's level is calculated after Intro Sprint or Wave Skip, so each Heat step comes one wave earlier during Intro Sprint (the notes say total difficulty is unchanged and it applies to everyone); a fleet enemy's mass stops growing at 10x its starting mass; Enemy Attack Speed slow holds an Overcharge only until its first shot, after which it clears all attack-speed reduction and is immune to slows, so slow-based fleet handling buys one delayed shot per Overcharge, not a stall; damage cap sliders are locked during Intro Sprint; The Dome, a defensive tenth UW whose block stacks reset on any hit (`meta-ultimate-weapons.md` § 2), untested in tournaments.
+- `[mechanic, as announced: Tower Tea 2026-12-07]` Playing a tournament beside a paused run is open to every account, whatever its progress in Presets or Global Presets. What presets do not hold (the Vault's sliders) stays as the paused run left it; the developers say they are looking at that.
 - **v30.0.1 and 30.0.2**: game speed is kept apart for the tier run and the tournament. Playing a tournament beside a paused run desynced the Summon chip on 30.0.1; 30.0.2 fixes it, so a player still on 30.0.1 should end the farm run first if it uses Summon.
 - **Wave timing** `[mechanic, game files]`: a tournament wave spawns for 26 game seconds like any other, but the cooldown after it is 4.5 s against 9 s in a farm run, so waves come closer together.
 - **Full-uptime UWs fire at run start** (29.1).

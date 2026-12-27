@@ -1,6 +1,6 @@
 # Account assessment: from raw export to diagnosis
 
-Game version: the pin in `version.md`. Last checked 2026-12-21 (the tournament planner; v30 items added from the SDK's v30 facts and the patch-note preview; the rest as last checked on v29.2.3)
+Game version: the pin in `version.md`. Last checked 2026-12-27 (the profile, check-ins; 2026-12-21: the tournament planner; v30 items added from the SDK's v30 facts and the patch-note preview; the rest as last checked on v29.2.3)
 
 This file is the method, not the playbook: how to turn what the readers return into (1) a stage, (2) a
 dominant bottleneck, and (3) a short ranked list of moves. The stage thresholds are `[consensus]`
@@ -206,10 +206,16 @@ huge coin balance isn't — it is undecided or time-limited.
 
 ## 7. What the export cannot tell you
 
+What is stored in the player profile is not asked again (`advice_log.py last` prints it, with the player's standing rules,
+which bind the advice). A full review with no goal on file ends by asking for the goal and the spending. A time zone
+and lab boost prices can be read instead of asked (a TowerCollect `run.json`, the cells a renewal took between two
+snapshots) and stored with `profile --measured`. Between reviews, "what is due" has its own file: `check-in.md`.
+
 Ask once, briefly, when the answer would change the advice:
 
 - Goal: maximise farming income, push tiers/milestones, or climb tournament leagues?
 - Play pattern: how long do runs go unattended, how many runs a day, is the device left on overnight?
 - Spending: free-to-play or not, and whether upcoming purchases should be assumed (never suggest any).
 - Which preset each recent run used, if presets aren't labelled in a way that makes it obvious.
-- Anything only visible on screen: current banner, event shop stock, guild status details.
+- Anything only visible on screen: current banner, event shop stock, guild status details, which lab slots have
+  auto-continue on, a tournament's leaderboard cutoffs.

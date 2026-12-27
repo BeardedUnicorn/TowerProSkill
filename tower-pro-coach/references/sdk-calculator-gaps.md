@@ -44,7 +44,8 @@ Exported by 5.0.0 to 6.5.0, uncurated: `mechanics.weaponHitDamage` and the hit c
 1. **Shard split across modules** (Efficient Shard Leveling Calculator, the allocation part). Main-stat gains of different module types have no common unit outside the eHP and damage models, so the SDK left it out. Rank shard spends by the bottleneck instead (`account-assessment.md` § 5).
 2. **Chance to roll a target substat set** (New Module Effects Reroll Calculator, the odds part). The SDK has reroll prices but no substat roll weights. Do not estimate odds.
 3. **Damage-slider target for a hoard or glass-cannon farm** (the GC guide's DIY slider, 6,000 minus the wave reached). A community rule of thumb with nothing to model it from; quote it as the guide's method, `[consensus]`. The **Vault's** Damage Cap Slider is another thing and has a rule: `mechanics.damageUnderCap` (6.3.0).
-4. **`SLIME`** is not in `oracle_expand`: its expansion was never read (the Orbless guide defers to another guide).
+4. **What a set of perk bans and an Auto Pick order does to a run.** The SDK has the game's offer rules (`mechanics.simulatePerkAutoPicks`, which the survival planners use) but it takes a random-number object, so `calc_run` cannot call it; `mechanics.autoPickedPerk {offer, rankedPerks}` (which of an offer is taken) and `perks.wavesDue` can be called. Do not quote a simulated coin or wave gain for a perk setup: reason from the rules in `meta-economy.md` (only as many perks are ranked as Auto Pick Ranking has levels; an offer with none ranked takes its first option), say it is reasoning, and check it against the perks a recorded battle really took (`perks` in `towercollect_runs.py --json`). `[checked on SDK 6.5.0]`
+5. **`SLIME`** is not in `oracle_expand`: its expansion was never read (the Orbless guide defers to another guide).
 
 ## 3. Claims checked by SDK 4.4.0
 

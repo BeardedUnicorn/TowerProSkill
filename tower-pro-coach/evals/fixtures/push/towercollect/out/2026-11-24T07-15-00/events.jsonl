@@ -1,0 +1,14 @@
+{"at": "2026-11-24T07-15-00-000", "kind": "battleStarted", "battle": 1, "tier": 5, "by": "Tournament"}
+{"at": "2026-11-24T07-15-00-001", "kind": "tournament", "battle": 1, "tier": "5+", "by": "heat bar"}
+{"at": "2026-11-24T07-15-00-002", "kind": "upgradePreset", "battle": 1, "from": "", "to": "Tournament", "cardPreset": "Tournament", "why": "the card preset in use is Tournament"}
+{"at": "2026-11-24T07-15-00-003", "kind": "paused", "battle": 1, "seconds": 95.0, "bursts": 12, "confirmed": true}
+{"at": "2026-11-24T07-15-00-004", "kind": "tournamentEntry", "battle": 1, "entered": true, "league": "Gold"}
+{"at": "2026-11-24T07-15-00-005", "kind": "tournamentHeat", "battle": 1, "wave": 12, "heat": [{"level": 40, "name": "More Enemies", "text": "40.0% more enemies spawn"}, {"level": 30, "name": "Enemy Attack Speed", "text": "Enemies attack 30.0% faster"}]}
+{"at": "2026-11-24T07-15-00-006", "kind": "secondWind", "battle": 1, "count": 1, "wave": 733}
+{"at": "2026-11-24T07-15-00-w00001", "kind": "gameExport", "battle": 1, "wave": 1, "tier": 5, "wavesSkipped": 0, "realTime": 6.1, "gameplayTime": 21.5}
+{"at": "2026-11-24T07-15-00-w00181", "kind": "gameExport", "battle": 1, "wave": 181, "tier": 5, "wavesSkipped": 0, "realTime": 1104.1, "gameplayTime": 3886.4}
+{"at": "2026-11-24T07-15-00-w00361", "kind": "gameExport", "battle": 1, "wave": 361, "tier": 5, "wavesSkipped": 0, "realTime": 2202.1, "gameplayTime": 7751.4}
+{"at": "2026-11-24T07-15-00-w00541", "kind": "gameExport", "battle": 1, "wave": 541, "tier": 5, "wavesSkipped": 0, "realTime": 3300.1, "gameplayTime": 11616.4}
+{"at": "2026-11-24T07-15-00-w00721", "kind": "gameExport", "battle": 1, "wave": 721, "tier": 5, "wavesSkipped": 0, "realTime": 4398.1, "gameplayTime": 15481.3}
+{"at": "2026-11-24T07-15-00-w00002", "kind": "towerStats", "battle": 1, "why": "set-up", "stats": {"Damage": {"value": "4.03M", "number": 4030000.0000000005, "unit": null, "level": 1505, "wave": 1}, "Health": {"value": "1.92M", "number": 1920000.0, "unit": null, "level": 1700, "wave": 1}}}
+{"at": "2026-11-24T07-15-00-end", "kind": "battleEnded", "battle": 1, "wave": 742, "tier": 5, "killedBy": "Vampire", "by": "TOURNAMENT STATS", "league": "Gold", "rank": 9}

@@ -52,7 +52,9 @@ What changed, which earlier advice was followed, whether it paid off.
 - **Lab queue**: what should run in each slot, in order, from `labSchedule` when the plan ran.
 - **Stop / avoid**: what the account does now, or is tempted to do, that wastes resources, with the reason.
 - **Run review**: how the last runs end, damage mix, any setting or preset worth changing.
-- **Gaps and open questions**: what the export could not tell you, and what you need the player to confirm.
+- **Gaps and open questions**: what the export could not tell you, and what you need the player to confirm. With no goal
+  in the profile, the last line asks for the goal and the spending, once. A forecast the advice rests on is logged
+  (`advice_log.py forecast`) and said with the model's record on this account when it has one.
 
 ## 3. Pricing every move
 

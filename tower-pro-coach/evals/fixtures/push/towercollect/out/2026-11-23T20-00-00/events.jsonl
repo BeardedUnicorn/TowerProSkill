@@ -1,0 +1,11 @@
+{"at": "2026-11-23T20-00-00-000", "kind": "battleStarted", "battle": 1, "tier": 8, "by": "BATTLE"}
+{"at": "2026-11-23T20-00-00-002", "kind": "upgradePreset", "battle": 1, "from": "", "to": "Push", "cardPreset": "Push", "why": "the card preset in use is Push"}
+{"at": "2026-11-23T20-00-00-003", "kind": "paused", "battle": 1, "seconds": 95.0, "bursts": 12, "confirmed": true}
+{"at": "2026-11-23T20-00-00-w00001", "kind": "gameExport", "battle": 1, "wave": 1, "tier": 8, "wavesSkipped": 0, "realTime": 5.4, "gameplayTime": 21.3}
+{"at": "2026-11-23T20-00-00-w00151", "kind": "gameExport", "battle": 1, "wave": 151, "tier": 8, "wavesSkipped": 31, "realTime": 815.4, "gameplayTime": 3220.8}
+{"at": "2026-11-23T20-00-00-w00301", "kind": "gameExport", "battle": 1, "wave": 301, "tier": 8, "wavesSkipped": 61, "realTime": 1625.4, "gameplayTime": 6420.3}
+{"at": "2026-11-23T20-00-00-w00451", "kind": "gameExport", "battle": 1, "wave": 451, "tier": 8, "wavesSkipped": 91, "realTime": 2435.4, "gameplayTime": 9619.8}
+{"at": "2026-11-23T20-00-00-w00601", "kind": "gameExport", "battle": 1, "wave": 601, "tier": 8, "wavesSkipped": 121, "realTime": 3245.4, "gameplayTime": 12819.3}
+{"at": "2026-11-23T20-00-00-w00002", "kind": "towerStats", "battle": 1, "why": "set-up", "stats": {"Damage": {"value": "4.03M", "number": 4030000.0000000005, "unit": null, "level": 1505, "wave": 1}, "Health": {"value": "1.92M", "number": 1920000.0, "unit": null, "level": 1700, "wave": 1}}}
+{"at": "2026-11-23T20-00-00-end", "kind": "battleEnded", "battle": 1, "wave": 612, "tier": 8, "killedBy": "Boss", "by": "GAME STATS"}
+{"at": "2026-11-23T20-00-00-end2", "kind": "roundStats", "battle": 1, "wave": 612, "tier": 8, "sections": {"Battle Report": {"Game Time": "3h 37m 33s", "Real Time": "0h 55m 4s", "Tier": "8", "Wave": "612", "Killed By": "Boss", "Coins Earned": "110.00M", "Cells Earned": "95", "Coins Per Hour": "119.83M", "Cells Per Hour": "103"}}}

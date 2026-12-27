@@ -336,6 +336,72 @@ class Sessions(Folder):
             self.assertIsInstance(self.log('profile', '--set', *wrong)[0], str)
         self.assertEqual([n for n in os.listdir(self.dir) if n.endswith('.json')], [])  # the planners read every .json
 
+    def test_a_measured_value_is_marked_and_a_goal_cannot_be_measured(self):
+        self.log('profile', '--measured', 'timeZone', 'America/Boise', '--date', '2026-12-27')
+        text = self.log('profile')[1]
+        self.assertIn('timeZone: America/Boise (measured 2026-12-27)', text)
+        self.assertIn('ask the player: goal, spending', text)
+        self.assertIn('can be measured: boostPrices', text)
+        self.assertNotIn('can be measured: timeZone', text)
+        self.assertIsInstance(self.log('profile', '--measured', 'goal', 'more coins')[0], str)
+        self.assertNotIn('goal:', self.log('profile')[1])
+        self.log('profile', '--set', 'timeZone', 'America/Denver', '--date', '2026-12-28')  # the player's word replaces it
+        self.assertIn('timeZone: America/Denver (set 2026-12-28)', self.log('profile')[1])
+
+    def test_a_rule_stays_in_view_until_it_is_dropped(self):
+        self.log('profile', '--rule', 'stones are for Black Hole', '--rule', 'no packs', '--date', '2026-12-25')
+        self.log('add', '--do', 'start a run')
+        for i in range(12):
+            self.log('note', f'note {i}')
+        text = self.log('last')[1]
+        self.assertIn('rule 1: stones are for Black Hole (set 2026-12-25)', text)
+        self.assertNotIn('note 0', text)  # a note scrolls away; a rule does not
+        self.assertIsInstance(self.log('profile', '--drop-rule', '3')[0], str)
+        self.log('profile', '--drop-rule', '1', '--set', 'goal', 'farm')
+        text = self.log('profile')[1]
+        self.assertIn('rule 1: no packs', text)
+        self.assertNotIn('Black Hole', text)
+        self.assertIn('goal: farm', text)
+
+    def test_a_forecast_is_scored_and_the_model_gets_a_record(self):
+        for predicted, measured in (('773', '706'), ('1144', '1,008'), ('721', '706')):
+            self.log('forecast', '--model', 'tournament_wave_plan', '--what', 'tournament wave', '--predicted', predicted,
+                     '--low', '700', '--high', '800')
+        self.assertIn('too few', self.score_all((1, '706'), (2, '1,008')))
+        text = self.score_all((3, '706'))
+        self.assertIn('tournament_wave_plan: 3 scored, median +9% (+2% to +13%): has run high every time', text)
+        self.assertNotIn('Waiting for a measurement', text)
+        self.assertIsInstance(self.log('score', '--id', '3', '--measured', '700')[0], str)  # scored once
+        self.assertIsInstance(self.log('forecast', '--model', 'm', '--what', 'w', '--predicted', 'about 700')[0], str)
+        self.log('forecast', '--model', 'plan_spending', '--what', 'coins a day', '--predicted', '250B')
+        text = self.log('last')[1]
+        self.assertIn('Waiting for a measurement (1)', text)
+        self.assertIn('F4 ', text)
+        self.assertIn('scored F4: predicted 250B, measured 200B (+25%)', self.log('score', '--id', '4', '--measured', '200B')[1])
+
+    def score_all(self, *pairs):
+        for number, measured in pairs:
+            self.log('score', '--id', str(number), '--measured', measured)
+        return self.log('last')[1]
+
+    def test_stops_stand_apart_and_are_not_cut_off(self):
+        self.log('add', *(part for i in range(22) for part in ('--do', f'item {i}')), '--stop', 'Golden Bot Duration lab')
+        text = self.log('last')[1]
+        self.assertIn('Open advice, newest first (22)', text)
+        self.assertIn('... and 2 older open items (--all)', text)
+        self.assertIn('Standing stops (1)', text)
+        self.assertIn('Stop / avoid: Golden Bot Duration lab', text)
+
+    def test_a_report_for_another_project_can_be_listed_and_a_purchase_by_the_coach_is_said(self):
+        self.log('note', 'the player ended that run')
+        self.log('note', '--for', 'sdk', 'plan_spending overrates bot labs')
+        self.assertEqual(self.log('notes', '--for', 'sdk')[1].count('\n'), 1)
+        self.assertIn('[for sdk] plan_spending overrates bot labs', self.log('notes')[1])
+        self.assertIn('the player ended that run', self.log('notes')[1])
+        self.log('add', '--do', 'Golden Tower Duration 7: 59 stones (permanent)')
+        self.log('close', '--id', '1', '--as', 'done', '--by-coach', '--note', 'screen shows 44 s')
+        self.assertIn('done in the game by the coach, at the player\'s request · screen shows 44 s', self.log('last')[1])
+
     def test_since_advice_goes_back_past_todays_exports(self):
         self.folder_with('2026-12-18T08:00:00Z', '2026-12-20T17:55:00Z', '2026-12-22T09:00:00Z', '2026-12-22T11:00:00Z')
         self.log('add', '--date', '2026-12-20 18:20 UTC', '--do', 'one')

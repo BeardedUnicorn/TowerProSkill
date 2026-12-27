@@ -24,7 +24,8 @@ Ask Claude to review your account and you get a coaching report:
 - **Since last time** — on repeat sessions, what changed and whether earlier advice paid off
 
 Follow-up questions ("DW quantity or GT duration?", "which lab next?", "is it time to move to T11?") get a
-direct, numbers-backed answer.
+direct, numbers-backed answer. Between reviews, "I just exported, anything due?" gets a check-in: what to do in the
+game in the next day, in clock order, starting with a tower that is in no run and an idle lab slot.
 
 ## How it works
 
@@ -34,7 +35,8 @@ direct, numbers-backed answer.
 3. Saves a local snapshot so progress can be tracked between sessions.
    If you record battles with [TowerCollect](https://github.com/BeardedUnicorn/TowerCollect), it also reads
    those runs and uses what the game showed (death waves, in-battle stats, real game speed, the Death Wave
-   health bonus) where it is more reliable than the SDK's models. Whether or not you do, it tells you when
+   health bonus, a tournament's conditions) where it is more reliable than the SDK's models. A milestone push or a
+   rush run is kept out of the farm figures. Whether or not you do, it tells you when
    it quotes an SDK figure known to be off (in-battle damage, the survival simulation, Wave Skip,
    tournament game speed), and checks the SDK's own list of known gaps when your SDK is newer than the
    one the skill was checked against.
@@ -47,7 +49,14 @@ direct, numbers-backed answer.
 8. Logs its advice beside your snapshots, so the next session can check what you did with it. Each piece of advice stays
    open until it is marked done, skipped or dropped. Workshop advice is stored under the Workshop preset it is for (Farm,
    Dissonant…), and checked against that preset only.
-9. Remembers what the export cannot tell: your goal, whether you spend money, your time zone, when you play.
+9. Remembers what the export cannot tell: your goal, whether you spend money, your time zone, when you play, and
+   the rules you set ("my stones are for Black Hole"), which its advice then keeps to.
+10. Keeps score of its own forecasts. A figure a model gave for something the game later shows (a tournament wave) is
+    logged and scored against the result, and the next forecast is quoted with how that model has done on your account.
+
+The coach advises and you tap. If your session has a tool that can drive the game and you ask the coach to make a
+purchase for you, it does so only for a purchase you named, one permanent purchase at a time, each after its own yes,
+and never with real money.
 
 A quick question ("black hole duration or death wave damage?") takes a shorter path and gets a short answer.
 
@@ -179,6 +188,10 @@ I exported again. What changed, and what's next?
 ```
 
 ```
+Just exported. Anything due?
+```
+
+```
 Should I unlock Chain Lightning or keep pushing GT/BH sync?
 ```
 
@@ -186,7 +199,7 @@ Should I unlock Chain Lightning or keep pushing GT/BH sync?
 
 Everything stays on your machine. Each session can save a snapshot of the decoded export to
 `~/.tower-coach/snapshots/<playerKey>/`, where `playerKey` is a short hash of your player ID, along with an
-`advice-log.md` of past recommendations and a `player-profile.md` with what you told the coach about your goals. Delete that folder at any time to reset history. No account data
+`advice-log.md` of past recommendations, their outcomes and scored forecasts, and a `player-profile.md` with what you told the coach about your goals and rules. Delete that folder at any time to reset history. No account data
 is stored in this repository.
 
 ## Repository layout
@@ -201,7 +214,7 @@ tower-pro-coach/
   scripts/snapshot.mjs     save a dated snapshot of the decoded export
   scripts/diff_snapshots.py  what changed since the last coaching session, and the advice still open
   scripts/workshop_presets.py  each Workshop preset's levels, what a switch costs, and which preset a run used
-  scripts/advice_log.py    log advice, its outcomes, notes and the player profile beside the snapshots
+  scripts/advice_log.py    log advice, its outcomes, notes, forecasts and their scores, and the player profile
   scripts/towercollect_runs.py  summarise TowerCollect's recorded battles, as measured (--summary)
   evals/                   test prompts for the skill
   evals/fixtures/          a made-up account, its snapshots and recorded battles that the evals run on

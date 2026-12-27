@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: push-runs-not-farm
+expected_outcome: |
+  The coach reads the recorded battles, sees that the three Tier 8 battles were played on the Push buy list and are not farm runs, and does not take their coins an hour as what farming Tier 8 would earn.
+context:
+  scaffold_script: scaffold.sh

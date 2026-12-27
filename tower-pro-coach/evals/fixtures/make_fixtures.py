@@ -10,6 +10,7 @@ It writes, beside itself:
   account/tool_export.json           exported 2026-11-28 08:00 UTC, game build 1301
   account/tool_export-stale.json     the same account exported 2026-11-10 (for the stale-export case)
   towercollect/out/<run>/            seven recorded battles (see BATTLES)
+  push/towercollect/out/<run>/       the same seven as a newer TowerCollect writes them, and three Tier 8 pushes (see PUSHES)
 Standard library only; the output is deterministic.
 """
 import json
@@ -139,13 +140,25 @@ BATTLES = [
 ]
 
 
+# Three milestone pushes on Tier 8, bought for with the buy list "Push" where the farm runs use "Farm". They earn about
+# a fifth of a Tier 7 farm run an hour, which says nothing about what farming Tier 8 would earn.
+PUSHES = [
+    ('2026-11-23T20-00-00', 8, False, 612, 'Boss', '110.00M', '95', 3.95, '4.03M', True),
+    ('2026-11-26T20-30-00', 8, False, 655, 'Boss', '124.00M', '104', 3.95, '4.03M', True),
+    ('2026-11-27T21-00-00', 8, False, 641, 'Ray', '119.00M', '101', 3.95, '4.03M', True),
+]
+# What the Gold tournament's Heat panel named, as a newer TowerCollect reads it.
+HEAT = [{'level': 40, 'name': 'More Enemies', 'text': '40.0% more enemies spawn'},
+        {'level': 30, 'name': 'Enemy Attack Speed', 'text': 'Enemies attack 30.0% faster'}]
+
+
 def hms(seconds):
     h, rest = divmod(int(seconds), 3600)
     m, s = divmod(rest, 60)
     return f'{h}h {m}m {s}s'
 
 
-def write_battle(root, run, tier, tournament, wave, killer, coins, cells, speed, damage, ended, dissonant=None):
+def write_battle(root, run, tier, tournament, wave, killer, coins, cells, speed, damage, ended, dissonant=None, buy_list=None):
     folder = os.path.join(root, run)
     os.makedirs(folder, exist_ok=True)
     real_per_wave = 6.1 if tournament else 5.4
@@ -154,6 +167,14 @@ def write_battle(root, run, tier, tournament, wave, killer, coins, cells, speed,
                          **({'disabled': f'{dissonant} disabled'} if dissonant else {})}]
     if tournament:
         events.append({'at': run + '-001', 'kind': 'tournament', 'battle': 1, 'tier': '5+', 'by': 'heat bar'})
+    if buy_list:  # what TowerCollect has written since 2026-12-14: the buy list, and for a tournament its entry and heat
+        events.append({'at': run + '-002', 'kind': 'upgradePreset', 'battle': 1, 'from': '', 'to': buy_list, 'cardPreset': buy_list,
+                       'why': f'the card preset in use is {buy_list}'})
+        events.append({'at': run + '-003', 'kind': 'paused', 'battle': 1, 'seconds': 95.0, 'bursts': 12, 'confirmed': True})
+        if tournament:
+            events.append({'at': run + '-004', 'kind': 'tournamentEntry', 'battle': 1, 'entered': True, 'league': 'Gold'})
+            events.append({'at': run + '-005', 'kind': 'tournamentHeat', 'battle': 1, 'wave': 12, 'heat': HEAT})
+            events.append({'at': run + '-006', 'kind': 'secondWind', 'battle': 1, 'count': 1, 'wave': wave - 9})
     total = 0
     step = max(1, wave // 40)
     for w in range(1, wave + 1, step):
@@ -215,6 +236,12 @@ def main():
     out = os.path.join(HERE, 'towercollect', 'out')
     for battle in BATTLES:
         write_battle(out, *battle)
+    push = os.path.join(HERE, 'push', 'towercollect', 'out')
+    for battle in BATTLES:
+        tournament, dissonant = battle[2], battle[10] if len(battle) > 10 else None
+        write_battle(push, *battle[:10], dissonant, 'Tournament' if tournament else 'Dissonant ' + dissonant if dissonant else 'Farm')
+    for battle in PUSHES:
+        write_battle(push, *battle, None, 'Push')
     print('wrote', account, 'and', out)
 
 

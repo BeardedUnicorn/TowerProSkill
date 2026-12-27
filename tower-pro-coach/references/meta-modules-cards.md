@@ -1,6 +1,6 @@
 # Modules and cards: mechanics and current meta
 
-Game version: the pin in `version.md`. Last checked 2026-12-21 (reroll and shatter figures, substat slots, assists and card pulls from the v30.0.2 game files in SDK 6.5.0; module, substat, card and mastery tables agree with the v30.0.2 game files as SDK 4.6.0 reads them; other v30 items from the patch-note preview; strategy as last checked on v29.2.3)
+Game version: the pin in `version.md`. Last checked 2026-12-27 (the type banners' dates from the developers' post of Dec 21; 2026-12-21: reroll and shatter figures, substat slots, assists and card pulls from the v30.0.2 game files in SDK 6.5.0; module, substat, card and mastery tables agree with the v30.0.2 game files as SDK 4.6.0 reads them; other v30 items from the patch-note preview; strategy as last checked on v29.2.3)
 
 Main sources
 - SDK: `compartments/modules.ts`, `cards.ts`, `masteries.ts`; `src/data/modules` (templates, substats, costs, banner rules); patch notes v28.3, v29.0, v29.1.
@@ -183,7 +183,7 @@ Caps a substat cannot pass `[mechanic]`: Defense % 98, CF slow 90%, wall rebuild
 - A non-featured epic you own at Ancestral 5★ keeps 0.25× its share; the freed share goes to your unmaxed non-featured epics. A lone unmaxed module is capped at 50%. The in-game drop-rate panel shows your real odds.
 - The four v29 modules: featured Aug 31 – Nov 9, 2026. Whether each is now in the standard pool is `[unverified]` (patch note says each joins after its banner; the SDK owner reports they join only once all four are out). Check the panel.
 - Acceleration Augment, a Cannon (Rapid Fire 1.5 s longer; consecutive hits on one target during it raise the Rend Armor multiplier by 0.05 / 0.075 / 0.1 / 0.125%), is complete in the v30.0.2 game files, but no patch note announces it and nothing says when it comes. Do not plan gems around it.
-- Planned: type-exclusive banners in January 2027 (developer statement, Nov 9).
+- `[mechanic, as announced: Tower Tea 2026-12-21]` **Type banners, January 2027.** One module type a week, each from 3:00 PM UTC on its first day to 2:59 PM UTC on its last, with raised drop rates for every Epic module of that type (how much is not stated): **Core Jan 4 – 11, Cannon Jan 11 – 18, Generator Jan 18 – 25, Armor Jan 25 – Feb 1.** They include the four v29 modules (Gilded Sniper, Sentry Protocol, Tactical Barrage, Infinity Threshold). For a player saving gems for one type's epic, that week is when to pull: say the dates, and that the in-game drop-rate panel shows the real shares once the banner is up. More banner types are planned later in 2027.
 
 **How to spend** `[consensus]`
 - New/Early: no banner saving. Pull only after lab slot 5, until one epic per slot.

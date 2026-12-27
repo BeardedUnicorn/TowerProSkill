@@ -9,7 +9,12 @@
         --save "stones: Black Hole unlock, 800 (permanent)" --stop-in Farm "Defense Absolute past 1440"
     python3 advice_log.py close --dir ... --id 14 15 --as done --note "GT Bonus is 14"    # or skipped, or dropped
     python3 advice_log.py note --dir ... "Tournament preset seen on the farm run of 12-21"
-    python3 advice_log.py profile --dir ... --set goal "stay in Platinum" --set timeZone America/Denver
+    python3 advice_log.py note --dir ... --for sdk "plan_spending ranks Golden Bot Duration first"   # sdk, towercollect
+    python3 advice_log.py profile --dir ... --set goal "stay in Platinum" --rule "stones are for Black Hole"
+    python3 advice_log.py profile --dir ... --measured timeZone America/Denver    # read from a file, not said
+    python3 advice_log.py forecast --dir ... --model tournament_wave_plan --what "Platinum tournament wave" \\
+        --predicted 773 --low 721 --high 800
+    python3 advice_log.py score --dir ... --id 3 --measured 706     # how forecast F3 turned out
 
 Each piece of advice gets a number and stays open until `close` or `add --replaces` says what became of it, however
 many follow-ups are logged after it. --do, --save and --stop are for the whole account (labs, stones, cards, modules).
@@ -18,8 +23,9 @@ A Workshop level, enhancement or unlock belongs to one Workshop preset, so its a
 does not have is refused.
 
 Appends to <dir>/advice-log.md, one "## <date>" section a call, newest last; nothing already there is rewritten. The
-profile (what the export cannot say: goal, spending, time zone, play pattern, boost prices) is <dir>/player-profile.md,
-Markdown because the SDK's planners read every .json in that folder as a snapshot. --dir is the player's folder (the
+profile (what the export cannot say: goal, spending, time zone, play pattern, boost prices, and the standing rules the
+player set) is <dir>/player-profile.md. A forecast is a number a model gave for something that will be measured; `score`
+stores the measurement, and `last` shows how each model has done on this account. Markdown because the SDK's planners read every .json in that folder as a snapshot. --dir is the player's folder (the
 one snapshot.mjs printed), not the snapshot root. Standard library only.
 """
 import argparse
@@ -36,7 +42,8 @@ LOG = 'advice-log.md'
 PROFILE = 'player-profile.md'
 KINDS = [('do', 'Do these now'), ('save', 'Save toward'), ('stop', 'Stop / avoid')]
 TITLES = [title for _, title in KINDS]
-OUTCOMES, NOTES = 'Outcomes', 'Notes'
+OUTCOMES, NOTES, FORECASTS, SCORES = 'Outcomes', 'Notes', 'Forecasts', 'Scores'
+NOTE_FOR = ['sdk', 'towercollect']
 IN_PRESET = ' · preset '
 CLOSED_AS = ['done', 'skipped', 'dropped']
 PROFILE_KEYS = {
@@ -46,6 +53,11 @@ PROFILE_KEYS = {
     'playPattern': 'runs a day, how long a run goes unattended, overnight or not',
     'boostPrices': 'JSON, cells per hour for one slot as read on the Labs screen, for plan_spending boostPrices',
 }
+# What a file or two snapshots can show, so the coach may store it without the player saying it. A goal cannot be.
+MEASURABLE = ['timeZone', 'playPattern', 'boostPrices']
+# A model's forecasts say something about it once this many are scored.
+RECORD_NEEDS = 3
+SUFFIXES = {'K': 1e3, 'M': 1e6, 'B': 1e9, 'T': 1e12, 'q': 1e15, 'Q': 1e18, 's': 1e21, 'S': 1e24}
 # Log entries closer together than this are one coaching session: a review and the questions after it.
 SESSION_GAP = timedelta(hours=6)
 OPEN_SHOWN, RECENT_SHOWN = 20, 8
@@ -141,30 +153,85 @@ def open_named(found, ids):
 def close(args):
     path = log_path(args.dir)
     items = open_named(entries(path), args.id)
-    append(path, args.date, [], {OUTCOMES: [outcome_line(item, args.became, args.note) for item in items]})
+    told = ' · '.join(part for part in ('done in the game by the coach, at the player\'s request' if args.by_coach else None, args.note) if part)
+    append(path, args.date, [], {OUTCOMES: [outcome_line(item, args.became, told or None) for item in items]})
     print(f"closed as {args.became}: {', '.join('#%d' % item['id'] for item in items)}")
 
 
 def note(args):
     path = log_path(args.dir)
-    append(path, args.date, [], {NOTES: [one_line(text) for text in args.text]})
+    tag = f'[for {args.to}] ' if args.to else ''
+    append(path, args.date, [], {NOTES: [tag + one_line(text) for text in args.text]})
     print(f'noted: {path}')
+
+
+def notes(args):
+    """Every note, oldest first; with --for, the reports meant for the SDK or for TowerCollect."""
+    found = entries(log_path(args.dir))
+    tag = f'[for {args.to}] ' if args.to else ''
+    kept = [(entry['date'], text) for entry in found for text in entry['notes'] if text.startswith(tag)]
+    print('\n'.join(f'({date}) {text}' for date, text in kept) or f"no notes{' for ' + args.to if args.to else ''} yet")
+
+
+def amount(text):
+    """A figure as typed: 773, 1,008, 106.9B. None when it is not one."""
+    told = re.fullmatch(r'(-?\d+(?:\.\d+)?)([KMBTqQsS]?)', str(text).replace(',', '').strip())
+    return float(told[1]) * SUFFIXES.get(told[2], 1) if told else None
+
+
+def checked_amount(name, text):
+    if amount(text) is None:
+        sys.exit(f'advice_log: --{name} takes a figure such as 773 or 106.9B, not "{text}".')
+    return str(text).strip()
+
+
+def forecast(args):
+    path = log_path(args.dir)
+    found = entries(path)
+    number = max((f['id'] for entry in found for f in entry['forecasts']), default=0) + 1
+    band = f" ({checked_amount('low', args.low)} to {checked_amount('high', args.high)})" if args.low and args.high else ''
+    plain = lambda text: one_line(text).replace(' · ', ' - ')
+    line = f"[F{number}] {plain(args.model)} · {plain(args.what)} · predicted {checked_amount('predicted', args.predicted)}{band}"
+    append(path, args.date, [], {FORECASTS: [line + (f' · {one_line(args.note)}' if args.note else '')]})
+    print(f'forecast logged: F{number}. Score it with: score --id {number} --measured <what happened>')
+
+
+def score(args):
+    path = log_path(args.dir)
+    found = entries(path)
+    waiting = {f['id']: f for f in open_forecasts(found)}
+    if args.id not in waiting:
+        sys.exit(f"advice_log: no open forecast F{args.id}. Open: {', '.join(f'F{i}' for i in waiting) or 'none'}. Nothing was written.")
+    line = f"[F{args.id}] measured {checked_amount('measured', args.measured)}"
+    append(path, args.date, [], {SCORES: [line + (f' · {one_line(args.note)}' if args.note else '')]})
+    off = signed_error(waiting[args.id]['predicted'], args.measured)
+    print(f"scored F{args.id}: predicted {waiting[args.id]['predicted']}, measured {args.measured}" + (f' ({off:+.0%})' if off is not None else ''))
 
 
 # --------------------------------------------------------------------------------------------
 # The profile
 # --------------------------------------------------------------------------------------------
 
-def read_profile(folder):
-    """{key: {'value', 'set'}} of what the player has said, in PROFILE_KEYS order."""
+def profile_rows(folder):
     try:
         with open(os.path.join(folder, PROFILE), encoding='utf-8') as handle:
             text = handle.read()
     except OSError:
-        return {}
-    said = {key: {'value': value, 'set': date}
-            for key, value, date in re.findall(r'^- (\w+): (.*) \(set (\d{4}-\d{2}-\d{2})\)$', text, flags=re.M)}
+        return []
+    return re.findall(r'^- (\w+): (.*) \((set|measured) (\d{4}-\d{2}-\d{2})\)$', text, flags=re.M)
+
+
+def read_profile(folder):
+    """{key: {'value', 'set'}} of what is known about the player, in PROFILE_KEYS order; `measured` is true on a value
+    read from a file rather than said."""
+    said = {key: {'value': value, 'set': date, **({'measured': True} if how == 'measured' else {})}
+            for key, value, how, date in profile_rows(folder)}
     return {key: said[key] for key in PROFILE_KEYS if key in said}
+
+
+def read_rules(folder):
+    """The standing rules the player set, oldest first: [{'value', 'set'}]."""
+    return [{'value': value, 'set': date} for key, value, _, date in profile_rows(folder) if key == 'rule']
 
 
 def checked_value(key, value):
@@ -185,24 +252,57 @@ def checked_value(key, value):
     return one_line(value)
 
 
+def how_known(row):
+    return f"({'measured' if row.get('measured') else 'set'} {row['set']})"
+
+
 def profile_lines(folder):
     said = read_profile(folder)
     missing = [key for key in PROFILE_KEYS if key not in said]
-    return ['Player profile'] + [f"{key}: {row['value']} (set {row['set']})" for key, row in said.items()] \
-        + ([f"not known: {', '.join(missing)}"] if missing else [])
+    ask = [key for key in missing if key not in MEASURABLE]
+    lines = ['Player profile'] + [f"{key}: {row['value']} {how_known(row)}" for key, row in said.items()]
+    lines += [f"rule {i}: {row['value']} (set {row['set']}): the player's own, it holds until they change it"
+              for i, row in enumerate(read_rules(folder), 1)]
+    if missing:
+        lines.append(f"not known: {', '.join(missing)}")
+    if ask:
+        lines.append(f"ask the player: {', '.join(ask)} (once, at the end of a full review)")
+    how = {'timeZone': 'timeZone (a TowerCollect run.json, or the local times the player gives)',
+           'boostPrices': 'boostPrices (cells spent on a renewal between two snapshots)'}
+    if any(key in missing for key in how):
+        lines.append(f"can be measured: {', '.join(text for key, text in how.items() if key in missing)}")
+    return lines
 
 
 def profile(args):
     folder = os.path.dirname(log_path(args.dir))
-    if args.set:
-        said = read_profile(folder)
+    if args.set or args.measured or args.rule or args.drop_rule:
+        said, rules = read_profile(folder), read_rules(folder)
         today = args.date or datetime.now(timezone.utc).strftime('%Y-%m-%d')
-        for key, value in args.set:
+        for key, value in args.set or []:
             said[key] = {'value': checked_value(key, value), 'set': today}
+        for key, value in args.measured or []:
+            if key in PROFILE_KEYS and key not in MEASURABLE:
+                sys.exit(f"advice_log: {key} is the player's to say: store it with --set once they have, in their words. "
+                         f"--measured takes {', '.join(MEASURABLE)}.")
+            said[key] = {'value': checked_value(key, value), 'set': today, 'measured': True}
+        gone = sorted(set(args.drop_rule or []))
+        if any(not 1 <= n <= len(rules) for n in gone):
+            sys.exit(f'advice_log: no such rule. There are {len(rules)}. Nothing was written.')
+        rules = [row for i, row in enumerate(rules, 1) if i not in gone]
+        for text in args.rule or []:
+            if not text.strip():
+                sys.exit('advice_log: a rule is empty.')
+            rules.append({'value': one_line(text), 'set': today})
         with open(os.path.join(folder, PROFILE), 'w', encoding='utf-8') as handle:
-            handle.write('# Player profile\n\nWhat the player said that the export cannot. Written by advice_log.py profile.\n\n'
-                         + ''.join(f"- {key}: {said[key]['value']} (set {said[key]['set']})\n" for key in PROFILE_KEYS if key in said))
-    print(json.dumps(read_profile(folder), indent=1, ensure_ascii=False) if args.json else '\n'.join(profile_lines(folder)))
+            handle.write('# Player profile\n\nWhat the export cannot say: what the player said, and what was measured. '
+                         'Written by advice_log.py profile.\n\n'
+                         + ''.join(f"- {key}: {said[key]['value']} {how_known(said[key])}\n" for key in PROFILE_KEYS if key in said)
+                         + ''.join(f"- rule: {row['value']} (set {row['set']})\n" for row in rules))
+    if args.json:
+        print(json.dumps({**read_profile(folder), 'rules': read_rules(folder)}, indent=1, ensure_ascii=False))
+    else:
+        print('\n'.join(profile_lines(folder)))
 
 
 # --------------------------------------------------------------------------------------------
@@ -223,7 +323,8 @@ def entries(path):
     out = []
     for block in re.split(r'^## ', text, flags=re.M)[1:]:
         head, _, body = block.partition('\n')
-        entry = {'date': head.strip(), 'facts': None, 'presets': {}, 'items': [], 'outcomes': [], 'notes': [], 'loose': []}
+        entry = {'date': head.strip(), 'facts': None, 'presets': {}, 'items': [], 'outcomes': [], 'notes': [],
+                 'forecasts': [], 'scores': [], 'loose': []}
         title, preset, last_item = None, None, None
         for line in body.splitlines():
             stripped = line.strip()
@@ -243,6 +344,14 @@ def entries(path):
                 entry['outcomes'].append({'id': int(number), 'date': entry['date'], 'became': became, 'text': words})
             elif stripped.startswith('- ') and title == NOTES:
                 entry['notes'].append(stripped[2:])
+            elif title == FORECASTS and re.fullmatch(r'- \[F(\d+)\] (.+?) · (.+?) · predicted (\S+)(?: \((\S+) to (\S+)\))?(?: · (.*))?', stripped):
+                number, model, what, predicted, low, high, words = re.fullmatch(
+                    r'- \[F(\d+)\] (.+?) · (.+?) · predicted (\S+)(?: \((\S+) to (\S+)\))?(?: · (.*))?', stripped).groups()
+                entry['forecasts'].append({'id': int(number), 'date': entry['date'], 'model': model, 'what': what,
+                                           'predicted': predicted, 'low': low, 'high': high, 'note': words})
+            elif title == SCORES and re.fullmatch(r'- \[F(\d+)\] measured (\S+)(?: · (.*))?', stripped):
+                number, measured, words = re.fullmatch(r'- \[F(\d+)\] measured (\S+)(?: · (.*))?', stripped).groups()
+                entry['scores'].append({'id': int(number), 'date': entry['date'], 'measured': measured, 'note': words})
             elif last_item is not None:
                 last_item['text'] += ' ' + stripped  # a hand-written item that runs over its line
             elif title is None and entry['facts'] is None and not entry['loose'] and not stripped.startswith('- '):
@@ -264,6 +373,57 @@ def open_items(found):
     """The numbered items nothing has closed, oldest first."""
     closed = {outcome['id'] for entry in found for outcome in entry['outcomes']}
     return [item for item in all_items(found) if item['id'] is not None and item['id'] not in closed]
+
+
+def signed_error(predicted, measured):
+    """How far over (+) or under (-) the forecast was, as a share of what was measured; None when it cannot be said."""
+    p, m = amount(predicted), amount(measured)
+    return (p - m) / m if p is not None and m else None
+
+
+def scored_forecasts(found):
+    """Each forecast with its `measured` and `error` once scored, oldest first."""
+    scores = {s['id']: s for entry in found for s in entry['scores']}
+    return [{**f, 'measured': scores[f['id']]['measured'] if f['id'] in scores else None,
+             'error': signed_error(f['predicted'], scores[f['id']]['measured']) if f['id'] in scores else None}
+            for entry in found for f in entry['forecasts']]
+
+
+def open_forecasts(found):
+    return [f for f in scored_forecasts(found) if f['measured'] is None]
+
+
+def forecast_text(f):
+    return f"F{f['id']} ({f['date']}) {f['model']} · {f['what']} · predicted {f['predicted']}" \
+        + (f" ({f['low']} to {f['high']})" if f['low'] else '')
+
+
+def forecast_lines(found):
+    """How each model has done on this account, and the forecasts still waiting for their measurement."""
+    every = scored_forecasts(found)
+    if not every:
+        return []
+    lines = ['', 'Forecasts on this account (+ is predicted over measured): quote a model with its record here']
+    for model in dict.fromkeys(f['model'] for f in every):
+        errors = [f['error'] for f in every if f['model'] == model and f['error'] is not None]
+        if not errors:
+            continue
+        ordered = sorted(errors)
+        middle = (ordered[(len(ordered) - 1) // 2] + ordered[len(ordered) // 2]) / 2
+        if len(errors) < RECORD_NEEDS:
+            verdict = f'too few to call (under {RECORD_NEEDS})'
+        elif ordered[0] > 0:
+            verdict = 'has run high every time'
+        elif ordered[-1] < 0:
+            verdict = 'has run low every time'
+        else:
+            verdict = 'over and under'
+        lines.append(f"{model}: {len(errors)} scored, median {middle:+.0%} ({ordered[0]:+.0%} to {ordered[-1]:+.0%}): {verdict}")
+    waiting = [f for f in every if f['measured'] is None]
+    if waiting:
+        lines += [f'Waiting for a measurement ({len(waiting)}): score each one the export or a recording settles',
+                  *map(forecast_text, waiting)]
+    return lines
 
 
 def when(entry):
@@ -326,13 +486,17 @@ def item_text(item):
 def advice_lines(found, preset=None, everything=False):
     """The open items, newest first, and what older sections left unnumbered; for one preset when it is given."""
     wanted = lambda item: preset is None or (item['preset'] or '').lower() == preset.strip().lower()
-    still = [item for item in reversed(open_items(found)) if wanted(item)]
+    every = [item for item in reversed(open_items(found)) if wanted(item)]
+    still, stops = [i for i in every if i['kind'] != TITLES[2]], [i for i in every if i['kind'] == TITLES[2]]
     shown = still if everything else still[:OPEN_SHOWN]
     lines = []
     if still:
         lines += ['', f'Open advice, newest first ({len(still)}): close each one the export settles', *map(item_text, shown)]
     if len(still) > len(shown):
         lines.append(f'... and {len(still) - len(shown)} older open items (--all)')
+    if stops:
+        lines += ['', f'Standing stops ({len(stops)}): each holds until it is closed, so do not log one again; '
+                      'drop those that no longer hold', *map(item_text, stops)]
     older = [item for item in unnumbered(found) if wanted(item)]
     if older:
         lines += ['', 'Advice from before items were numbered: log again what still stands', *map(item_text, older)]
@@ -351,7 +515,7 @@ def last_text(folder, everything=False):
     facts = next((entry['facts'] for entry in reversed(session) if entry['facts']), None)
     if facts:
         lines.append(facts)
-    lines += ['', *profile_lines(folder), *advice_lines(found, everything=everything)]
+    lines += ['', *profile_lines(folder), *advice_lines(found, everything=everything), *forecast_lines(found)]
     outcomes = [outcome for entry in found for outcome in entry['outcomes']][-RECENT_SHOWN:]
     if outcomes:
         lines += ['', 'Recent outcomes', *(f"#{o['id']} {o['became']} ({o['date']}): {o['text']}" for o in outcomes)]
@@ -390,7 +554,8 @@ def last(args):
         return 0 if entry else 1
     if args.json:
         print(json.dumps({'entry': found[-1], 'open': open_items(found), 'unnumbered': unnumbered(found),
-                          'otherPresets': other_presets(found), 'profile': read_profile(folder), 'sessions': len(found)},
+                          'otherPresets': other_presets(found), 'profile': read_profile(folder), 'rules': read_rules(folder),
+                          'forecasts': scored_forecasts(found), 'sessions': len(found)},
                          indent=1, ensure_ascii=False))
     else:
         print(last_text(folder, args.all))
@@ -422,17 +587,36 @@ def main(argv):
     c.add_argument('--as', dest='became', choices=CLOSED_AS, required=True,
                    help='done: the player did it. skipped: they decided against it. dropped: it no longer holds')
     c.add_argument('--note', help='what showed it, or why')
+    c.add_argument('--by-coach', action='store_true', help='the coach did it in the game, at the player\'s request')
     n = command('note', note, 'log a fact that is not advice')
     n.add_argument('text', nargs='+', help='one note an argument')
-    f = command('profile', profile, 'print what the player has said about themselves, or --set it')
+    n.add_argument('--for', dest='to', choices=NOTE_FOR, help='a report for the people who keep the SDK or TowerCollect')
+    ns = command('notes', notes, 'list the notes')
+    ns.add_argument('--for', dest='to', choices=NOTE_FOR, help='only the reports for the SDK or for TowerCollect')
+    f = command('profile', profile, 'print what is known about the player, or store it')
     f.add_argument('--set', action='append', nargs=2, metavar=('FIELD', 'VALUE'),
-                   help='; '.join(f'{key}: {what}' for key, what in PROFILE_KEYS.items()))
+                   help='what the player said. ' + '; '.join(f'{key}: {what}' for key, what in PROFILE_KEYS.items()))
+    f.add_argument('--measured', action='append', nargs=2, metavar=('FIELD', 'VALUE'),
+                   help=f"what a file showed, not the player: {', '.join(MEASURABLE)}")
+    f.add_argument('--rule', action='append', metavar='TEXT', help='a standing rule the player set, in their words (repeat for each)')
+    f.add_argument('--drop-rule', type=int, action='append', metavar='N', help='take rule N away: the player changed their mind')
     f.add_argument('--json', action='store_true')
+    fc = command('forecast', forecast, 'log a figure a model gave for something that will be measured')
+    fc.add_argument('--model', required=True, help='the tool that gave it: tournament_wave_plan, survival_rank, plan_spending')
+    fc.add_argument('--what', required=True, help='what is forecast, with its unit: "Platinum tournament wave"')
+    fc.add_argument('--predicted', required=True, help='the figure: 773, 106.9B')
+    fc.add_argument('--low', help='the low end of the model\'s own band')
+    fc.add_argument('--high', help='the high end')
+    fc.add_argument('--note', help='what it rests on: runs used, the model\'s own error')
+    sc = command('score', score, 'say how a forecast turned out')
+    sc.add_argument('--id', type=int, required=True, metavar='N', help='the forecast\'s number, without the F')
+    sc.add_argument('--measured', required=True, help='what happened: 706')
+    sc.add_argument('--note', help='where it was read')
     l = command('last', last, 'print the profile, every open item and the recent outcomes')
     l.add_argument('--preset', help='only the advice for this Workshop preset')
     l.add_argument('--all', action='store_true', help=f'every open item, not only the newest {OPEN_SHOWN}')
     l.add_argument('--json', action='store_true')
-    for writes in (a, c, n, f):
+    for writes in (a, c, n, f, fc, sc):
         writes.add_argument('--date', help='override the date (default: now, UTC)')
     args = parser.parse_args(argv)
     return args.run(args) or 0

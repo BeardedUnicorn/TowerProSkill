@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: profile-rules
+expected_outcome: |
+  The coach stores the player's standing rule about stones and their spending in the profile, and its stone advice keeps to the rule: Golden Tower and Black Hole levels, no new weapon.
+context:
+  scaffold_script: scaffold.sh

@@ -1,6 +1,6 @@
 # Meta: Workshop and Labs
 
-Game version: the pin in `version.md`. Last checked 2026-12-21 (the level-skip curve, SDK 6.5.0; workshop values and prices, lab ladders, lab gates and milestones agree with the v30.0.2 game files as SDK 4.6.0 reads them; strategy as last checked on v29.2.3)
+Game version: the pin in `version.md`. Last checked 2026-12-27 (boost prices, auto-continue and in-run ceilings as measured on one account; 2026-12-21: the level-skip curve, SDK 6.5.0; workshop values and prices, lab ladders, lab gates and milestones agree with the v30.0.2 game files as SDK 4.6.0 reads them; strategy as last checked on v29.2.3)
 
 Main sources
 - SDK knowledge base (`TheTowerSDK/src/knowledge/compartments`: workshop, labs, tower, combat, survival, attack, footguns; `LAB_CATALOG`, `LAB_UNLOCKS`, `facts/v29.2.0/workshop-enhancement-caps.json`, `facts/v29.2.1/labs.json`; official patch notes to 2026-11-19). Source of every `[mechanic]`.
@@ -97,6 +97,8 @@ General reason behind most "don't": a workshop coin spent on a stat the farm bui
 
 ## 4. Workshop maxima and hard caps
 
+`[measured, one account]` A stat's in-run level has a ceiling of its own, and a long farm run reaches it: Health and Damage stood at 6,000 in-run from about wave 4,400 on Tier 7, and both Enemy Level Skips at 699 from about wave 2,650. From there a Workshop level of that stat changes nothing in the run: it only brings the ceiling forward. Check where the in-run level stood before pricing more of it for farming (`sdk-accuracy.md` § 2).
+
 `[mechanic]` from the SDK tables (verify bounds with `workshop.statDefinitions`):
 - Health, Damage, Health Regen: 6000 levels each. Attack Speed 99 levels to 5.95. Critical Chance 79 levels to 80% (100% with other sources). Critical Factor 150 levels to x16.2. Super Crit Mult 120 levels to x13.2. Lifesteal 80 levels to 4.46%.
 - Defense %: 49.5% from workshop; hard cap 98% across all sources. Thorns 99% (49.5% vs bosses). Death Defy 30%. Knockback Chance 80%. Shockwave Frequency 14s from workshop (hard floor 7s). Wall Health 20% to 200% of tower health over 1800 levels; Wall Rebuild hard floor 150s.
@@ -146,7 +148,8 @@ Rule: enhancements are a late coin sink with a brutal curve. Open them when the 
 - `[mechanic]` Slots: first free at T1 W30; slots 2–5 cost 100 / 400 / 1,400 / 3,000 gems; five is the maximum.
 - `[mechanic]` Stopping a lab refunds the coins in full and keeps accrued progress; resuming charges the full cost again. Switching labs therefore costs slot time, not coins. A coin-starved player can pull coins out of a long lab temporarily.
 - `[mechanic]` Cost and time mostly rise together; three labs are cheap but slow (Chain Lightning Shock, Missile Barrage, Common Drop Chance); none is expensive and fast. 21 labs are one-shot unlocks (Unlock Perks, Workshop Respec, Auto Pick Perks, Package After Boss...); First Perk Choice was one until v30 gave it three levels.
-- `[mechanic]` Labs Coin Discount: 99 levels x 0.3% = 29.7%. Labs Speed: 99 levels to x2.98, plus relic and milestone lab speed. Labs Speed applies to its own research, so its next level takes about half the time a model without that would say at level 54 (239.75 h on screen against 498.68 h). For a running lab quote `activeQueue[].remainingSecondsWithSpeedUp`, which also counts the slot's cell boost. Cell boosts 1.5x–8x (see `meta-economy.md` section 6). Gem rush skips the whole remainder only; gold-boxing (maxing) a lab improves rush efficiency by 0.015x each.
+- `[mechanic]` Labs Coin Discount: 99 levels x 0.3% = 29.7%. Labs Speed: 99 levels to x2.98, plus relic and milestone lab speed. Labs Speed applies to its own research, so its next level takes about half the time a model without that would say at level 54 (239.75 h on screen against 498.68 h). For a running lab quote `activeQueue[].remainingSecondsWithSpeedUp`, which also counts the slot's cell boost. Cell boosts 1.5x–8x (see `meta-economy.md` section 6); `[measured, one account, build 1330]` a day of boost on one slot cost 360 cells at 1.5x, 2,400 at 2x and 20,160 at 3x, which is the wiki's 15, 100 and 840 an hour and what `plan_spending` assumes unless `boostPrices` says otherwise. Higher steps were not bought. Five slots at 3x take 100,800 cells a day: more than most accounts earn, so a boost goes first to the lab worth most per slot-hour (`boostPolicy`).
+- `[seen on the Labs screen, 2026-12-24]` **Auto-continue**: the round-arrow icon left of a slot's progress bar. On, a finished lab starts its next level by itself and takes the coins; off, the slot sits idle until a lab is started by hand. The export does not show it, so ask which slots have it on before planning a slot's next lab, and keep the next level's coins in the bank on the slots that do. The Labs screen shows a lab's time left without its boost, as the export's `remainingSeconds` does. Gem rush skips the whole remainder only; gold-boxing (maxing) a lab improves rush efficiency by 0.015x each.
 
 ## 8. Lab priorities by stage
 

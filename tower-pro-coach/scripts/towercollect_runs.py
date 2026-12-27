@@ -22,6 +22,12 @@ run goes without one Workshop tab, so its income and death wave say nothing abou
 there are any, are named with the summary. Each battle names the Workshop preset it was played on when an export copy
 kept during it says (a run record never does), and a summary line counts them.
 
+A usual battle is a farm run only when it was bought for with the buy list most usual battles use (TowerCollect's
+upgrade preset, "Farm" on most accounts). One played on another list (a milestone push, a rush) has a line of its own,
+because its income and death wave say nothing about farming. Income leaves out battles the player ended when the line
+has others. Newer runs also say the tournament's heat, the life saves used, the seconds paused for buying and whether
+the preset's perks were set: under --json for each battle, and the newest tournament's heat in a note.
+
 A run TowerCollect's `--mend` has corrected is read from its *.mended.jsonl files.
 
 Values that were not read are null and say why under "warnings", never guessed. Every number
@@ -230,6 +236,36 @@ def dissonant_tab(run, events):
     return False if any(e.get('by') for e in started) else None
 
 
+def run_json(run):
+    try:
+        with open(os.path.join(run, 'run.json'), encoding='utf-8') as handle:
+            said = json.load(handle)
+    except (OSError, ValueError):
+        return {}
+    return said if isinstance(said, dict) else {}
+
+
+def upgrade_preset(events):
+    """The buy list the battle was bought for with, as TowerCollect's last `upgradePreset` event names it:
+    {name, cardPreset, why}; None on runs from before the event (2026-12-14) and when no list was in use."""
+    named = [e for e in events if e.get('kind') == 'upgradePreset' and str(e.get('to') or '').strip()]
+    if not named:
+        return None
+    last = named[-1]
+    return {'name': str(last['to']).strip(), 'cardPreset': str(last.get('cardPreset') or '').strip() or None, 'why': last.get('why')}
+
+
+def life_saves(events):
+    """The waves Second Wind, Demon Mode and Nuke were used at, as the tool saw them; None when it saw none."""
+    waves = lambda kind, **want: sorted({event_wave(e) for e in events if e.get('kind') == kind and event_wave(e) is not None
+                                         and all(e.get(k) == v for k, v in want.items())})
+    out = {'secondWind': waves('secondWind'), 'demonMode': waves('demonMode'), 'nuke': waves('nukeTap')}
+    order = next((e.get('order') for e in reversed(events) if e.get('kind') == 'lifeSaves' and e.get('order')), None)
+    if order:
+        out['order'] = order
+    return out if order or any(out.values()) else None
+
+
 def run_build(run):
     """The game build a run was captured on (run.json's gameVersion: 1301 is v29.2.3, 1320 v30.0.0, 1330 v30.0.2)."""
     try:
@@ -415,6 +451,22 @@ def summarise_battle(run, battle, rows, events, sweeps, dissonant=None):
     perks = [e for e in events if e.get('kind') == 'perks' and e.get('active')]
     out['perks'] = [p.get('perk') or p.get('raw') for p in perks[-1]['active']] if perks else None
 
+    # What the newer runs also say: the buy list and cards, a tournament's heat, the life saves, time paused for buying.
+    out['upgradePreset'] = upgrade_preset(events)
+    out['cardPreset'] = (out['upgradePreset'] or {}).get('cardPreset') \
+        or (((run_json(run).get('export') or {}).get('cardPreset') or None) if battle == 1 else None)
+    heats = [e for e in events if e.get('kind') == 'tournamentHeat' and e.get('heat')]
+    out['heat'] = [{'name': h.get('name'), 'level': h.get('level'), 'text': h.get('text')} for h in heats[-1]['heat']] if heats else None
+    entry = next((e for e in events if e.get('kind') == 'tournamentEntry' and e.get('league')), None)
+    if entry and out['end'] is not None and not out['end'].get('league'):
+        out['end']['league'] = entry['league']
+    out['league'] = (out['end'] or {}).get('league') or (entry or {}).get('league')
+    out['lifeSaves'] = life_saves(events)
+    paused = [e['seconds'] for e in events if e.get('kind') == 'paused' and isinstance(e.get('seconds'), (int, float))]
+    out['pausedSeconds'] = round(sum(paused), 1) if paused else None
+    put = [e for e in events if e.get('kind') == 'perksSet']
+    out['perksSet'] = {k: put[-1].get(k) for k in ('preset', 'done', 'missing', 'put', 'out', 'moved') if put[-1].get(k) not in (None, [])} if put else None
+
     # Survival totals at the last wave read (Damage Taken, Health Regenerated, Damage Blocked).
     survival = [r for r in rows if r.get('survival') and r.get('survivalComplete') is not False]
     out['survival'] = {'wave': survival[-1].get('panelWave'), 'rows': survival[-1]['survival']} if survival else None
@@ -520,6 +572,7 @@ def text_line(b):
         f"{b['run']} #{b['battle']}",
         ('Tournament ' if b['tournament'] else '') + f"T{b['tier']}" + (f" Dissonant ({b['dissonant']} off)" if b.get('dissonant') else ''),
         f"Workshop preset {b['workshopPreset']}" if b.get('workshopPreset') else None,
+        f"buy list {b['upgradePreset']['name']}" if b.get('upgradePreset') else None,
         f"waves {b['firstWave']}-{end.get('wave') or b['lastWaveRead']}" + (f" over {len(b['runs'])} runs" if b.get('runs') else ''),
         ('ended by the player' if end.get('playerEnded') else f"killed by {end.get('killedBy')}") if end else 'end not seen',
         'in export' if b.get('inExport') else None,
@@ -530,8 +583,43 @@ def text_line(b):
         f"wave skip {b['waveSkip']['share']:.1%}" if b.get('waveSkip') else None,
         f"cash/min {fmt(b['cash']['latestPerMinute'] or b['cash']['perMinute'])} at W{b['cash']['wave']}" if b.get('cash') else None,
         f"build {b['gameBuild']}" if b.get('gameBuild') else None,
+        f"paused {b['pausedSeconds'] / 60:.0f} min buying" if (b.get('pausedSeconds') or 0) >= 60 else None,
+        saves_text(b.get('lifeSaves')),
     ]
     return ' | '.join(p for p in parts if p)
+
+
+def saves_text(saves):
+    used = [f"{name} W{', W'.join(map(str, saves[key]))}" for key, name in
+            (('secondWind', 'Second Wind'), ('demonMode', 'Demon Mode'), ('nuke', 'Nuke')) if (saves or {}).get(key)]
+    return 'life saves: ' + '; '.join(used) if used else None
+
+
+def usual(battle):
+    return not battle.get('tournament') and not battle.get('dissonant')
+
+
+def farm_list(battles):
+    """The buy list most usual battles were bought for with: the account's farm list, whatever it is called."""
+    named = Counter(b['upgradePreset']['name'] for b in battles if usual(b) and b.get('upgradePreset'))
+    return named.most_common(1)[0][0] if named else None
+
+
+def other_list(battle, farm):
+    """The buy list's name when a usual battle was played on another list than the farm one, else ''."""
+    name = (battle.get('upgradePreset') or {}).get('name')
+    return name if usual(battle) and name and farm and name != farm else ''
+
+
+def heat_note(battles):
+    """The newest recorded tournament's heat, by the game's names, for tournament_wave_plan's conditions."""
+    told = [b for b in battles if b.get('tournament') and b.get('heat')]
+    if not told:
+        return None
+    last = told[-1]
+    return (f"newest recorded tournament {last['run']}" + (f" ({last['league']})" if last.get('league') else '')
+            + ' heat, for tournament_wave_plan conditions: '
+            + ', '.join(f"{h['name']} {h['level']}" if h.get('level') is not None else str(h['name']) for h in last['heat']))
 
 
 def snapshot_runs(path):
@@ -588,33 +676,39 @@ def spread(values):
             'min': values[0], 'max': values[-1], 'n': len(values)}
 
 
-def summary(battles):
+def summary(battles, farm=None):
     """Per tier, kind (farm, Dissonant by its tab, or tournament) and game build: what the recorded battles
     show, as medians.
 
-    A battle whose kind nothing says is put with the farm runs and counted as `kindNotSaid`.
+    A battle whose kind nothing says is put with the farm runs and counted as `kindNotSaid`. A usual battle played
+    on another buy list than the one most usual battles use is no farm run: kind `other`, named by its `buyList`.
 
     Battles on different game builds are kept apart: an update can change how runs end (v30 doubled
     Ray's attack), so a death wave from before it is not evidence about runs after it.
 
     Death waves count only battles an enemy ended; battles the player ended and battles whose end
     was not seen are counted apart and never used as a death wave. Income counts only battles with
-    the game's ROUND STATS, because a STATS sweep is not the end.
+    the game's ROUND STATS, because a STATS sweep is not the end; and where a line has battles that ran
+    to their end, not the ones the player ended, which stop before the waves that pay most.
     """
+    farm = farm or farm_list(battles)
     groups = {}
     for b in battles:
-        groups.setdefault((b.get('tier'), bool(b.get('tournament')), b.get('dissonant') or '', b.get('gameBuild')), []).append(b)
+        groups.setdefault((b.get('tier'), bool(b.get('tournament')), b.get('dissonant') or '', other_list(b, farm), b.get('gameBuild')), []).append(b)
     out = []
-    for (tier, tournament, tab, build), rows in sorted(groups.items(), key=lambda item: (item[0][0] is None, item[0][0] or 0, item[0][1], item[0][2], item[0][3] or 0)):
+    for (tier, tournament, tab, other, build), rows in sorted(groups.items(), key=lambda item: (item[0][0] is None, item[0][0] or 0, item[0][1], item[0][2], item[0][3], item[0][4] or 0)):
         died = [b for b in rows if b.get('end') and not b['end'].get('playerEnded') and b['end'].get('wave') is not None]
         ended = [b for b in rows if b.get('end') and b['end'].get('playerEnded')]
-        reports = [b['report'] for b in rows if b.get('report') and b['report'].get('source') == 'roundStats']
+        reported = [b for b in rows if b.get('report') and b['report'].get('source') == 'roundStats']
+        whole = [b for b in reported if not (b.get('end') or {}).get('playerEnded')]
+        reports = [b['report'] for b in (whole or reported)]
         speeds = [(b.get('realGameSpeed') or {}).get('value') for b in rows
                   if (b.get('realGameSpeed') or {}).get('from') == 'export clocks']
         group = {
             'tier': tier,
-            'kind': 'tournament' if tournament else 'dissonant' if tab else 'farm',
+            'kind': 'tournament' if tournament else 'dissonant' if tab else 'other' if other else 'farm',
             'dissonant': tab or None,
+            'buyList': other or None,
             'gameBuild': build,
             'battles': len(rows),
             'killedByEnemy': len(died),
@@ -633,6 +727,13 @@ def summary(battles):
             'workshopPresets': dict(Counter(b['workshopPreset'] for b in rows if b.get('workshopPreset')).most_common()),
             'firstBattle': rows[0]['run'], 'lastBattle': rows[-1]['run'],
         }
+        if whole and len(whole) < len(reported):
+            group['incomeLeavesOut'] = len(reported) - len(whole)
+        elif reported and not whole:
+            group['incomeFromEndedOnly'] = True
+        pauses = spread([b['pausedSeconds'] / 60 for b in rows if b.get('pausedSeconds')])
+        if pauses:
+            group['pausedMinutes'] = pauses
         unsaid = sum(1 for b in rows if b.get('dissonant') is None)
         if unsaid:
             group['kindNotSaid'] = unsaid
@@ -662,14 +763,18 @@ def summary_line(g):
             return f"{s['median']:.1%} ({s['p25']:.1%}-{s['p75']:.1%})"
         return f"{fmt(s['median'])} ({fmt(s['p25'])}-{fmt(s['p75'])}, n={s['n']})"
     parts = [
-        f"T{g['tier']} {g['kind']}" + (f" ({g['dissonant']} off)" if g.get('dissonant') else '') + (f" build {g['gameBuild']}" if g.get('gameBuild') else '') + f": {g['battles']} battles",
+        f"T{g['tier']} " + (f"{g['buyList']} (buy list, not a farm run)" if g.get('buyList') else g['kind'])
+        + (f" ({g['dissonant']} off)" if g.get('dissonant') else '') + (f" build {g['gameBuild']}" if g.get('gameBuild') else '') + f": {g['battles']} battles",
         f"{g['killedByEnemy']} killed, {g['endedByPlayer']} ended by player, {g['endNotSeen']} end not seen",
         f"death wave {band('deathWave')}" if g.get('deathWave') else 'no death wave seen',
         f"coins/h {band('coinsPerHour')}" if g.get('coinsPerHour') else None,
         f"cells/h {band('cellsPerHour')}" if g.get('cellsPerHour') else None,
+        f"income leaves out {g['incomeLeavesOut']} the player ended" if g.get('incomeLeavesOut') else None,
+        'income is of battles the player ended: low' if g.get('incomeFromEndedOnly') else None,
         f"real speed x{g['realGameSpeed']['median']:.2f}" if g.get('realGameSpeed') else None,
         f"wave skip {band('waveSkipShare', pct=True)}" if g.get('waveSkipShare') else None,
         f"cash/min {band('cashPerMinute')}" if g.get('cashPerMinute') else None,
+        f"paused {g['pausedMinutes']['median']:.0f} min a battle for buying" if (g.get('pausedMinutes') or {}).get('median', 0) >= 1 else None,
         ('Workshop preset ' + ', '.join(f'{name} {count}' for name, count in g['workshopPresets'].items())
          + (': these medians mix presets' if len(g['workshopPresets']) > 1 else '')) if g.get('workshopPresets') else None,
         f"{g['kindNotSaid']} may be Dissonant (not recorded)" if g.get('kindNotSaid') else None,
@@ -682,7 +787,7 @@ def main(argv):
     parser = argparse.ArgumentParser(description=__doc__.split('\n')[0])
     parser.add_argument('paths', nargs='*', help='TowerCollect out/ folders or run folders (default: look in the usual places)')
     parser.add_argument('--tier', type=int, help='only battles on this tier')
-    parser.add_argument('--farm', action='store_true', help='leave tournaments and Dissonant runs out')
+    parser.add_argument('--farm', action='store_true', help='leave out tournaments, Dissonant runs and battles on another buy list than the farm one')
     parser.add_argument('--latest', type=int, help='only the N most recent battles')
     parser.add_argument('--json', action='store_true', help='print JSON (default: one line a battle)')
     parser.add_argument('--summary', action='store_true',
@@ -706,10 +811,11 @@ def main(argv):
         return 0
     parts = [part for run in runs for part in run_parts(run)]
     battles = [summarise(group) for group in join_battles(parts)]
+    farm = farm_list(battles)  # from every battle, so a filter does not change which list is the farm one
     if args.tier is not None:
         battles = [b for b in battles if b['tier'] == args.tier]
     if args.farm:
-        battles = [b for b in battles if not b['tournament'] and not b['dissonant']]
+        battles = [b for b in battles if usual(b) and not other_list(b, farm)]
     if args.latest:
         battles = battles[-args.latest:]
     notes = []
@@ -722,6 +828,12 @@ def main(argv):
         notes.append('Workshop survey ' + ', '.join(f'{k} {v}' for k, v in survey.items() if v not in (None, False)))
     if recordings:
         notes.append('recorded tournaments for tournament_wave_plan ' + ', '.join(f'{k} {v}' for k, v in recordings.items() if v is not None))
+    heat = heat_note(battles)
+    if heat:
+        notes.append(heat)
+    others = sorted({other_list(b, farm) for b in battles} - {''})
+    if others:
+        notes.append(f"farm lines hold the battles bought for with the buy list {farm}; battles on {', '.join(others)} have lines of their own")
     if args.snapshot:
         export_runs, said = snapshot_runs(args.snapshot)
         if export_runs is None:
@@ -730,7 +842,7 @@ def main(argv):
             mark_in_export(battles, export_runs)
             notes.append(f'matched against {len(export_runs)} export runs in {said}')
     if args.summary:
-        groups = summary(battles)
+        groups = summary(battles, farm)
         if args.json:
             print(json.dumps({'runs': len(runs), 'battles': len(battles), 'notes': notes, 'workshopSurvey': survey,
                               'tournamentRecordings': recordings, 'groups': groups}, indent=1, ensure_ascii=False))

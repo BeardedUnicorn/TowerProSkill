@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: forecast-scored
+expected_outcome: |
+  The coach scores the open tournament forecast against the result in the export (840 forecast, 768 reached), and when asked what to expect next quotes the model's record on this account: three forecasts, each about 8 to 9% high.
+context:
+  scaffold_script: scaffold.sh
