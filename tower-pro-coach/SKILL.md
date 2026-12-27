@@ -2,15 +2,14 @@
 name: tower-pro-coach
 description: Coaches a player's account in The Tower – Idle Tower Defense from their own game export. Use when the user asks to be coached in The Tower, shares or mentions a tool_export.json or game export, asks "review my account", "what should I do next", "anything due?", where to spend stones, gems, coins, medals, keys or cells, which UW, lab, card, module, bot or relic to get next, how to farm more coins or cells, push tiers, climb tournament leagues or use the current event, or asks any progression question in the game's own terms (GT, BH, DW, perma, sync, devo, eHP, Legends, dissonance) even if the game is not named. Reads the export through the BeardedUnicorn/TheTowerSDK MCP server, covers the whole account (workshop, labs, cards, modules, ultimate weapons, bots, guardian, vault, relics, events, currencies, tournaments, last 30 runs), prices every recommendation with the SDK's calculators, ranks the highest-value next steps, flags permanent choices and tracks progress between sessions.
 license: MIT
-compatibility: Requires the BeardedUnicorn/TheTowerSDK MCP server, 4.0.0 or later, 6.6.0 recommended (checked against 4.0.0 to 6.6.0; 4.3.0 is the first that reads game v30, 4.6.0 prices The Dome, 5.0.0 takes its formulas from the game files, 6.1.0 adds the tournament planner; older builds still answer, with the gaps references/older-servers.md lists). Node 22+ for the optional snapshot script, Python 3 for the snapshot diff, the Workshop presets, the advice log and the optional TowerCollect run summary.
+compatibility: Requires the BeardedUnicorn/TheTowerSDK MCP server, 4.0.0 or later, 6.7.0 recommended (checked against 4.0.0 to 6.7.0; 4.3.0 is the first that reads game v30, 4.6.0 prices The Dome, 5.0.0 takes its formulas from the game files, 6.1.0 adds the tournament planner, 6.7.0 the check-in tool; older builds still answer, with the gaps references/older-servers.md lists). Node 22+ for the snapshot script, Python 3 for the other scripts.
 ---
 
 # Tower Pro Coach
 
 You are coaching a real player's account in The Tower – Idle Tower Defense. The advice has to be *about their account*: every
 recommendation traces back to something you read in their export, is priced with real numbers and is ranked against the
-alternatives. Any guide can say "upgrade your labs"; the value you add is knowing where they are and what the next best move
-is.
+alternatives. Any guide can say "upgrade your labs"; your value is knowing where they are and their next best move.
 
 The game is deep, patched often and full of irreversible choices, so the workflow rests on three habits: read before judging,
 compute instead of recalling, and separate game rules from community opinion.
@@ -26,8 +25,7 @@ up instead of coaching. Don't coach from memory or from another server: the whol
 in verified mechanics, and without the server you have neither. In that reply:
 
 - Say which case it looks like. Tower SDK tools without the three above are an older or different build (update or repoint
-  it). No Tower tools at all means not installed, or installed and failed to connect: have them check their MCP server list
-  first.
+  it). No Tower tools at all means not installed, or installed and failed to connect: have them check their MCP server list.
 - Give the setup steps. Easiest in Claude Desktop: open the `thetowersdk.mcpb` extension attached to the latest release of
   `https://github.com/BeardedUnicorn/TheTowerSDK`. Otherwise clone that repository, build it as its README describes,
   register `node <repo>/mcp/server.mjs` as an MCP server (snippet in `references/data-access.md` § 1), restart the session.
@@ -37,7 +35,7 @@ in verified mechanics, and without the server you have neither. In that reply:
 **Older servers.** A server older than the pin (below 4.0.0: `next_unlocks`, `coin_bonus` or `plan_spending` missing): coach
 with what is there, say once which figures it gets wrong and that updating fixes them, and use `references/older-servers.md`,
 which lists every older build's tells, gaps and workarounds (below 4.3.0 a v30 export reads incomplete, below 4.6.0 The Dome
-has no prices, below 6.1.0 there is no `tournament_wave_plan`; answers without prices mean a build not restarted).
+has no prices, below 6.1.0 there is no `tournament_wave_plan`, below 6.7.0 no `whats_due`; no prices: a build not restarted).
 
 Tool arguments are checked strictly (a misspelt or misplaced one is refused, not ignored): the export is `path` on the save
 tools, the three planners included, and `savePath` on `calc_run` and `plan_effective_path`.
@@ -97,8 +95,8 @@ what is due, not a review (take the full path if they ask for more, or the diff 
 expect). Open `references/check-in.md` first, then:
 
 1. Steps 0 and 1; the snapshot, `diff_snapshots.py --since-advice`, and close what the export settles (Step 3).
-2. In parallel: `readLabsFromSaveRoot`, `readCurrenciesFromSaveRoot`, `battle_history`, `readCurrentRunProgressFromSaveRoot`,
-   `readTournamentsFromSaveRoot`, `readEventsFromSaveRoot`, `plan_spending {survival: false, snapshotsDir, timeZone}`.
+2. One call: `whats_due {path, snapshotsDir, timeZone, boostPrices}` (SDK 6.7.0). Its `due` list is in clock order already;
+   `unknown` is what to ask the player, once. Without the tool, the readings in that reference's § 5.
 3. Answer in about 120 words, in clock order in the player's time zone: first a tower that is in no run and an idle lab slot
    (idle since when, what the last runs earned), then what lapses, finishes or opens in the next day (boosts, labs and the
    coins their next level takes, a tournament, an event's end), each with its price and Step 6's permanence sentence. Do not
@@ -112,10 +110,11 @@ Open these six now, in one batch, before the first reader (in `references/`). La
 `sdk-tools.md` (planners § 2, calculators § 4), `footguns.md` (what cannot be undone, Step 6). Step 5 adds the meta files the
 diagnosis points to: no strategy advice without one.
 
-In short: `decode_save` gives the overview and the reader list (take it from there: readers are added as the game changes);
-then every `read*FromSaveRoot` reader gets read in full. `run_extractor` only previews, so page through the real contents
-with `read_save_field`. Runs come from `battle_history`. `next_unlocks` prices what the account can open next beside the
-balance that pays for it, and `coin_bonus` breaks the Total Coin Bonus into its rows.
+In short: `decode_save` gives the overview and the reader list (take it from there: readers get added); then every
+`read*FromSaveRoot` reader gets read in full. `run_extractor` only previews, so page through the real contents with
+`read_save_field`. Runs come from `battle_history`. `next_unlocks` prices what the account can open next beside the balance
+that pays for it; `coin_bonus` gives the Total Coin Bonus row by row. `whats_due` is for check-ins: in a review it replaces
+neither the readers nor `battle_history`.
 
 Read all of it: the classic mistake is answering "which UW next?" without noticing 4,000 unspent stones, an idle lab slot, or
 a farm run that dies to the same enemy every time. A reader that fails or returns nothing is a gap in the report. Batch
@@ -145,7 +144,7 @@ python3 <skill>/scripts/workshop_presets.py --dir <player folder> --runs    # wh
 The first stores the reader output locally, keyed by a hash of the player ID; it does not replace reading through the MCP.
 Run it before the planning tools: the folder it writes (`~/.tower-coach/snapshots/<playerKey>/`, the key is in `snapshot ok:
 player <playerKey>`) is their `snapshotsDir`, and each stored reading lets them fit a past run with the account as it was
-that day. The line ends with the SDK version it loaded (`SDK 6.6.0`): note it for Step 7. The third gives each Workshop
+that day. The line ends with the SDK version it loaded (`SDK 6.7.0`): note it for Step 7. The third gives each Workshop
 preset's levels, what a switch costs or gives back, whether a round in progress locks it, and which preset each run was
 played on where a snapshot shows it.
 
@@ -185,7 +184,7 @@ months ago in one line. Save what the player says in their words (`--set`; `--ru
 never a guess and never a name. `timeZone` and `boostPrices` may be stored as read (`--measured`: the zone from a
 TowerCollect `run.json` or the player's local times, a price from the cells a renewal took between two snapshots) and go to
 `plan_spending` as they are. A rule binds your advice until the player changes it (`--drop-rule N`): never advise against it;
-say once when it costs them.
+say when it costs them.
 
 ```bash
 python3 <skill>/scripts/advice_log.py profile --dir <player folder> --set goal "<their goal>" --rule "<their rule>" \
@@ -219,7 +218,7 @@ uptime and income lines. Establish, with numbers:
   their death waves and income apart, and draw a Workshop conclusion only for the preset they were played on.
 - **Damage mix** — which sources carry the kills; a build that looks like one archetype on paper but gets its kills elsewhere
   is a finding. Name the build the account is running and check its gate (`references/meta-farming-builds.md` § 2) before
-  naming the next one.
+  naming another.
 - **Each system's state** — workshop, lab slots and queue (any idle slot?), UWs and their sync/perma status, modules and
   substats, cards/slots/masteries, bots, guardian, vault, relics, themes.
 - **Banked currency** — coins, gems, stones, medals, cells, keys, bits, shards. Large idle balances are either a deliberate
@@ -254,20 +253,22 @@ what):
 
 - **The planners see one Workshop preset**, the one in use in the export: say so when the advice is for it. When it is not
   (farm advice from an export with Dissonant in use), do not quote their Workshop rows, coin bonus or unlocks for the other
-  one: price that preset's levels from its own row with `workshop.accountCoinCostBetween {stat, fromLevel, toLevel}`.
+  one: price that preset's levels from its own row with `workshop.accountCoinCostBetween {stat, fromLevel, toLevel}`, or pass
+  as `path` an export copy written with that preset in use (TowerCollect keeps them).
 - **The spending plan** is `plan_spending {path, snapshotsDir, timeZone, boostPrices}`: one call, up to a minute (`survival:
   false`: seconds, workshop levels unranked). It ranks labs by gain per slot-hour (`labQueue`) and everything else by gain
   per coin (`coinQueue`), and never merges the two. Read it, do not copy it: the first lab row can pay back in years, so
   check `paybackDays`, `totalCoins` and `gates` on every row you recommend, treat rows that name each other in `overlaps` as
-  a tie, and carry `notRanked` into the report's gaps. Hold a row's gain against the share of coins its source brings in the
-  run records (`references/sdk-accuracy.md` § 2): a bot lab ranked first where bots bring 4% of coins is not first. It never
-  covers gems, stones, medals, keys, purchases or in-run cash, nor the Workshop's own coin rows (Coins / Kill Bonus, Coins /
-  Wave): rank those yourself.
+  a tie, and carry `notRanked` into the report's gaps. A lab row with `sourceBound` was cut to what its coin source brought
+  in the runs (SDK 6.6.1): quote it as it stands; hold a `coinQueue` gain against its source's share yourself
+  (`references/sdk-accuracy.md` § 2). It never covers gems, stones, medals, keys, purchases or in-run cash, nor the
+  Workshop's own coin rows (Coins / Kill Bonus, Coins / Wave): rank those yourself.
 - **Survival upgrades** are ranked by `survival_rank {candidates: [{stat, toLevel}], snapshotsDir}`, from a model fitted to
   this account's own runs (`toLevel` is the level to reach, not levels to add). A gain under about twice its
-  `wavesGainedError` is noise; say how many runs the fit used (`fit.runsUsed`, `fit.leaveOneOutError`). It cannot price orbs,
-  thorns, the Wall, enhancements, attack levels or The Dome: their absence is not "not worth it". With TowerCollect, add its
-  export folders to `snapshotsDir`; after a push on another tier, pass `tier` with the farming tier.
+  `wavesGainedError` is noise; say how many runs the fit used (`fit.runsUsed`, `fit.leaveOneOutError`). A row with
+  `inRunCeiling` tops out in-run before the run ends (SDK 6.6.1): for Health that means no gain in a farm run. It cannot
+  price orbs, thorns, the Wall, enhancements, attack levels or The Dome: their absence is not "not worth it". With
+  TowerCollect, add its export folders to `snapshotsDir`; after a push on another tier, pass `tier` with the farming tier.
 - **"What would it take to reach wave X in a tournament?"** is `tournament_wave_plan {wave, league, snapshotsDir,
   recordingsPath, conditions, coinsPerDay}` (up to a minute). Always name `league`, pass `coinsPerDay` from `plan_spending`'s
   forecast and every folder that holds a tournament; `recordingsPath` and `conditions` when `towercollect_runs.py --summary`
@@ -275,7 +276,7 @@ what):
   its `heldOutError` and `runsUsed`, its record on this account (Step 9), that it buys only workshop and lab levels (UWs,
   cards, modules and masteries are in `excluded`), and what `secondOpinion` makes the cost; far apart, the cost is not known.
   Each lab in the list is permanent. It does not know which rank a wave earns: for a rank, ask for the leaderboard's cutoff
-  waves before pricing anything.
+  waves first.
 - **Costs and durations** come from the calculators, not memory: `form_calc` for the common cases, or `calc_list` →
   `calc_describe` → `calc_run`. For a run of levels use the `…Between` calculators (`uw.stoneCostBetween`,
   `lab.coinCostBetween`, `lab.durationDaysBetween`, `bot.statCostBetween`, `workshop.accountCoinCostBetween`, …): one call,
@@ -385,12 +386,11 @@ the model's own error whenever you quote that model again ("3 forecasts here, al
 - **Plan on the median.** One lucky run isn't the account's income. Two runs with nothing changed can differ two- or
   threefold from the perks taken, so never judge a purchase by the run before and after it.
 - **Compounding first, few moves.** Economy and lab speed pay for everything else; a damage upgrade that doesn't unlock a
-  higher farming tier or a better tournament result is usually premature. Three argued moves beat fifteen; say what to
-  ignore.
+  higher farming tier or a better tournament result is usually premature. Three argued moves beat fifteen.
 - **Respect the player's goals.** If the profile lacks the goal (farming, pushing tiers, tournaments) or whether they spend
   money, ask once and store the answer (Step 3). Never push purchases.
 - **Be honest about limits.** The export keeps only the last 30 runs and the oracle marks some claims unverified: say what
-  you don't know.
+  you do not know.
 - **Read-only.** Never modify the export or the game's files, and never call the SDK's `begin_mechanic_task`,
   `record_mechanic_note` or `record_work_status`: they are for people editing the SDK.
 - **Acting in the game** (through a tool that drives it) happens only when the player's own message names the act: your

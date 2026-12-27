@@ -188,6 +188,10 @@ The SDK does the arithmetic; give it the measured inputs instead of its defaults
   the player, the tool takes names), and an earlier tournament's `heat` goes in `pastConditions` under its UTC day.
   If the newest recorded tournament is missing from it, ask the player to run the command again. A tournament played at a much
   lower part of the account's history can miss by a quarter: read `fit.perRun`.
+- **The other Workshop preset.** The planners read the preset in use in the export they are given. When that is not
+  the one the advice is for (an export written during a Dissonant run, advice wanted for Farm), pass as `path` an export
+  copy TowerCollect kept with the wanted preset in use (`out/<run>/exports/…`, from a battle on that preset): one account's
+  review got its Farm rows that way on a day the game's own export had Dissonant in use. Say which copy and its time.
 - **Spending and lab plans**: `plan_spending` and `survival_rank` read only the export's runs; they do not
   read TowerCollect's records. They do read its export copies as readings of the account: on SDK 4.2.0 or
   later pass `snapshotsDir: [<player folder>, ...exportDirs]` (`towercollect_runs.py --export-dirs`, which

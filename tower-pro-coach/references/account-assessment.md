@@ -218,4 +218,4 @@ Ask once, briefly, when the answer would change the advice:
 - Spending: free-to-play or not, and whether upcoming purchases should be assumed (never suggest any).
 - Which preset each recent run used, if presets aren't labelled in a way that makes it obvious.
 - Anything only visible on screen: current banner, event shop stock, guild status details, which lab slots have
-  auto-continue on, a tournament's leaderboard cutoffs.
+  Auto Research on, whether a boost renews itself, a tournament's leaderboard cutoffs.

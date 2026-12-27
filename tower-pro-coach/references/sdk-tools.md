@@ -21,6 +21,7 @@ What to call to price, plan or look something up, and how to read the answer. Re
 | `plan_spending` | `path`, `snapshotsDir` (folder of stored readings; `~` is expanded), `timeZone` (IANA name such as `America/Denver`; UTC when omitted), `horizonDays` (default 3, max 14), `survival` (boolean, default true; false is fast and leaves workshop levels unranked), `workshopTargets` (`[{stat, toLevel}]`; default each survival stat to its next hundred), `dissonantWave`, `cellFloor`, `maxBoost`, `boostPrices` (`{"1.5": 15, "2": 100}`, cells per hour for one slot, as read on the Labs screen) | SDK 3.0.0. What the next **coins** should buy and when; up to a minute with the survival model. `{path, now, coins, cells, forecast, coinModel, labQueue[], coinQueue[], notRanked[], buyList, labSchedule, boostPolicy, dissonance, notes[], warnings[]}`. A part that could not be made is left out, not `null`. Field by field in § 2 "Reading `plan_spending`". Never covers gems, stones, medals, purchases or in-run cash (from 3.1.0 `notRanked` says so and names `workshop.cashCostBetween`). |
 | `survival_rank` | `candidates*` (`[{stat, toLevel}]`; `stat` is Health, Health Regen, Defense Percent, Defense Absolute, Recovery Amount, Max Recovery, Package Chance, Lifesteal, Death Defy, Enemy Attack Level Skip or Enemy Health Level Skip), `path`, `snapshotsDir`, `tier` (default: the tier of the latest farming run), `mode` (`afk` \| `active`), `seeds` (default 100, max 400), `fitRuns` (default 6, max 12), `fitSeeds` (default 8, max 24) | SDK 3.0.0. About half a minute. `{tier, mode, baseline {p10, median, p90}, ranked[{stat, fromLevel, toLevel, coins, meanWavesGained, wavesGainedError, medianWavesGained, wavesPerBillionCoins, deathWave {p10, median, p90}}], fit {leaveOneOutError, runsUsed, perRun[], skipped[{runDate, wave, reason}], calibration}, assumptions, notes[], warnings[]}`. `coins` is the Workshop price at the account's discount. Ranked by the mean from SDK 6.5.0 (by the median, without the first two gain fields, before). See § 2. |
 | `tournament_wave_plan` | `wave*` (20–5000), `league` (default: the save's current league, which after a promotion or demotion is not the one the last runs were in: name it), `path`, `snapshotsDir` (folder or list), `recordingsPath` (SDK 6.4.0: TowerCollect's `out/tournament-recordings.json`), `conditions` (the Heat panel's names; omitted, every simulated run draws its own), `pastConditions` (`{"2026-12-19": ["More Enemies"]}`, by the UTC day a tournament opened), `nearerWaves` (at most 4; `[]` for none), `chance` (0.05–0.95, default 0.5), `coinsPerDay`, `labSlots` (1–5, default 5) | SDK 6.1.0. Up to a minute. The workshop and lab levels a tournament wave takes. `{league, today {p10, median, p90}, plans[{targetWave, reachable, purchases[{name, kind, fromLevel, toLevel, coins, labDays}], coins, labDays, days, deathWave, medianRange, secondMedian, chance, secondOpinion}], coinsPerDay, excluded[{name, reason}], fit {heldOutError, secondHeldOutError, runsUsed, recorded, perRun[], skipped[]}, notes[], warnings[]}`. See § 2. |
+| `whats_due` | `path`, `snapshotsDir` (folder or list; the 60 newest files are read), `timeZone`, `horizonHours` (default 24, at most 168), `boostPrices` (cells per hour for one slot by multiplier), `asOf` (an ISO moment, for an answer that can be repeated) | SDK 6.7.0. What is due in the horizon, in seconds and with no survival model: `export`, `tower`, `labs`, `boosts`, `tournament`, `event`, `coins`, `due[]` in clock order and `unknown[]` to ask the player. Every time is `{utc, local, hoursFromNow}`. It prices and never ranks, and it is for check-ins: a full review still reads every reader and `battle_history`. Fields and traps: `check-in.md`. |
 
 ## 2. Reading the planners' answers
 
@@ -47,7 +48,12 @@ What to call to price, plan or look something up, and how to read the answer. Re
     `totalCoins` / `totalSlotHours` (with `gates[{name, coins, slotHours}]` included), `permanent`,
     `model` (for a workshop row, `wave survival (+57 waves from 2088)`), `confidence` (on workshop rows
     it has equalled the survival fit's leave-one-out error; `null` elsewhere), `overlaps[]` (candidates
-    whose gain band overlaps this one: the order between them is not established).
+    whose gain band overlaps this one: the order between them is not established). From SDK 6.6.1 a lab row cut to
+    what its coin source brought in the runs has `sourceBound {source, sourceShare, relativeChange,
+    modelledGainPerDay}`, its `model` ends "held to the coins <counter> brought", and a top-level warning names the
+    rows cut. `gainPerDay` is the cut figure: quote it. `coinQueue` rows are never cut (`sdk-accuracy.md` § 2).
+  - From SDK 6.7.0 `forecast.hoursPerDay` and `uptime` leave Dissonant runs out, finished or in progress, and a
+    forecast warning counts them: coins and cells a day are what farming brings.
   - **The lab queue is sorted by gain per slot-hour, not by payback.** On one account its first row was
     a lab costing 87B coins that pays back in 874 days, ahead of one paying back in 18. Read
     `paybackDays` and `totalCoins`, and the top-level warning naming labs "not scheduled" because the
@@ -102,6 +108,11 @@ What to call to price, plan or look something up, and how to read the answer. Re
   and Health bought with cash (SDK 6.0.0 to 6.4.1), takes every run as AFK, and cannot price orbs, thorns, the Wall,
   knockback, land mines, enhancements or damage upgrades. State a result as "the model
   fitted to your runs predicts", never as a game rule.
+  - From SDK 6.6.1 a run stops each upgrade at its in-run ceiling (Health, Health Regen 6,000; the level skips 699),
+    and a ranked row has `inRunCeiling {level, reachedByWave, shareOfRuns}` when at least half the baseline runs hold
+    that stat at its ceiling before they end. Health with it gains nothing in a farm run; a level skip or Recovery
+    Amount still gains. The buying rate comes from exports taken mid-run, so pass `snapshotsDir` (with TowerCollect's
+    export folders when there are any); without them a warning calls Health's gain an upper bound.
   - It knows nothing of The Dome: for an account that owns it, call its wave gains provisional. Where the player has
     recorded death waves, quote those as how far runs get, not `survival.simulateRun`, which without a fit falls far
     short of real Tier 7 runs.
