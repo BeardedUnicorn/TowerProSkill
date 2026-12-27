@@ -1,6 +1,6 @@
 # Footguns: irreversible decisions and classic traps
 
-Game version: the pin in `version.md`. Last checked 2026-12-21 (reroll prices and the preset switch; v30 items added from the SDK's v30 facts and the patch-note preview; the rest as last checked on v29.2.3)
+Game version: the pin in `version.md`. Last checked 2026-12-26 (the preset switch's rules against the game's text table, build 1330; 2026-12-21: reroll prices; v30 items added from the SDK's v30 facts and the patch-note preview; the rest as last checked on v29.2.3)
 
 Main sources
 - SDK: `compartments/footguns.ts` (permanence rules kept apart from opinion), `modules.ts`, `bots.ts`, `vault.ts`, `guardian.ts`, `masteries.ts`; `facts/v29.2.1/vault-upgrades.json`.
@@ -85,7 +85,7 @@ Before recommending any upgrade to a real account, call the MCP `oracle_footguns
 
 | Thing | Undo | Limits / cost `[mechanic]` |
 |---|---|---|
-| Workshop coin upgrades | Workshop respec | Costs gems (Vault discount 33/66/100%). Since v29, Workshop presets (Presets lab level 2, 35M coins) avoid the respec. **A switch moves coins**: it takes the coins spent on the preset switched to and gives back those spent on the one in use, so going to the dearer preset costs the difference and going to the cheaper one returns it `[mechanic; one account's exports, builds 1326–1330, to the coin]`. **Do not spend a refund**: the way back costs the same, and a player short of it is locked out of the dearer preset ("need 1.09B more coins to switch presets", 2026-12-17). `workshop_presets.py` gives the price; the game's own prompt has the last word. Full rules: `meta-workshop-labs.md` § 6. |
+| Workshop coin upgrades | Workshop respec | Costs gems (Vault discount 33/66/100%). Since v29, Workshop presets (Presets lab level 2, 35M coins) avoid the respec. **Only between runs**: the Workshop is locked while a round is in progress or paused ("resume or end it"), so the preset a run starts on is the one it ends on. **A switch moves coins**: it takes the coins spent on the preset switched to and gives back those spent on the one in use, so going to the dearer preset costs the difference and going to the cheaper one returns it `[mechanic; one account's exports, builds 1326–1330, to the coin]`. **Do not spend a refund**: the way back costs the same, and a player short of it is refused the dearer preset ("NOT ENOUGH COINS: You need 1.09B more coins to switch presets", 2026-12-17), by hand or through a Global Preset. `workshop_presets.py` gives the price; the game's own prompt has the last word. Full rules: `meta-workshop-labs.md` § 6. |
 | Bot medal levels (including Bot+ medal levels) | Bot respec | Once per event (enforced since 29.0.2); Vault Bot Presets removes the limit; Vault discount on gem cost. Bot presets from Presets lab level 3 (3.5B coins). |
 | Guardian chip levels and slots | Guardian respec | 150 gems, once a week; refunds bits except the 200 unlock. Vault lowers the cost and, with Guardian Presets, removes the limit. Presets from lab level 5. |
 | Module choice per slot | Swap freely | Free since v29; module presets from lab level 4 (350B coins). |

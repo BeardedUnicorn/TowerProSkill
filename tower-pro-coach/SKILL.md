@@ -126,8 +126,8 @@ judging any Workshop level, read `meta.currentPreset` and `meta.presetNames` fro
 the preset in use *when the export was written*, which need not be the one the player is asking about (an export taken
 after a Dissonant run can describe the Dissonant preset). Say which preset you read. For the one in use trust `active`,
 never its row in `presets[]`, which can be days old; for the others read `presets[i]`. With no `presetNames` the account
-has one Workshop and none of this applies. How presets work, and what a switch costs: `references/meta-workshop-labs.md`
-§ 6.
+has one Workshop and none of this applies. How presets work, when the game allows a switch (between runs, price in
+hand) and what it costs: `references/meta-workshop-labs.md` § 6.
 
 Check the player's premise against the data as you go. "I'm sitting on a pile of stones — GT, BH or DW?" may come from an
 account with few stones and no Black Hole. Say so kindly and answer the question they would have asked had they known.
@@ -144,8 +144,8 @@ The first stores the reader output locally, keyed by a hash of the player ID; it
 Run it before the planning tools: the player folder it writes (`~/.tower-coach/snapshots/<playerKey>/`, the key is in
 `snapshot ok: player <playerKey>`) is their `snapshotsDir`, and each stored reading lets them fit a past run with the
 account as it was that day. The same line ends with the SDK version it loaded (`SDK 6.5.0`): note it for Step 7. The third
-gives each Workshop preset's levels, what switching to it costs or gives back, and which preset each run was played on
-where a snapshot shows it.
+gives each Workshop preset's levels, what switching to it costs or gives back, whether a round in progress locks the
+switch for now, and which preset each run was played on where a snapshot shows it.
 
 `--export` and `--sdk` are optional: try it bare first, and pass `--export` with the `path` from `decode_save` if it read
 a different file than the one you coach from. To use another folder pass `--out <dir>` to the snapshot and `--dir <dir>` to
@@ -345,8 +345,8 @@ moves, each with its cost in words; a Workshop buy names its preset; every perma
 
 **A follow-up or single question** gets a direct answer with the numbers, the reasoning and the permanence sentence from
 Step 6, not the whole report. The pricing rule holds here too: every purchase you name has its figure, and "cheap" is not
-one. A Workshop buy names its preset, and if that preset is not in use, what the switch costs. Reuse the data already
-loaded in this conversation; re-read only if the player says they exported again.
+one. A Workshop buy names its preset, and if that preset is not in use, what the switch costs and that it waits for the
+run in progress to end. Reuse the data already loaded here; re-read only if the player says they exported again.
 
 **A quick answer** ("quick q", "no essay", "just tell me"): about 80 words, one paragraph, no headings and no bullet lists.
 Open with the pick between the options they named, then its price, one line of why, the permanence sentence, and at most one

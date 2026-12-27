@@ -66,9 +66,9 @@ What changed, which earlier advice was followed, whether it paid off.
 - **A lab is priced over the whole run of levels.** "Level 1 costs 40 coins" alone reads as unpriced: name the level to run
   it to and price that in coins and days.
 - **"Set X to 0" on the current workshop is a respec.** Give its price: the Workshop Respec lab if not researched, and the
-  gems, flagged as a community figure. Doing it in another Workshop preset avoids the respec but is not free either: that
-  preset starts empty and pays for its own levels and unlocks, and each switch moves the difference in coins spent
-  (`meta-workshop-labs.md` § 6).
+  150 gems (the lab's own text; less with the Vault's discount). Doing it in another Workshop preset avoids the respec
+  but is not free either: that preset starts empty and pays for its own levels and unlocks, and each switch moves the
+  difference in coins spent (`meta-workshop-labs.md` § 6).
 - **A build's workshop set-up**: price each stat it raises with `workshop.accountCoinCostBetween` (`savePath`). It is
   usually cheap, and the player wants to know that. Pass `stat` as `readWorkshopFromSaveRoot` keys it (`"Orb Speed"`,
   `"Shockwave Frequency"`, `"Thorns"`, `"Defense Percent"`).
@@ -87,7 +87,8 @@ What changed, which earlier advice was followed, whether it paid off.
 
 - **Every Workshop level, enhancement or unlock names the preset it is for** ("Farm preset: Health 3,700 to 3,770"), in
   every section, whenever the account has presets. If that preset is not the one in use, add the switch: what it costs or
-  gives back, from `workshop_presets.py`. A player who reads "raise Health" with the other preset on screen buys it in the
+  gives back, from `workshop_presets.py`, and that the game allows it only between runs and only with the whole price in
+  hand (`meta-workshop-labs.md` § 6). A player who reads "raise Health" with the other preset on screen buys it in the
   wrong one.
 - **Every permanent purchase carries its own ⚠ on its own line**, in every section: each lab, each UW unlock, each UW stat
   level. In a table every permanent row has it, or the table has a "Permanent" column. The player may act on "Save toward"

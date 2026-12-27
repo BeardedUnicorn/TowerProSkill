@@ -106,7 +106,7 @@ Not game changes either. `[mechanic, game files]`; details where each topic live
 - **Death Wave health** per kill is 0.05% ÷ the share of waves played, on any tier (`meta-ultimate-weapons.md` § 5).
 - **Enemy level skips** past 100 follow a smooth curve towards 400 (`meta-workshop-labs.md` § 2).
 - **Enemy Balance** alone is about x1.73 enemies spawned; the fitted 1.612 had Wave Accelerator on too.
-- From play, not the files: **a Workshop preset switch moves coins**, the difference in what the two presets have cost, either way (one account's exports, 2026-12-17 to 2026-12-21; `meta-workshop-labs.md` § 6).
+- From play, not the files: **a Workshop preset switch moves coins**, the difference in what the two presets have cost, either way (one account's exports, 2026-12-17 to 2026-12-21). The game makes it only between rounds and only with the whole price in hand, by a tap or through a Global Preset (its text table, build 1330, read 2026-12-26; `meta-workshop-labs.md` § 6).
 
 ### Corrections from reading the live game (SDK 1.3.0–4.3.0, 2026-11-24 to 2026-12-08)
 These are not game changes. They are things earlier SDK data, the wiki or guides had wrong, now checked on screen. `[mechanic]`
@@ -169,4 +169,6 @@ These are not game changes. They are things earlier SDK data, the wiki or guides
 | "Enemy Balance doubles 80% of spawns" / "x1.9 enemies" | About x1.73 enemies spawned by the card alone, x1.6 destroyed with Wave Accelerator on; the x1.9 is cash per kill (SDK 5.0.0). `[mechanic]` |
 | "Thorns breakpoints 26% and 51%" | 25% and 50% (SDK 5.0.0). `[mechanic]` |
 | "The Ultimate Crit mastery helps every UW" (the card's text, the Effective Paths sheet) | Chain Lightning only (SDK 6.0.0). `[mechanic]` |
-| "Switching presets is free" | Read the price the game asks: one switch wanted coins (2026-12-17). |
+| "Switching presets is free" | Free of gems. A Workshop switch moves the difference in coins spent, is refused when the coins fall short, and is made only with no round in progress (`meta-workshop-labs.md` § 6). `[mechanic]` |
+| "Swap to your push preset for the hard waves" / "switch presets mid-run" | Workshop, Bot, Module, Guardian, Perk and Global presets are locked while a battle is active, a paused one included; only cards can change in a run, and not while a boss or fleet is alive. `[mechanic]` |
+| "Workshop respec costs about 150 gems" (as a community figure) | 150 gems each time is the Workshop Respec lab's own text; the Vault takes 33/66/100% off. `[mechanic]` |

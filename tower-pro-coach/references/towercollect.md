@@ -256,7 +256,7 @@ Never write or edit the player's preset file. Give the order; they change it.
 - Since 2026-12-12 a well-recorded kind of battle is filmed **lean**: one film every 50 waves (`collectMode` event,
   `run.json` `collect`), and at x6 some waves are let by. The gaps are not missed battles. Death waves, reports, cash and
   skips are unaffected; wave-by-wave questions need a fully filmed run (tournaments always are).
-- TowerCollect can switch the Workshop preset (`--workshop-preset`). **A switch moves coins**, either way: `meta-workshop-labs.md` § 6. (TowerCollect's own notes, 2026-12-17, still call the price unknown.)
+- TowerCollect can switch the Workshop preset (`--workshop-preset`). **A switch moves coins**, either way, and the game allows it only with no battle in hand, which is also when TowerCollect makes it: `meta-workshop-labs.md` § 6. (TowerCollect's own notes, 2026-12-17, still call the price unknown.)
 - A game update splits the record. Battles before and after it are different evidence (§ 2); the script
   keeps them apart by build.
 - Runs made before a TowerCollect fix carry its fault. Before 0066aca (2026-12-07) a spell of recogniser

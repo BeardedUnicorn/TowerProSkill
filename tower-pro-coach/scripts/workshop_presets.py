@@ -10,6 +10,10 @@ one pot: a switch gives back what the preset in use has cost and takes what the 
 
     coins spent on the preset switched to - coins spent on the preset in use      (negative: coins come back)
 
+The game makes a switch only between rounds (the Workshop is locked while a round is in progress or paused) and only
+with the whole price in hand ("NOT ENOUGH COINS: You need ... more coins to switch presets"), so the report says when
+the export has a round in progress and when the coins fall short.
+
 An export records that total only for the preset in use, as the coins really paid (discounts included), so the
 other presets' totals come from the newest snapshot that had them in use. Standard library only.
 """
@@ -152,6 +156,17 @@ def exported_at(snapshot):
 # Presets and switch prices
 # --------------------------------------------------------------------------------------------
 
+def round_in_progress(snapshot):
+    """The round the export was written in, as {'tier', 'wave'}: the game switches no preset until it is over.
+
+    False when the export says there is none, None when it does not say.
+    """
+    battle = (snapshot.get('readers') or {}).get('readCurrentRunFromSaveRoot') or {}
+    if battle.get('roundActive') is True:
+        return {'tier': battle.get('currentTier'), 'wave': battle.get('currentWave')}
+    return False if battle.get('roundActive') is False else None
+
+
 def presets_report(snapshots):
     """The newest snapshot's presets, each with its last known spend and what a switch to it costs."""
     newest = snapshots[-1]
@@ -179,7 +194,8 @@ def presets_report(snapshots):
         rows.append(row)
     return {'exportedAt': (newest.get('meta') or {}).get('exportedAt'), 'hasPresets': bool(preset_names(workshop)),
             'inUse': preset_label(workshop, in_use) if preset_names(workshop) else None,
-            'coins': coins if is_number(coins) else None, 'presets': rows, 'emptySlots': empty}
+            'coins': coins if is_number(coins) else None, 'roundInProgress': round_in_progress(newest),
+            'presets': rows, 'emptySlots': empty}
 
 
 # --------------------------------------------------------------------------------------------
@@ -258,7 +274,8 @@ def switch_text(row, coins):
         return f'switching to it gives back {about}{fmt_coins(-cost)} coins; keep them, the way back costs the same'
     text = f'switching to it costs {about}{fmt_coins(cost)} coins'
     if coins is not None:
-        text += f' ({fmt_coins(coins)} in hand' + (f', {fmt_coins(cost - coins)} short)' if coins < cost else ')')
+        text += f' ({fmt_coins(coins)} in hand' + (f', {fmt_coins(cost - coins)} short: the game refuses the switch until then)'
+                                                   if coins < cost else ')')
     return text
 
 
@@ -266,6 +283,15 @@ def render(report, runs=None):
     lines = [f"# Workshop presets (export {report['exportedAt'] or '?'})", '']
     if not report['hasPresets']:
         lines.append('This export names no Workshop presets: the account has one Workshop, and its levels are `active`.')
+    elif report.get('roundInProgress'):
+        battle = report['roundInProgress']
+        where = ', '.join(f'{word} {battle[key]}' for word, key in (('Tier', 'tier'), ('wave', 'wave')) if battle[key] is not None)
+        lines += [f"A round is in progress{f' ({where})' if where else ''}: the Workshop is locked until it ends or is ended, "
+                  'so no preset can be switched now. The prices below are for after it.', '']
+    elif report.get('roundInProgress') is False:
+        lines += ['No round in progress: a preset can be switched now, if its whole price is in hand.', '']
+    else:
+        lines += ['The export does not say whether a round is in progress: the game switches a preset only when none is.', '']
     for row in report['presets'] if report['hasPresets'] else []:
         lines.append(f"## {row['name']} (slot {row['slot']}){' — IN USE' if row['inUse'] else ''}")
         if row['coinsSpent'] is not None:

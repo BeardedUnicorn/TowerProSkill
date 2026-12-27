@@ -85,8 +85,27 @@ class Presets(unittest.TestCase):
     def test_shortfall_and_refund_are_said(self):
         poor = json.loads(json.dumps(self.dissonant))
         poor['readers']['readCurrenciesFromSaveRoot']['balances']['coins'] = 12
-        self.assertIn('costs 30 coins (12 in hand, 18 short)', wp.render(wp.presets_report([self.farm, poor])))
+        self.assertIn('costs 30 coins (12 in hand, 18 short: the game refuses the switch until then)',
+                      wp.render(wp.presets_report([self.farm, poor])))
         self.assertIn('gives back 30 coins', wp.render(wp.presets_report([self.dissonant, self.farm])))
+
+    def test_a_round_in_progress_locks_every_switch(self):
+        text = wp.render(wp.presets_report([self.farm, self.dissonant]))
+        self.assertIn('No round in progress: a preset can be switched now', text)
+        self.assertIs(wp.presets_report([self.farm, self.dissonant])['roundInProgress'], False)
+        battle = {'roundActive': True, 'currentTier': 7, 'currentWave': 1234}
+        mid_run = snapshot('2026-12-02T08:00:00Z', 1, row(2600), [row(1700, 4), row(2600), row()], 70, battle=battle)
+        report = wp.presets_report([self.farm, mid_run])
+        self.assertEqual(report['roundInProgress'], {'tier': 7, 'wave': 1234})
+        text = wp.render(report)
+        self.assertIn('A round is in progress (Tier 7, wave 1234): the Workshop is locked', text)
+        self.assertIn('switching to it costs 30 coins', text)
+        unread = snapshot('2026-12-02T08:00:00Z', 1, row(2600), [row(1700, 4), row(2600), row()], 70, battle={'roundActive': None})
+        self.assertIsNone(wp.presets_report([self.farm, unread])['roundInProgress'])
+        text = wp.render(wp.presets_report([self.farm, unread]))
+        self.assertIn('does not say whether a round is in progress', text)
+        self.assertNotIn('No round in progress', text)
+        self.assertNotIn('is locked', text)
 
     def test_the_stored_row_of_the_preset_in_use_is_not_trusted(self):
         stale = snapshot('2026-12-01T08:00:00Z', 0, row(1800), [row(1700), row(2600)], 90)
