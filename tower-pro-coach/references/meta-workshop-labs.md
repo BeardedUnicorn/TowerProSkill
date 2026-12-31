@@ -4,7 +4,7 @@ Game version: the pin in `version.md`. Last checked 2026-12-27 (boost prices, au
 
 Main sources
 - SDK knowledge base (`TheTowerSDK/src/knowledge/compartments`: workshop, labs, tower, combat, survival, attack, footguns; `LAB_CATALOG`, `LAB_UNLOCKS`, `facts/v29.2.0/workshop-enhancement-caps.json`, `facts/v29.2.1/labs.json`; official patch notes to 2026-11-19). Source of every `[mechanic]`.
-- `TheTowerSDK/docs/EFFECTIVE_PATHS.md` (port of the community Effective Paths sheet, ingestion v5.11.08.10) for the ROI method.
+- `TheTowerSDK/docs/EFFECTIVE_PATHS.md` (port of the community Effective Paths sheet, v5.11.08.10 when read; the planner follows v5.13.02.04 from SDK 6.9.0) for the ROI method.
 - towerstats.org guides (Nov 2026, v29, single author) and tower-hub.com (Jul–Nov 2026) for `[consensus]`.
 - "Tower Build Guide" Google Doc (v23–24) and grindnstrat (Mar 2025), used only where marked `[older]`.
 - Discord forum #player-driven-guides (The Tower server), read 2026-12-11: the build guides listed in `meta-farming-builds.md`, each tagged with its guide and version where used. Minion's Early Game Guide (v28.3, updated v29.1) and the Krash guide's lab tiers (v30) are the ones used here.

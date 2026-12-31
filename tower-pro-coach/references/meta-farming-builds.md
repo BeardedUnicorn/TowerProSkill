@@ -59,7 +59,7 @@ Do not hand the player a follow-the-guide list ("then set Thorns 49%, orbs, Shoc
 ## 1. The two ideas every farm build is made of
 
 - `[mechanic]` Coin multipliers stack only on kills inside their windows: Golden Tower and Black Hole while active, Death Wave on tagged enemies, Spotlight in its beam (`meta-economy.md` § 1). An enemy killed outside them is worth almost nothing late in a run.
-- `[mechanic]` At most 150 enemies are alive at once: 120 normal, 20 elite, 10 boss. Fleets use the normal allowance (SDK oracle `enemy`). A tank is worth 4 base coins, a boss 5 (oracle `enemy.tank`, `enemy.boss`).
+- `[mechanic]` Each enemy group has its own limit on how many are alive at once: 120 normal, 10 bosses. `[unverified]` For elites and fleets the wiki has changed: in August 2026 20 elites and 150 in all, on 2026-12-30 8 of each elite type plus up to 20 Scatter splits, and fleets outside the normal 120; neither was checked in the game (SDK oracle `enemy`, 6.8.0). What happens to a spawn past the limit is not known. A tank is worth 4 base coins, a boss 5 (oracle `enemy.tank`, `enemy.boss`).
 - `[consensus]` So every farm build answers two questions (Orbless guide; Krash guide):
   1. **How does the tower survive?** eHP (health, regen, Defense %, Wall), glass cannon (stuns and shields, no health), or perma Black Hole.
   2. **Where do kills happen?** "Blender" kills everything as it arrives. "Devo"/"Krash" holds stats low so enemies, ideally tanks, pile up, then dies them together while GT, BH and DW are up. "Orbless" kills only inside the Spotlight beam while GT and BH overlap.
@@ -235,7 +235,7 @@ The author's argument: card masteries and assist modules make glass cannon possi
 | When perks fall due in a run (Orbless delays perks; PWR first) | `perks.wavesDue` (SDK 4.4.0) |
 | How much of the field does Spotlight cover at this angle and quantity? | `calc_run spotlight.coverage {quantity, angleDegrees}` (it saturates) |
 | ILM quantity and cooldown at a level (the 2:30 cooldown target) | `ilm.quantity`, `ilm.cooldownSeconds` |
-| Which tier to farm for this build | `planning.farmingTiers` (SDK 4.4.0, `savePath`): coins per real hour by tier; give `deathWaves` for the tiers a new build is expected to reach, since it ranks only tiers with a wave. Before 4.4.0, `coin_bonus {tier}` and real runs (`meta-economy.md` § 2) |
+| Which tier to farm for this build | `planning.farmingTiers` (SDK 4.4.0, `savePath`): coins per real hour by tier; give `deathWaves` for the tiers a new build is expected to reach, since it ranks only tiers with a wave. For cells `planning.farmingTierCells` (SDK 6.8.0). Before 4.4.0, `coin_bonus {tier}` and real runs (`meta-economy.md` § 2) |
 | Coins a run of this build earns per day; whether a build change paid | `plan_spending.forecast` and `coinModel` (spread between runs), over several runs, never one |
 | Workshop levels and labs a gate still needs | `workshop.accountCoinCostBetween`, `lab.coinCostBetween`, `lab.durationDaysBetween`, `next_unlocks` |
 | Assist efficiency, stone cost of assist steps | oracle `assistModule.efficiency`; `calc_list {filter: "assist"}` |

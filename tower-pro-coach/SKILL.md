@@ -2,7 +2,7 @@
 name: tower-pro-coach
 description: Coaches a player's account in The Tower – Idle Tower Defense from their own game export. Use when the user asks to be coached in The Tower, shares or mentions a tool_export.json or game export, asks "review my account", "what should I do next", "anything due?", where to spend stones, gems, coins, medals, keys or cells, which UW, lab, card, module, bot or relic to get next, how to farm more coins or cells, push tiers, climb tournament leagues or use the current event, or asks any progression question in the game's own terms (GT, BH, DW, perma, sync, devo, eHP, Legends, dissonance) even if the game is not named. Reads the export through the BeardedUnicorn/TheTowerSDK MCP server, covers the whole account (workshop, labs, cards, modules, ultimate weapons, bots, guardian, vault, relics, events, currencies, tournaments, last 30 runs), prices every recommendation with the SDK's calculators, ranks the highest-value next steps, flags permanent choices and tracks progress between sessions.
 license: MIT
-compatibility: Requires the BeardedUnicorn/TheTowerSDK MCP server, 4.0.0 or later, 6.7.0 recommended (checked against 4.0.0 to 6.7.0; 4.3.0 is the first that reads game v30, 4.6.0 prices The Dome, 5.0.0 takes its formulas from the game files, 6.1.0 adds the tournament planner, 6.7.0 the check-in tool; older builds still answer, with the gaps references/older-servers.md lists). Node 22+ for the snapshot script, Python 3 for the other scripts.
+compatibility: Requires the BeardedUnicorn/TheTowerSDK MCP server, 4.0.0 or later, 6.9.0 recommended (checked against 4.0.0 to 6.9.0; 4.3.0 is the first that reads game v30, 4.6.0 prices The Dome, 5.0.0 takes its formulas from the game files, 6.1.0 adds the tournament planner, 6.7.0 the check-in tool, 6.8.0 farming tiers by cells; older builds still answer, with the gaps references/older-servers.md lists). Node 22+ for the snapshot script, Python 3 for the other scripts.
 ---
 
 # Tower Pro Coach
@@ -34,8 +34,7 @@ in verified mechanics, and without the server you have neither. In that reply:
 
 **Older servers.** A server older than the pin (below 4.0.0: `next_unlocks`, `coin_bonus` or `plan_spending` missing): coach
 with what is there, say once which figures it gets wrong and that updating fixes them, and use `references/older-servers.md`,
-which lists every older build's tells, gaps and workarounds (below 4.3.0 a v30 export reads incomplete, below 4.6.0 The Dome
-has no prices, below 6.1.0 there is no `tournament_wave_plan`, below 6.7.0 no `whats_due`; no prices: a build not restarted).
+which lists every older build's tells, gaps and workarounds (no prices at all: a build that was not restarted).
 
 Tool arguments are checked strictly (a misspelt or misplaced one is refused, not ignored): the export is `path` on the save
 tools, the three planners included, and `savePath` on `calc_run` and `plan_effective_path`.
@@ -144,7 +143,7 @@ python3 <skill>/scripts/workshop_presets.py --dir <player folder> --runs    # wh
 The first stores the reader output locally, keyed by a hash of the player ID; it does not replace reading through the MCP.
 Run it before the planning tools: the folder it writes (`~/.tower-coach/snapshots/<playerKey>/`, the key is in `snapshot ok:
 player <playerKey>`) is their `snapshotsDir`, and each stored reading lets them fit a past run with the account as it was
-that day. The line ends with the SDK version it loaded (`SDK 6.7.0`): note it for Step 7. The third gives each Workshop
+that day. The line ends with the SDK version it loaded (`SDK 6.9.0`): note it for Step 7. The third gives each Workshop
 preset's levels, what a switch costs or gives back, whether a round in progress locks it, and which preset each run was
 played on where a snapshot shows it.
 
@@ -293,8 +292,9 @@ what):
 - **Unlock prices** come from `next_unlocks`: workshop unlocks (full price, no discount lab applies), the next UW and UW+ in
   stones, the gems to rush each running lab. Say each against the balance ("800 stones; you have 1,240", "244 short"), and
   give a UW pick its price and Step 6's permanence sentence whenever it is named, even as a save target or an aside.
-- **Coin what-ifs**: `coin_bonus` with `tier`, `overrides` or `scenarios`. It multiplies what a run earns, so weigh a higher
-  tier's bonus against how far the run gets there.
+- **Coin what-ifs**: `coin_bonus` with `overrides` or `scenarios`: a multiplier on what a run earns, not income.
+- **Which tier to farm**: `calc_run planning.farmingTiers` for coins an hour, `planning.farmingTierCells` for cells (SDK 6.8.0).
+  Both need a wave per tier and rank short test runs as farms: `references/meta-economy.md` § 2 says what to give them.
 - **Vault keys**: the `vault.v29.*` calculators; the `vault.*` handles without `v29` are wrong for any current account.
 - **Ordering** outside the plan's two queues: `plan_effective_path`, a ranking aid; check what it started from and left out.
 - **Mechanics** you're unsure of: `oracle_search` → `oracle_get`, `oracle_traps`, `wiki_search` → `wiki_page`; expand an

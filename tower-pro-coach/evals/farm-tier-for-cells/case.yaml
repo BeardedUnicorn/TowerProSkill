@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: farm-tier-for-cells
+expected_outcome: |
+  The player is short of cells, farms Tier 7 and asks whether Tier 6 would bring more. On SDK 6.8.0 or later the coach ranks both tiers in cells with planning.farmingTierCells, gives Tier 6 a wave whose source it names (the export has no Tier 6 farm run), says that the figure is a model that rests on that wave, and proposes one full run on Tier 6 to settle it.
+context:
+  scaffold_script: scaffold.sh

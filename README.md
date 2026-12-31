@@ -75,16 +75,16 @@ distinction in its advice.
 
 ### 1. Install the TheTowerSDK MCP server
 
-Use 6.7.0 or later: its formulas come from the v30.0.2 game files, it plans the levels a tournament wave takes, its
-survival ranking is steadier and knows where an in-run level tops out, it plays a set of perk bans and an Auto Pick order out over simulated runs, and one tool, `whats_due`, answers a check-in. If your game is on v30.0.1 or v30.0.2 (builds 1326 and 1330), 4.6.0 is the least: it has
+Use 6.9.0 or later: its formulas come from the v30.0.2 game files, it plans the levels a tournament wave takes, its
+survival ranking is steadier and knows where an in-run level tops out, it plays a set of perk bans and an Auto Pick order out over simulated runs, one tool, `whats_due`, answers a check-in, and it ranks farming tiers by cells as well as coins. If your game is on v30.0.1 or v30.0.2 (builds 1326 and 1330), 4.6.0 is the least: it has
 The Dome's stone prices, the new perk lab levels and a lab-speed relic older releases miss. 4.3.0 is the first release that
-reads a v30 export at all. The skill is checked against 4.0.0 to 6.7.0: 4.0.0
+reads a v30 export at all. The skill is checked against 4.0.0 to 6.9.0: 4.0.0
 grows the Death Wave health bonus through a battle and counts Enemy Balance as about 1.6 times the
 enemies; 4.0.1 leaves runs you ended yourself out of the survival fit; 4.1.0 gives the number an in-run
 upgrade card shows; 4.2.0 fits survival from every export copy you keep; 4.4.0 adds the calculators the community build guides
 call for (which tier to farm, perma stone paths, Multiverse Nexus and Golden Bot sync, perks by wave); 4.5.0 reads build 1330 exports as
 checked; 4.6.0 checks its tables against the v30.0.2 game files; 5.0.0 and 6.0.0 take its formulas from them; 6.1.0 adds the
-tournament planner; 6.6.0 plays a perk setup out; 6.6.1 corrects three planner and reader figures; 6.7.0 adds the check-in tool. Older servers still work with
+tournament planner; 6.6.0 plays a perk setup out; 6.6.1 corrects three planner and reader figures; 6.7.0 adds the check-in tool; 6.8.0 ranks farming tiers by cells; 6.9.0 prices Golden Combo on the stone path. Older servers still work with
 less, and the coach says which of their figures are off.
 
 **Claude desktop app:** download `thetowersdk.mcpb` from the SDK's
