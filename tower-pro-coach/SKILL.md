@@ -67,8 +67,9 @@ do my gems go?") does not need the whole review. Take this path, then the short-
 
 1. Steps 0 and 1. Note the export's date and build (`readExportInfoFromSaveRoot`); a stale or newer one gets a word.
 2. Open the row's reference first, however sure you feel: an answer without it rests on memory.
-3. In parallel: `decode_save`, `readCurrenciesFromSaveRoot`, `readLabsFromSaveRoot` (idle slots), `next_unlocks` and the
-   row's readers (their fields: search `references/save-readers.md` for the name). Then price both options with the SDK.
+3. In parallel: `decode_save`, `readCurrenciesFromSaveRoot`, `readLabsFromSaveRoot`, `next_unlocks` and the row's readers
+   (their fields: search `references/save-readers.md` for the name). Lab slots owned are `labsUnlocked` + 1; `activeQueue`
+   always lists five, so a slot is idle only with `active: false` and `slotIndex` up to `labsUnlocked`. Then price both options.
 4. Snapshot (Step 3's first command) and `advice_log.py last --dir <player folder>`: if you contradict open advice, say why.
 5. Answer, with Step 6's permanence sentence when it applies, and log it (Step 9). Say what each income figure or death wave
    comes from: the plan's forecast, the export's run list, or recorded battles.
@@ -83,9 +84,8 @@ do my gems go?") does not need the whole review. Take this path, then the short-
 | Damage, health, eHP, "can I push a tier?" | `readWorkshop…`, `readCards…`, runs | `sdk-accuracy.md` | `workshop.inRunCardValue` |
 
 Skip the full read, the diff, `account-assessment.md`, `sdk-tools.md` and `report-format.md`. Call `plan_spending` only for a
-coin or lab question. Open `references/sdk-accuracy.md` only when you quote an SDK model (damage, eHP, income, death waves)
-rather than a price. Take the full path from Step 2 for "review my account" or "what next?", a build switch, a wave target,
-or when the readings show that the question rests on a wrong premise you cannot settle here.
+coin or lab question; open `references/sdk-accuracy.md` only to quote an SDK model (damage, eHP, income, death waves). Take the
+full path from Step 2 for "review my account", "what next?", a build switch, a wave target or a wrong premise you cannot settle.
 
 ## Check-ins
 
